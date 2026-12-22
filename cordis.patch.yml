@@ -1,0 +1,8 @@
+# HireSynapse · host plugin row, applied through dsh.profile.bundles
+- insert:
+    - id: hiresynapse
+      name: '@local/hiresynapse'
+      config:
+        defaultSource: ''
+        autoScanMinutes: 1
+        allowAgentWrites: false

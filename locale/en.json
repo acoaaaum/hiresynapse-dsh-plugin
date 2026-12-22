@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "HireSynapse workbench",
+    "description": "An AI headhunter workbench: connect a local folder, and resumes, client profiles and job descriptions become talent, job, client and pipeline records. Documents are classified, parsed, filed into place and linked back into the workbench.",
+    "detail": "docs/DETAIL.md"
+  }
+}

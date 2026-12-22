@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="64" height="64" role="img" aria-label="HireSynapse">
+  <style>
+    :root { color: #4b5563; }
+    @media (prefers-color-scheme: dark) { :root { color: #d4d4d8; } }
+  </style>
+  <g fill="currentColor">
+    <rect x="3" y="12.4" width="4.4" height="8.6" rx="2.2"/>
+    <rect x="9.8" y="3" width="4.4" height="18" rx="2.2"/>
+    <rect x="16.6" y="7.8" width="4.4" height="13.2" rx="2.2"/>
+  </g>
+</svg>
