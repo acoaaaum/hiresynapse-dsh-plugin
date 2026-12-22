@@ -6,7 +6,8 @@ import { archiveEntity } from '../lib/archive.js'
 import { ensureCompanyWiki } from '../lib/company-wiki.js'
 import { createEntity, mergeEntities } from '../lib/entities.js'
 import { addNote } from '../lib/notes.js'
-import { createPipeline, getPipeline } from '../lib/pipelines.js'
+import { createPipeline, getPipeline, listPipelines } from '../lib/pipelines.js'
+import { purgeRecycleBatch } from '../lib/recycle.js'
 import { loadRules, mergeRules, saveRules, validateRules } from '../lib/rules.js'
 import { cleanup, freshDb, rules, tempDir } from './helpers.mjs'
 
@@ -141,6 +142,25 @@ test('merging clients moves or combines wiki and cooperation records', async () 
     const coop = db.get('SELECT content FROM company_cooperation WHERE entity_id = ?', into.id)
     assert.ok(coop.content.includes('目标合作'))
     assert.ok(coop.content.includes('源合作'))
+  } finally {
+    db.close()
+    await cleanup(dir)
+  }
+})
+
+
+test('pipeline list stage filter accepts a stage label and rejects unsafe recycle batch ids', async () => {
+  const dir = await tempDir()
+  const db = freshDb(dir)
+  const r = rules()
+  try {
+    const client = createEntity(db, r, { type: 'client', data: { name: '阶段客户' } })
+    const job = createEntity(db, r, { type: 'job', data: { title: '阶段职位', client: { id: client.id, label: client.title } } })
+    const talent = createEntity(db, r, { type: 'talent', data: { name: '阶段人才' } })
+    createPipeline(db, r, { talentId: talent.id, jobId: job.id, stage: 'interview' })
+    const page = listPipelines(db, r, { stage: '面试中' })
+    assert.equal(page.total, 1)
+    await assert.rejects(() => purgeRecycleBatch(db, dir, r, '../../outside'), /批次标识不安全/)
   } finally {
     db.close()
     await cleanup(dir)
