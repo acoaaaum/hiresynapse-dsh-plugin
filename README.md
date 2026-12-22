@@ -26,7 +26,7 @@ HireSynapse is a local-first headhunter workbench plugin for DeepSeek Harness. I
 | 运行环境 | DeepSeek Harness Desktop |
 | 已验证 DSH 版本 | `0.3.0-rc.4` |
 | `package.json` peer 范围 | `@deepseek-ai/dsh-llm` / `@deepseek-ai/dsh-tools` `>=0.2.1-rc.2 <0.3.0` |
-| 构建/测试 Node.js | Node.js >= 20，建议 22 |
+| 构建/测试 Node.js | Node.js >= 22.5（内置 `node:sqlite` 需要）；本版本在 22.22.3 上验证 |
 
 DSH 仍处于快速迭代阶段。升级 DSH 前请先查看其 release note，并在测试数据源上验证插件兼容性；不要在不了解影响的情况下自行放宽 peer 依赖范围。Excel 之外的部分 Office/PDF 文本抽取依赖本机工具（`pdftotext`、macOS 的 `textutil`、Office 转换能力、Pandoc）；缺失时相关文档会进入待处理/失败提示，而不是静默失败。
 

@@ -67,3 +67,5 @@ separately.
 - Updated README and feature docs for current tabs, stages, directories,
   tagging behavior and deletion semantics.
 - Removed candidate-related test residue from the plugin source tree.
+- Documented and enforced Node.js >= 22.5 for development/tests because the
+  local store uses the built-in `node:sqlite` module.
