@@ -22,7 +22,12 @@
     "locale/*.json",
     "docs",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "dsh": {
     "bundle": {
@@ -41,7 +46,8 @@
   "scripts": {
     "build": "node scripts/build-client.mjs",
     "test": "node --test test/*.test.mjs",
-    "check": "node scripts/build-client.mjs && node --check index.js && node --check client.js && node --test test/*.test.mjs"
+    "check": "node scripts/build-client.mjs && node --check index.js && node --check client.js && node --test test/*.test.mjs",
+    "set-version": "node scripts/set-version.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -62,5 +68,15 @@
     "@deepseek-ai/schemastery": {
       "optional": true
     }
-  }
+  },
+  "author": "HireSynapse contributors",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "headhunter",
+    "recruiting",
+    "applicant-tracking",
+    "local-first",
+    "ai-workbench"
+  ]
 }

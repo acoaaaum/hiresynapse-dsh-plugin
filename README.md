@@ -1,40 +1,103 @@
 # HireSynapse
 
-AI 猎头工作台，作为 DeepSeek Harness 的本地插件运行。连接一个本地文件夹，文档会被自动识别为人才、职位、客户与流程记录，原件按规则归档分发，并在工作台里保留可打开、可定位的链接。
+**AI 猎头工作台**，运行在 DeepSeek Harness 中的本地插件。连接一个本地招聘资料文件夹，HireSynapse 会把其中的文档识别为人才、职位、客户与流程记录，按规则归档原件，并保留可追溯的文件链接。
 
-## 结构
+HireSynapse is a local-first headhunter workbench plugin for DeepSeek Harness. It turns a folder of recruiting documents into structured talent, job, client and pipeline records, then files the originals by rules while keeping links back to the source.
 
-```
-index.js            Host 入口：Config、服务、HTTP 桥、Agent 工具、伴读上下文
-client.src/         浏览器端的源码分节（文案/样式/组件）
-scripts/            build-client.mjs：把 client.src 合成 client.js
-client.js           生成后的单文件浏览器 bundle（不要手改）
-lib/                Host 实现：存储、扫描、抽取、AI、字典、实体、流程、归档分发
-locale/             插件显示名与描述（en / zh）
-docs/DETAIL.md      插件详情页文档
-icon.svg            插件图标
-test/               node --test 单元测试
-```
+> 当前为早期公开版本，主要在 macOS + DeepSeek Harness `0.3.0-rc.4` 上开发和验证。生产使用前请在测试数据源上完整走一遍连接、扫描、解析、编辑、归档与恢复流程，并做好数据备份。
 
-## 数据存放
+## 功能
 
-- `<数据源>/.hiresynapse/workspace.db`：工作台数据库（文档、记录、流程、备注、字典、文件位置）。
-- `<数据源>/.hiresynapse/workspace.json`：数据源元数据。
-- `$DSH_HOME/data/hiresynapse/rules.json`、`settings.json`：全局规则与插件设置。
-- 数据源里的用户文件默认只会被归档移动/复制到配置的分类目录，常规归档不会删除原件；回收站清空、过期清理和分发副本清理等明确操作会删除相应文件，每次移动/复制都有记录，可在「文件」页撤销。
+- **数据源连接**：连接任意本地文件夹；工作区数据库存放在 `<数据源>/.hiresynapse/`，不参与扫描。
+- **自动扫描解析**：支持 PDF、Word、Excel、CSV、Markdown、纯文本、HTML 等材料，由 AI 生成结构化字段和详情档案。表格会按工作表拆分并分批处理。
+- **人才 / 职位 / 客户 / 流程**：列表支持列显示、排序、筛选与拖拽列顺序；详情页统一提供备注、快捷技能与导入入口；记录之间的流程会写入时间线。
+- **文件归档**：原件从投递口移动到记录目录并按配置的文件名规则重命名；支持仅主位置或复制分发、重复文件处理与操作撤销。
+- **AI 辅助**：可配置模型，解析文件与导入材料；内置手动 AI 打标签、摘要、推荐报告等能力；支持 DSH 全局 Skill；插件内也可定义「快捷技能」。
+- **自定义规则**：字段、档案模板、流程阶段、字典、方向标签、解析/生成提示词、归档目录、扫描范围、去重规则、路径提示和推荐报告模板均可在设置中维护。
+- **回收站与归档**：普通删除进入回收站，保留恢复期；归档是独立状态，不是删除。
+- **Agent 工具**：向 DSH 对话提供 `hiresynapse_search`、`hiresynapse_get`、`hiresynapse_pipeline`、`hiresynapse_scan`、`hiresynapse_note` 五个工具。
 
-## 开发
+更详细的功能说明见 [docs/DETAIL.md](docs/DETAIL.md)。
 
-```sh
-node scripts/build-client.mjs        # 生成 client.js
-node --check index.js && node --check client.js
-node --test test/*.test.mjs
-```
+## 环境与兼容性
 
-浏览器端以 `client.src/` 分节维护，构建脚本只做拼接与模块包装，不引入外部构建工具。
-Host 端只使用 Node 内置能力与 Harness 提供的服务，没有第三方依赖。
+| 项目 | 要求 |
+| --- | --- |
+| 运行环境 | DeepSeek Harness Desktop |
+| 已验证 DSH 版本 | `0.3.0-rc.4` |
+| `package.json` peer 范围 | `@deepseek-ai/dsh-llm` / `@deepseek-ai/dsh-tools` `>=0.2.1-rc.2 <0.3.0` |
+| 构建/测试 Node.js | Node.js >= 20，建议 22 |
+
+DSH 仍处于快速迭代阶段。升级 DSH 前请先查看其 release note，并在测试数据源上验证插件兼容性；不要在不了解影响的情况下自行放宽 peer 依赖范围。Excel 之外的部分 Office/PDF 文本抽取依赖本机工具（`pdftotext`、macOS 的 `textutil`、Office 转换能力、Pandoc）；缺失时相关文档会进入待处理/失败提示，而不是静默失败。
 
 ## 安装
 
-用 DSH 插件管理器安装本目录，或 `dsh plugin --profile <profile> install <本目录>`。
-安装后在 Harness 侧栏点开 HireSynapse，选择一个数据源文件夹即可开始。
+HireSynapse 目前以 GitHub 源码/发布包形式分发，尚未发布到 npm。
+
+```bash
+# 将 <repo-url> 替换为实际的 GitHub 仓库地址
+git clone <repo-url> hiresynapse
+cd hiresynapse
+
+# 建议切到发布标签，而不是直接使用 main 分支
+git checkout v0.3.34
+```
+
+在 DeepSeek Harness 的插件管理器中选择「安装本地插件」，选中该目录；或使用当前 DSH 版本提供的 CLI（参数以实际帮助为准）：
+
+```bash
+dsh plugin --profile <profile> install <本目录>
+```
+
+安装完成后在 DSH 中打开 HireSynapse，选择一个数据源文件夹即可开始。仓库已经包含构建好的 `client.js`，普通安装无需额外构建；只有修改 `client.src/` 或切换分支后才需要重新运行构建。
+
+> **生产使用建议**：开发仓库与生产安装目录分开。只从打过标签的干净副本或发布包安装；升级前备份数据源目录和 `$DSH_HOME/data/hiresynapse/`。
+
+## 数据与隐私
+
+- `<数据源>/.hiresynapse/workspace.db`：工作区数据库（记录、流程、文档索引、备注、字典、文件位置等）。
+- `<数据源>/.hiresynapse/workspace.json`：数据源元数据。
+- `$DSH_HOME/data/hiresynapse/rules.json`、`settings.json`：跨数据源共享的规则与插件设置。
+- **被解析的文档文本、导入的材料以及需要处理的图片会发送到你当前配置的模型服务**，用于生成结构化数据和内容。使用前请确认你的数据合规要求以及模型服务提供方的隐私政策。
+- 插件本身不额外提供遥测或云端服务。请勿在 Issue、截图或测试夹具中放真实候选人个人信息；提交前请脱敏。
+- HireSynapse 不负责备份你的数据。请自行备份数据源目录及 `$DSH_HOME/data/hiresynapse/`。
+- 常规归档不会删除原件；回收站清空、过期自动清理、分发副本清理等明确操作会删除相应文件。首次使用请先在测试副本上确认归档与回收设置。
+
+## 开发
+
+浏览器端以 `client.src/` 分节维护，`client.js` 是生成文件，**不要直接手改**。
+
+```bash
+npm run check                            # 构建 + 语法检查 + 全部测试
+node scripts/build-client.mjs            # 只重新生成 client.js
+node --test test/*.test.mjs              # 只跑测试
+node scripts/set-version.mjs 0.3.35      # 同时更新 package.json 与 Host VERSION，并重新构建
+```
+
+Host 端只使用 Node 内置能力与 DSH 提供的服务，测试和构建不依赖第三方 npm 包。测试会使用系统临时目录，不会写入真实数据源。
+
+提交改动前请至少运行一次 `npm run check`。涉及数据迁移、扫描、合并、回收、文件写入或设置的改动，请补充回归测试，并在说明里明确数据安全影响。
+
+## 目录结构
+
+```text
+index.js            Host 入口：Config、服务、HTTP 桥、Agent 工具、伴读上下文
+lib/                Host 实现：扫描、抽取、AI、字典、实体、流程、归档、回收、规则
+client.src/         浏览器端源码（文案/样式/组件）
+client.js           由 client.src 生成的浏览器 bundle
+scripts/            build-client.mjs、set-version.mjs
+test/               node --test 测试与夹具
+docs/DETAIL.md      功能细节、数据源结构与限制
+locale/             插件显示名和描述
+```
+
+## 贡献与安全
+
+- 贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 安全问题请按 [SECURITY.md](SECURITY.md) 私下报告，不要在公开 Issue 中贴真实候选人数据、token 或可被利用的细节。
+- 版本变更见 [CHANGELOG.md](CHANGELOG.md)。
+- 第三方致谢见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## License
+
+HireSynapse 以 [MIT License](LICENSE) 开源。

@@ -1,5 +1,9 @@
 .DS_Store
 node_modules/
+.hiresynapse/
+.env
+.env.*
+!.env.example
 *.tgz
 *.tar.gz
 *.tmp
