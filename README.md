@@ -35,8 +35,7 @@ DSH 仍处于快速迭代阶段。升级 DSH 前请先查看其 release note，�
 HireSynapse 目前以 GitHub 源码/发布包形式分发，尚未发布到 npm。
 
 ```bash
-# 将 <repo-url> 替换为实际的 GitHub 仓库地址
-git clone <repo-url> hiresynapse
+git clone https://github.com/acoaaaum/hiresynapse-dsh-plugin.git hiresynapse
 cd hiresynapse
 
 # 建议切到发布标签，而不是直接使用 main 分支

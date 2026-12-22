@@ -78,5 +78,13 @@
     "applicant-tracking",
     "local-first",
     "ai-workbench"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/acoaaaum/hiresynapse-dsh-plugin.git"
+  },
+  "homepage": "https://github.com/acoaaaum/hiresynapse-dsh-plugin#readme",
+  "bugs": {
+    "url": "https://github.com/acoaaaum/hiresynapse-dsh-plugin/issues"
+  }
 }
