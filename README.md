@@ -12,7 +12,7 @@ HireSynapse is a local-first headhunter workbench plugin for DeepSeek Harness. I
 - **自动扫描解析**：支持 PDF、Word、Excel、CSV、Markdown、纯文本、HTML 等材料，由 AI 生成结构化字段和详情档案。表格会按工作表拆分并分批处理。
 - **人才 / 职位 / 客户 / 流程**：列表支持列显示、排序、筛选与拖拽列顺序；详情页统一提供备注、快捷技能与导入入口；记录之间的流程会写入时间线。
 - **文件归档**：原件从投递口移动到记录目录并按配置的文件名规则重命名；支持仅主位置或复制分发、重复文件处理与操作撤销。
-- **AI 辅助**：可配置模型，解析文件与导入材料；内置手动 AI 打标签、摘要、推荐报告等能力；支持 DSH 全局 Skill；插件内也可定义「快捷技能」。
+- **AI 辅助**：可配置模型，解析文件与导入材料；内置手动 AI 打标签、摘要、推荐报告等能力；支持 DSH 全局 Skill；插件内也可定义「快捷技能」。侧边 AI 助手支持自定义首页欢迎语，新任务可切换标准 / 创造模式，并可在面板中用创造模式新建全局 Skill。
 - **自定义规则**：字段、档案模板、流程阶段、字典、方向标签、解析/生成提示词、归档目录、扫描范围、去重规则、路径提示和推荐报告模板均可在设置中维护。
 - **回收站与归档**：普通删除进入回收站，保留恢复期；归档是独立状态，不是删除。
 - **Agent 工具**：向 DSH 对话提供 `hiresynapse_search`、`hiresynapse_get`、`hiresynapse_pipeline`、`hiresynapse_scan`、`hiresynapse_note` 五个工具。
@@ -39,7 +39,7 @@ git clone https://github.com/acoaaaum/hiresynapse-dsh-plugin.git hiresynapse
 cd hiresynapse
 
 # 建议切到发布标签，而不是直接使用 main 分支
-git checkout v0.3.34
+git checkout v0.3.35
 ```
 
 在 DeepSeek Harness 的插件管理器中选择「安装本地插件」，选中该目录；或使用当前 DSH 版本提供的 CLI（参数以实际帮助为准）：

@@ -4,6 +4,30 @@ All notable changes to HireSynapse are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions use
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.35] - 2026-12-23
+
+### Added
+
+- The side AI companion has a new monochrome geometric brand mark, used on
+  the sidebar entry, panel header and empty-skill illustration.
+- New tasks in the side AI companion can switch between DSH Standard mode and
+  Creator mode (`cordis` preset), with the selected preset stored per browser.
+- A "New global Skill" action in the side AI companion opens a Creator-mode
+  task that writes a user-level DSH `SKILL.md` under `$DSH_HOME/skills/`.
+- Settings → Interface → Side AI assistant adds a customizable home greeting
+  (up to 80 characters; blank restores the default).
+- Skills in the companion can be refreshed, and description text now wraps to
+  two lines instead of being clipped to one.
+
+### Changed
+
+- The side assistant's default greeting is now a playful anime-style line;
+  quick-skill copy and empty states are shorter and better organized.
+- New side AI tasks use the currently open DSH workspace instead of always
+  falling back to the first workspace.
+- Locale dictionaries are now registered through the plugin lifecycle so
+  updated UI copy reloads with the plugin instead of retaining stale strings.
+
 ## [0.3.34] - 2026-12-22
 
 First public source release. Earlier internal iterations are not itemized

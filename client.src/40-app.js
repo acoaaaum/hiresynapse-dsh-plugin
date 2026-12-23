@@ -31,18 +31,29 @@ function createChatBridge(ctx) {
     defaultChatWorkspace() {
       try {
         const items = scope.uiWorkspace.workspaces.list.getSnapshot().items || []
+        const currentSessionId = scope.uiWorkspace.mainReference && scope.uiWorkspace.mainReference.sessionId
+        const current = currentSessionId && items.find((workspace) => Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(currentSessionId))
+        if (current) return current.workspaceId
         const preferred = items.find((workspace) => workspace.title === 'default-workspace' || /(?:^|\/)default-workspace$/.test(workspace.path || ''))
         return (preferred || items[0] || {}).workspaceId
       } catch {
         return ''
       }
     },
-    async openChat({ workspaceId, sessionId }) {
+    presetOf(sessionId) {
+      try {
+        const row = scope && scope.sessions.list.getSnapshot().byId[sessionId]
+        return (row && row.projectionValues && row.projectionValues.agentPreset) || ''
+      } catch {
+        return ''
+      }
+    },
+    async openChat({ workspaceId, sessionId, agentPreset }) {
       if (!scope) throw new Error('对话服务尚未就绪')
       if (!workspaceId && !sessionId) throw new Error('请先打开一个工作区')
       const workspaces = scope.uiWorkspace.workspaces.list.getSnapshot().items
       if (workspaceId && !workspaces.some((workspace) => workspace.workspaceId === workspaceId)) throw new Error('请先打开一个工作区')
-      const id = sessionId || (await scope.sessions.create({ workspaceId }))
+      const id = sessionId || (await scope.sessions.create({ workspaceId, ...(agentPreset ? { agentPreset } : {}) }))
       const reference = scope.sessions.retain(id, { source: 'hiresynapse' })
       const ask = async (text) => {
         const binding = reference.binding || (reference.ready ? await reference.ready : null)
@@ -106,6 +117,23 @@ function readSavedNavigation() {
 
 const CHAT_STORAGE = 'hiresynapse.chatSessions.v2'
 const ASIDE_WIDTH = 'hiresynapse.asideWidth.v1'
+const AGENT_PRESET = 'hiresynapse.agentPreset.v1'
+const AGENT_PRESETS = ['standard', 'cordis']
+
+function readAgentPreset() {
+  try {
+    const value = localStorage.getItem(AGENT_PRESET)
+    return AGENT_PRESETS.includes(value) ? value : 'standard'
+  } catch {
+    return 'standard'
+  }
+}
+
+function writeAgentPreset(value) {
+  try {
+    if (AGENT_PRESETS.includes(value)) localStorage.setItem(AGENT_PRESET, value)
+  } catch {}
+}
 
 function readChatSessions() {
   try {
@@ -203,16 +231,27 @@ function SkillTaskDialog({ skill, t, contextLabel, busy, onCancel, onSubmit }) {
   )
 }
 
-function SkillPickerDialog({ skills, pinned, t, onClose, onTogglePin, onPick }) {
+function SkillPickerDialog({ skills, pinned, t, onClose, onTogglePin, onPick, onRefresh, refreshing, onCreateGlobalSkill }) {
   const [query, setQuery] = useState('')
   const q = query.trim().toLowerCase()
   const sorted = [...skills].sort((a, b) => {
     const ap = pinned.includes(a.name) ? 0 : 1, bp = pinned.includes(b.name) ? 0 : 1
     return ap - bp || String(a.name).localeCompare(String(b.name))
   }).filter((skill) => !q || `${skill.name} ${skill.description || ''} ${skill.whenToUse || ''}`.toLowerCase().includes(q))
-  return h(Modal, { title: t('top.aiSkillsPick'), onClose, width: 620, footer: [h(Btn, { key: 'close', onClick: onClose }, t('detail.cancel'))] },
+  return h(Modal, {
+    title: t('top.aiSkillsPick'),
+    onClose,
+    width: 620,
+    footer: [
+      h(Btn, { key: 'create', icon: 'plus', onClick: onCreateGlobalSkill }, t('top.aiSkillsCreateGlobal')),
+      h(Btn, { key: 'close', onClick: onClose }, t('detail.cancel')),
+    ],
+  },
     h('div', { className: 'hs-col', style: { gap: 9 } },
-      h(Input, { value: query, onChange: setQuery, placeholder: t('top.aiSkillsSearch'), autoFocus: true }),
+      h('div', { className: 'hs-row', style: { gap: 6 } },
+        h('div', { style: { flex: 1, minWidth: 0 } }, h(Input, { value: query, onChange: setQuery, placeholder: t('top.aiSkillsSearch'), autoFocus: true })),
+        h(IconBtn, { name: 'refresh', label: t('top.aiSkillsRefresh'), onClick: onRefresh, disabled: refreshing }),
+      ),
       h('div', { className: 'hs-row', style: { gap: 7 } }, h('span', { className: 'hs-small hs-muted' }, t('top.aiSkillsPinnedCount', { n: pinned.filter((name) => skills.some((skill) => skill.name === name)).length, total: skills.length }))),
       h('div', { className: 'hs-ai-picker-list' }, sorted.length === 0 ? h('div', { className: 'hs-empty-small' }, t('top.aiSkillsSearchEmpty')) : sorted.map((skill) => {
         const isPinned = pinned.includes(skill.name)
@@ -226,7 +265,27 @@ function SkillPickerDialog({ skills, pinned, t, onClose, onTogglePin, onPick }) 
   )
 }
 
-function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
+function GlobalSkillDialog({ t, busy, onClose, onSubmit }) {
+  const [request, setRequest] = useState('')
+  const canSubmit = Boolean(request.trim()) && !busy
+  return h(Modal, {
+    title: t('top.aiCreateGlobalSkill'),
+    onClose: busy ? () => {} : onClose,
+    width: 560,
+    footer: [
+      h(Btn, { key: 'cancel', onClick: onClose, disabled: busy }, t('detail.cancel')),
+      h(Btn, { key: 'submit', variant: 'primary', disabled: !canSubmit, onClick: () => onSubmit(request.trim()) }, busy ? t('detail.generating') : t('top.aiCreateGlobalSkillSubmit')),
+    ],
+  },
+    h('div', { className: 'hs-col', style: { gap: 10 } },
+      h('div', { className: 'hs-small hs-muted' }, t('top.aiCreateGlobalSkillHint')),
+      h('div', { className: 'hs-field' }, h('label', null, t('top.aiCreateGlobalSkillLabel')), h(TextArea, { value: request, onChange: setRequest, rows: 5, placeholder: t('top.aiCreateGlobalSkillPlaceholder'), autoFocus: true })),
+      h('div', { className: 'hs-small hs-muted' }, t('top.aiCreateGlobalSkillDirectory')),
+    ),
+  )
+}
+
+function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings }) {
   const pageKey = pageKeyOf(route)
   const [session, setSession] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -245,6 +304,12 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
   const [hasMessages, setHasMessages] = useState(false)
   const [skillDialog, setSkillDialog] = useState(null)
   const [skillBusy, setSkillBusy] = useState(false)
+  const [agentPreset, setAgentPreset] = useState(readAgentPreset)
+  const agentPresetRef = useRef(agentPreset)
+  agentPresetRef.current = agentPreset
+  const [skillsRefresh, setSkillsRefresh] = useState(0)
+  const [globalSkillDialog, setGlobalSkillDialog] = useState(false)
+  const [globalSkillBusy, setGlobalSkillBusy] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [history, setHistory] = useState(() => readChatHistory())
   const [notice, setNotice] = useState('')
@@ -268,6 +333,7 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
       setContextNotice(result && result.ok === false ? t('top.aiNoContext') : '')
     } catch { setContextNotice(t('top.aiNoContext')) }
   }, [api, route, t])
+  const refreshSkills = useCallback(() => setSkillsRefresh((value) => value + 1), [])
 
   const start = useCallback(async (fresh = false, options = {}) => {
     if (!SessionProvider || typeof renderSlot !== 'function') { setError(t('top.aiUnsupported')); return null }
@@ -280,8 +346,9 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
     try {
       const saved = readChatSessions()
       const existing = options.sessionId || (fresh ? '' : saved[pageKey] || '')
+      const requestedPreset = options.agentPreset || agentPresetRef.current || 'standard'
       const workspaceId = chat.defaultChatWorkspace()
-      const opened = await chat.openChat({ workspaceId, sessionId: existing || undefined })
+      const opened = await chat.openChat({ workspaceId, sessionId: existing || undefined, agentPreset: existing ? undefined : requestedPreset })
       if (generation !== generationRef.current) { opened.release(); return null }
       sessionRef.current = opened
       const sessions = readChatSessions(); sessions[pageKey] = opened.sessionId; writeChatSessions(sessions)
@@ -290,6 +357,8 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
       const title = options.title || contextLabel || t('top.aiNew')
       pushChatHistory({ sessionId: opened.sessionId, title, contextLabel, at: Date.now() })
       setHistory(readChatHistory())
+      const nextPreset = existing ? (chat.presetOf ? chat.presetOf(opened.sessionId) : '') : requestedPreset
+      if (AGENT_PRESETS.includes(nextPreset)) { setAgentPreset(nextPreset); writeAgentPreset(nextPreset) }
       await reportContext(opened.sessionId)
       return opened
     } catch (err) { setError(String(err.message || err)); return null } finally { if (generation === generationRef.current) setBusy(false) }
@@ -323,7 +392,7 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
       setSkillsError(String((res && res.error) || ''))
     }).catch((err) => { if (!cancelled) { setSkills([]); setSkillsError(String(err.message || err)) } }).finally(() => { if (!cancelled) setSkillsBusy(false) })
     return () => { cancelled = true }
-  }, [api, session])
+  }, [api, session, skillsRefresh])
 
   const close = () => {
     generationRef.current += 1
@@ -361,15 +430,34 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
     } catch (err) { setError(String(err.message || err)) } finally { setSkillBusy(false) }
   }
 
+  const changeAgentPreset = (next) => {
+    if (!AGENT_PRESETS.includes(next) || next === agentPreset || busy || skillBusy) return
+    void start(true, { title: t('top.aiNew'), agentPreset: next })
+  }
+
+  const runCreateGlobalSkill = async (request) => {
+    if (globalSkillBusy) return
+    setGlobalSkillBusy(true); setError(''); setNotice('')
+    try {
+      const opened = await start(true, { title: t('top.aiCreateGlobalSkill'), agentPreset: 'cordis' })
+      if (!opened) return
+      await opened.ask(t('top.aiCreateGlobalSkillPrompt', { request }))
+      setGlobalSkillDialog(false)
+      setHasMessages(true)
+      setNotice(t('top.aiCreateGlobalSkillStarted'))
+    } catch (err) { setError(String(err.message || err)) } finally { setGlobalSkillBusy(false) }
+  }
+
   const quickSkills = pinnedSkills.map((name) => skills.find((skill) => skill.name === name)).filter(Boolean).slice(0, 6)
   const recent = history.slice(0, 8)
+  const greeting = String((settings && settings.display && settings.display.aiGreeting) || '').trim() || t('top.aiEmptyTitle')
   const togglePinned = (name) => { const next = pinnedSkills.includes(name) ? pinnedSkills.filter((item) => item !== name) : [...pinnedSkills, name]; setPinnedSkills(next); writePinnedSkills(next) }
 
   return h(
     'aside', { className: 'hs-aside hs-ai-shell', style: { '--hs-aside-width': `${width}px` } },
     h('div', { className: 'hs-resize', onPointerDown: onSplitDown, role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t('top.ai') }),
     h('div', { className: 'hs-ai-head' },
-      h('div', { className: 'hs-ai-brand' }, h('span', { className: 'hs-ai-brand-mark' }, h(Icon, { name: 'sparkles', size: 16 })), h('div', null, h('strong', null, t('top.ai')), h('span', null, t('top.aiPowered')))),
+      h('div', { className: 'hs-ai-brand' }, h('span', { className: 'hs-ai-brand-mark' }, h(AgentMark, { size: 18 })), h('div', null, h('strong', null, t('top.ai')), h('span', null, `${t('top.aiPowered')}${agentPreset === 'cordis' ? ` · ${t('top.aiModeCreator')}` : ''}`))),
       h('span', { className: 'hs-spacer' }),
       h(IconBtn, { name: 'clock', label: t('top.aiHistory'), onClick: () => setHistoryOpen((value) => !value), disabled: busy }),
       h(IconBtn, { name: 'plus', label: t('top.aiNew'), onClick: () => start(true, { title: t('top.aiNew') }), disabled: busy }),
@@ -378,14 +466,35 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
     historyOpen ? h('div', { className: 'hs-ai-history' }, h('div', { className: 'hs-ai-history-title' }, t('top.aiHistory')), recent.length ? recent.map((item) => h('button', { key: item.sessionId, type: 'button', className: cls('hs-ai-history-item', session && session.sessionId === item.sessionId && 'is-active'), onClick: () => { setHistoryOpen(false); void start(false, { sessionId: item.sessionId }) } }, h(Icon, { name: 'clock', size: 12 }), h('span', null, item.title || item.contextLabel || t('top.aiNew')))) : h('div', { className: 'hs-small hs-muted' }, t('top.aiNoHistory'))) : null,
     h('div', { className: 'hs-ai-context' }, h('span', { className: 'hs-ai-context-label' }, contextLabel || t('app.title')), h('span', null, contextNotice || t('top.aiHint'))),
     !hasMessages ? h('div', { className: 'hs-ai-hero' },
-      h('div', { className: 'hs-ai-hero-copy' }, h('strong', null, t('top.aiEmptyTitle')), h('span', null, t('top.aiEmptyHint'))),
-      h('div', { className: 'hs-ai-skills-head' }, h('span', null, t('top.aiSkills')), h('span', { className: 'hs-spacer' }), skills.length ? h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setSkillPickerOpen(true) }, t('top.aiSkillsPick')) : null),
+      h('div', { className: 'hs-ai-hero-copy' }, h('strong', null, greeting), h('span', null, t('top.aiEmptyHint'))),
+      h('div', { className: 'hs-ai-modebar' },
+        h('span', { className: 'hs-ai-mode-label' }, t('top.aiMode')),
+        h('div', { className: 'hs-ai-mode-tabs', role: 'group', 'aria-label': t('top.aiMode') },
+          h('button', { type: 'button', className: cls('hs-ai-mode-tab', agentPreset === 'standard' && 'is-active'), 'aria-pressed': agentPreset === 'standard', disabled: busy || skillBusy, onClick: () => changeAgentPreset('standard') }, t('top.aiModeStandard')),
+          h('button', { type: 'button', className: cls('hs-ai-mode-tab', agentPreset === 'cordis' && 'is-active'), 'aria-pressed': agentPreset === 'cordis', disabled: busy || skillBusy, onClick: () => changeAgentPreset('cordis') }, t('top.aiModeCreator')),
+        ),
+        h('span', { className: 'hs-ai-mode-hint' }, agentPreset === 'cordis' ? t('top.aiModeCreatorHint') : t('top.aiModeStandardHint')),
+      ),
+      h('div', { className: 'hs-ai-skills-head' },
+        h('span', null, t('top.aiSkills')),
+        quickSkills.length ? h('span', { className: 'hs-ai-skill-count' }, quickSkills.length) : null,
+        h('span', { className: 'hs-spacer' }),
+        skills.length ? h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setSkillPickerOpen(true) }, t('top.aiSkillsManage')) : null,
+      ),
       skillsError ? h('div', { className: 'hs-small hs-muted' }, `${t('top.aiSkillsError')} · ${skillsError}`) : null,
       skillsBusy ? h('div', { className: 'hs-ai-skills-loading' }, h(Spinner, { size: 14 }), h('span', null, t('top.aiSkillsLoading'))) : null,
       !skillsBusy && skills.length === 0 ? h('div', { className: 'hs-ai-skills-empty' }, h('span', null, t('top.aiSkillsEmpty')), h('span', { className: 'hs-small hs-muted' }, t('top.aiSkillsHint'))) : null,
-      !skillsBusy && skills.length > 0 && quickSkills.length === 0 ? h('div', { className: 'hs-ai-skills-empty' }, h('span', null, t('top.aiSkillsConfiguredEmpty')), h('span', { className: 'hs-spacer' }), h(Btn, { size: 'small', icon: 'plus', onClick: () => setSkillPickerOpen(true) }, t('top.aiSkillsPick'))) : null,
+      !skillsBusy && skills.length > 0 && quickSkills.length === 0 ? h('div', { className: 'hs-ai-skills-empty hs-ai-skills-empty-rich' },
+        h('span', { className: 'hs-ai-skills-empty-mark' }, h(AgentMark, { size: 18 })),
+        h('div', { className: 'hs-ai-skills-empty-copy' }, h('strong', null, t('top.aiSkillsEmptyTitle')), h('span', null, t('top.aiSkillsEmptyHint', { n: skills.length }))),
+        h(Btn, { size: 'small', icon: 'plus', onClick: () => setSkillPickerOpen(true) }, t('top.aiSkillsAdd')),
+      ) : null,
       h('div', { className: 'hs-ai-skill-grid' }, quickSkills.map((skill) => h('button', { key: skill.name, type: 'button', className: 'hs-ai-skill-card', onClick: () => setSkillDialog({ skill }), disabled: skillBusy }, h('span', { className: 'hs-ai-skill-icon' }, h(Icon, { name: 'sparkles', size: 13 })), h('span', { className: 'hs-ai-skill-copy' }, h('strong', null, skill.name), h('span', null, skill.description || skill.whenToUse || 'DSH 技能')), h('span', { className: 'hs-ai-skill-badge' }, 'DSH')))),
-      !skillsBusy && skills.length ? h('div', { className: 'hs-ai-skills-foot' }, h('span', null, t('top.aiSkillsHint')), h('span', { className: 'hs-spacer' }), h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setSkillPickerOpen(true) }, `${t('top.aiSkillsBrowse')} · ${skills.length}`)) : null,
+      !skillsBusy && skills.length ? h('div', { className: 'hs-ai-skills-foot' },
+        h('span', null, t('top.aiSkillsFooter', { n: skills.length })),
+        h('span', { className: 'hs-spacer' }),
+        h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setGlobalSkillDialog(true) }, t('top.aiSkillsCreateGlobal')),
+      ) : null,
       h('div', { className: 'hs-ai-hero-line' }),
     ) : h('div', { className: 'hs-ai-active-skills' }, h('span', { className: 'hs-ai-active-label' }, t('top.aiSkills')), quickSkills.slice(0, 3).map((skill) => h('button', { key: skill.name, type: 'button', className: 'hs-ai-mini-skill', onClick: () => setSkillDialog({ skill }), disabled: skillBusy }, skill.name)), h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setSkillPickerOpen(true) }, skills.length ? t('top.aiSkillsPick') : ''), null),
     notice ? h('div', { className: 'hs-ai-notice' }, notice) : null,
@@ -396,8 +505,9 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
           ? h('div', { className: 'hs-empty' }, h(Spinner, { size: 18 }), h('span', { className: 'hs-muted hs-small' }, t('top.aiLoading')))
           : h('div', { className: 'hs-aside-slot' }, h(SessionProvider, { session: session.reference, key: session.sessionId }, renderSlot('hiresynapse.chat', { onActivity: setHasMessages }))),
     ),
-    skillPickerOpen ? h(SkillPickerDialog, { skills, pinned: pinnedSkills, t, onClose: () => setSkillPickerOpen(false), onTogglePin: togglePinned, onPick: (skill) => { setSkillPickerOpen(false); setSkillDialog({ skill }) } }) : null,
+    skillPickerOpen ? h(SkillPickerDialog, { skills, pinned: pinnedSkills, t, onClose: () => setSkillPickerOpen(false), onTogglePin: togglePinned, onRefresh: refreshSkills, refreshing: skillsBusy, onCreateGlobalSkill: () => { setSkillPickerOpen(false); setGlobalSkillDialog(true) }, onPick: (skill) => { setSkillPickerOpen(false); setSkillDialog({ skill }) } }) : null,
     skillDialog ? h(SkillTaskDialog, { skill: skillDialog.skill, t, contextLabel, busy: skillBusy, onCancel: () => { if (!skillBusy) setSkillDialog(null) }, onSubmit: runSkill }) : null,
+    globalSkillDialog ? h(GlobalSkillDialog, { t, busy: globalSkillBusy, onClose: () => { if (!globalSkillBusy) setGlobalSkillDialog(false) }, onSubmit: runCreateGlobalSkill }) : null,
   )
 }
 
@@ -641,7 +751,7 @@ function PanelShell(props) {
         connected && scanChip ? h(Chip, { tone: scanChip.tone || undefined, title: t('top.scanNow') }, h(Icon, { name: 'clock', size: 12 }), scanChip.text) : null,
         connected ? h(IconBtn, { name: 'refresh', label: t('top.scanNow'), onClick: async () => { try { await api.call('scan/now', {}) } catch (error) { toast(String(error.message || error), 'error') } } }) : null,
         connected ? h(RemindersBell, { api, t, onOpen: open }) : null,
-        connected ? h(IconBtn, { name: 'sparkles', label: t('top.ai'), active: companionOpen, onClick: () => setCompanionOpen((prev) => !prev) }) : null,
+        connected ? h(IconBtn, { name: 'agent', size: 18, className: 'hs-ai-entry', label: t('top.ai'), active: companionOpen, onClick: () => setCompanionOpen((prev) => !prev) }) : null,
         connected ? h(IconBtn, { name: 'settings', label: t('nav.settings'), onClick: () => navigate({ name: 'settings' }) }) : null,
       ),
       h(
@@ -701,7 +811,7 @@ function PanelShell(props) {
           : null,
         h('div', { className: 'hs-main' }, h('div', { className: 'hs-content' }, content)),
         companionOpen && connected
-          ? h(Companion, { api, t, chat, SessionProvider, renderSlot, route })
+          ? h(Companion, { api, t, chat, SessionProvider, renderSlot, route, settings: data.settings })
           : null,
       ),
       h(Toasts, { toasts }),
@@ -745,16 +855,24 @@ function apply(ctx) {
     locale = null
   }
   if (locale && typeof locale.register === 'function') {
-    try {
-      locale.register(NS, { zh: TEXT.zh, en: TEXT.en })
-    } catch (error) {
-      console.warn('[hiresynapse] locale registration skipped', error)
-    }
-    try {
-      translate = makeTranslator(locale.bind(NS))
-    } catch {
-      translate = makeTranslator(null)
-    }
+    ctx.effect(() => {
+      let disposeLocale = null
+      try {
+        disposeLocale = locale.register(NS, { zh: TEXT.zh, en: TEXT.en })
+        translate = makeTranslator(locale.bind(NS))
+      } catch (error) {
+        console.warn('[hiresynapse] locale registration skipped', error)
+        translate = makeTranslator(null)
+      }
+      return () => {
+        if (typeof disposeLocale === 'function') {
+          try {
+            disposeLocale()
+          } catch {}
+        }
+        translate = makeTranslator(null)
+      }
+    }, 'hiresynapse: locale')
   }
   const api = createApi(ctx)
   const chat = createChatBridge(ctx)

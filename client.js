@@ -20,7 +20,7 @@ window.__ModuleLoader__.load({
  */
 
 const PANEL_ID = 'hiresynapse'
-const NS = 'hiresynapse'
+const NS = 'hiresynapse.ui'
 const CHANNEL = '/api'
 const ENDPOINT = 'hiresynapse/invoke'
 
@@ -177,26 +177,49 @@ const STRINGS = {
   'top.aiClose': { zh: '关闭 HireSynapse Agent', en: 'Close HireSynapse Agent' },
   'top.aiNew': { zh: '新任务', en: 'New task' },
   'top.aiPowered': { zh: '由 DeepSeek Harness 驱动', en: 'Powered by DeepSeek Harness' },
-  'top.aiSkills': { zh: '快捷 DSH 技能', en: 'Quick DSH skills' },
-  'top.aiSkillsPick': { zh: '选择 DSH 技能', en: 'Choose DSH skills' },
-  'top.aiSkillsBrowse': { zh: '浏览 DSH 技能', en: 'Browse DSH skills' },
-  'top.aiSkillsConfiguredEmpty': { zh: '还没有配置快捷技能，从已安装的 DSH Skill 中选择常用项。', en: 'No quick skills yet. Pick frequently used ones from the DSH skills installed here.' },
-  'top.aiSkillsSearch': { zh: '搜索 DSH 技能…', en: 'Search DSH skills…' },
+  'top.aiSkills': { zh: '快捷技能', en: 'Quick skills' },
+  'top.aiSkillsPick': { zh: '选择技能', en: 'Choose skills' },
+  'top.aiSkillsManage': { zh: '管理', en: 'Manage' },
+  'top.aiSkillsAdd': { zh: '添加技能', en: 'Add skills' },
+  'top.aiSkillsBrowse': { zh: '浏览全部 {n} 个', en: 'Browse all {n}' },
+  'top.aiSkillsConfiguredEmpty': { zh: '还没有快捷技能。挑几个常用项，放到手边。', en: 'No quick skills yet. Pin a few favorites here.' },
+  'top.aiSkillsEmptyTitle': { zh: '把常用 Skill 放到手边', en: 'Keep your go-to skills close' },
+  'top.aiSkillsEmptyHint': { zh: '从已安装的 {n} 个 DSH 技能里挑几个，点一下就能带着当前页面资料开工。', en: 'Pick a few from {n} installed DSH skills for one-click tasks with this page attached.' },
+  'top.aiSkillsFooter': { zh: 'DSH 技能库 · 共 {n} 个可用', en: 'DSH skill library · {n} available' },
+  'top.aiSkillsRefresh': { zh: '刷新技能', en: 'Refresh skills' },
+  'top.aiSkillsSearch': { zh: '搜索技能…', en: 'Search skills…' },
   'top.aiSkillsPin': { zh: '设为快捷技能', en: 'Pin as quick skill' },
   'top.aiSkillsUnpin': { zh: '取消快捷技能', en: 'Unpin quick skill' },
   'top.aiSkillsPinnedCount': { zh: '已固定 {n} / {total}', en: '{n} of {total} pinned' },
-  'top.aiSkillsPickerHint': { zh: '这里只管理插件内的快捷入口，DSH 技能的安装和管理仍在 DeepSeek Harness 中完成。', en: 'This only manages shortcuts in the plugin. DSH skills are installed and managed in DeepSeek Harness.' },
-  'top.aiSkillsSearchEmpty': { zh: '没有匹配的 DSH 技能', en: 'No matching DSH skills' },
-  'top.aiSkillsLoading': { zh: '正在读取 DSH 技能…', en: 'Loading DSH skills…' },
-  'top.aiSkillsError': { zh: '无法读取 DSH 技能', en: 'Could not load DSH skills' },
+  'top.aiSkillsPickerHint': { zh: '固定只是设置 HireSynapse 内的快捷入口；技能由 DeepSeek Harness 安装和管理。', en: 'Pins only set shortcuts inside HireSynapse. DeepSeek Harness installs and manages the skills.' },
+  'top.aiSkillsSearchEmpty': { zh: '没有匹配的技能', en: 'No matching skills' },
+  'top.aiSkillsLoading': { zh: '正在读取技能…', en: 'Loading skills…' },
+  'top.aiSkillsError': { zh: '无法读取技能', en: 'Could not load skills' },
   'top.aiSkillsEmpty': { zh: '还没有可用的 DSH 技能', en: 'No DSH skills are available yet' },
   'top.aiSkillsHint': { zh: '技能仍由 DeepSeek Harness 安装和管理', en: 'Skills remain installed and managed in DeepSeek Harness' },
   'top.aiAllSkills': { zh: '查看全部 {n} 个', en: 'View all {n}' },
   'top.aiCollapseSkills': { zh: '收起技能', en: 'Collapse skills' },
   'top.aiHistory': { zh: '最近任务', en: 'Recent tasks' },
   'top.aiNoHistory': { zh: '暂无最近任务', en: 'No recent tasks' },
-  'top.aiEmptyTitle': { zh: '今天想让 AI 做什么？', en: 'What should the AI do today?' },
-  'top.aiEmptyHint': { zh: '点击快捷技能，或在下方直接输入。', en: 'Pick a quick skill, or type below.' },
+  'top.aiEmptyTitle': { zh: '前辈，今天想让 AI 帮你把谁拿下？', en: 'Senpai, who are we winning over today?' },
+  'top.aiEmptyHint': { zh: '点一下快捷技能，或直接在下方开聊。', en: 'Pick a quick skill, or just start typing below.' },
+  'top.aiMode': { zh: '模式', en: 'Mode' },
+  'top.aiModeStandard': { zh: '标准模式', en: 'Standard' },
+  'top.aiModeCreator': { zh: '创造模式', en: 'Creator' },
+  'top.aiModeStandardHint': { zh: '日常对话与资料分析', en: 'Everyday chat and analysis' },
+  'top.aiModeCreatorHint': { zh: '可创建插件、Skill 与配置', en: 'Build DSH plugins, Skills and configs' },
+  'top.aiSkillsCreateGlobal': { zh: '新建全局 Skill', en: 'New global Skill' },
+  'top.aiCreateGlobalSkill': { zh: '用 AI 创建全局 Skill', en: 'Create a global Skill with AI' },
+  'top.aiCreateGlobalSkillHint': { zh: '会以 DSH 创造模式打开新任务。告诉 AI 你希望这个 Skill 做什么，它会把 SKILL.md 写到 DSH 的用户级全局 Skill 目录。', en: 'Opens a new task in DSH Creator mode. Describe what the Skill should do, and the AI will write its SKILL.md to your user-level DSH skill directory.' },
+  'top.aiCreateGlobalSkillLabel': { zh: '这个 Skill 要做什么？', en: 'What should the Skill do?' },
+  'top.aiCreateGlobalSkillPlaceholder': { zh: '例如：把候选人沟通记录整理成结构化的跟进清单…', en: 'e.g. Turn candidate notes into a structured follow-up checklist…' },
+  'top.aiCreateGlobalSkillSubmit': { zh: '交给创造模式', en: 'Start in Creator mode' },
+  'top.aiCreateGlobalSkillStarted': { zh: '已用创造模式启动创建全局 Skill 的任务', en: 'Started a global Skill task in Creator mode' },
+  'top.aiCreateGlobalSkillDirectory': { zh: 'DSH 用户级 Skill 目录：$DSH_HOME/skills/<name>/SKILL.md（未设置 DSH_HOME 时使用 ~/.dsh/skills）', en: 'User-level DSH skill path: $DSH_HOME/skills/<name>/SKILL.md (or ~/.dsh/skills when DSH_HOME is unset)' },
+  'top.aiCreateGlobalSkillPrompt': {
+    zh: '请用 DSH 创造模式帮我创建一个全局 Skill（用户级，不是 HireSynapse 的快捷技能）。\n\n我的需求：{request}\n\n要求：\n1. 写入 DSH 用户级 Skill 目录 `$DSH_HOME/skills/<name>/SKILL.md`（若 `DSH_HOME` 未设置则用 `~/.dsh/skills/`）。name 必须是 kebab-case（小写字母、数字和连字符）。\n2. `SKILL.md` 开头必须有 YAML frontmatter，至少包含 `name` 和 `description`，写明用途与触发场景；正文给出清晰、可执行的流程，并说明输入与输出。\n3. 如需脚本或参考资料，放到同一个 Skill 目录中，并用相对路径引用。\n4. 不要修改或删除已有 Skill，不要写入任何真实敏感数据。需要更多信息时先问我。完成后告诉我创建了哪些文件，以及如何用 /<name> 调用。',
+    en: 'Use DSH Creator mode to create a global user-level Skill (not a HireSynapse shortcut skill).\n\nRequest: {request}\n\nRequirements:\n1. Write it to `$DSH_HOME/skills/<name>/SKILL.md` (or `~/.dsh/skills/` when `DSH_HOME` is unset). Use kebab-case for name.\n2. Start `SKILL.md` with YAML frontmatter containing at least `name` and `description`, explaining when to use it. Make the body clear and actionable, with inputs and outputs.\n3. Put any scripts or references inside the same Skill directory and refer to them with relative paths.\n4. Do not modify or delete existing skills, and do not write real sensitive data. Ask me first if you need more information. When finished, tell me which files you created and how to invoke it with /<name>.',
+  },
   'top.aiSkillRun': { zh: '开始任务', en: 'Start task' },
   'top.aiSkillContext': { zh: '带入当前页面上下文', en: 'Include current page context' },
   'top.aiResearchCompany': { zh: '公司名称', en: 'Company name' },
@@ -661,6 +684,10 @@ const STRINGS = {
   'settings.display': { zh: '显示', en: 'Display' },
   'settings.showRecordTimes': { zh: '显示创建与更新时间', en: 'Show created and updated times' },
   'settings.showRecordTimesHint': { zh: '控制人才、职位、公司、流程详情页标题下方是否显示系统时间。', en: 'Show system created/updated times under detail page titles.' },
+  'settings.aiGreetingTitle': { zh: '侧边 AI 助手', en: 'Side AI assistant' },
+  'settings.aiGreeting': { zh: '首页欢迎语', en: 'Home greeting' },
+  'settings.aiGreetingHint': { zh: '显示在侧边 AI 助手首页；留空使用默认欢迎语，最多 80 个字符。', en: 'Shown on the side AI home screen. Leave blank for the default; up to 80 characters.' },
+  'settings.aiGreetingReset': { zh: '恢复默认', en: 'Reset to default' },
   'settings.sidebar': { zh: '侧边栏计数', en: 'Sidebar counts' },
   'settings.sidebarHint': { zh: '控制左侧导航栏是否显示各模块的数量。', en: 'Control whether the sidebar shows counts for each module.' },
   'settings.showCount': { zh: '显示数量', en: 'Show count' },
@@ -1776,7 +1803,8 @@ const CSS = `
 .hs-ai-shell{background:var(--dsw-alias-bg-base);}
 .hs-ai-head{display:flex;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);}
 .hs-ai-brand{display:flex;align-items:center;gap:8px;min-width:0;}
-.hs-ai-brand-mark{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#4f46e5,#2563eb);box-shadow:0 2px 5px rgba(79,70,229,.18);}
+.hs-ai-brand-mark{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#1d1e22,#070708);box-shadow:0 2px 6px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.08);}
+.hs-ai-entry.is-active{color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent);}
 .hs-ai-brand strong{display:block;font-size:13px;line-height:1.25;}
 .hs-ai-brand span{display:block;font-size:9.5px;color:var(--dsw-alias-label-secondary);white-space:nowrap;}
 .hs-ai-context{display:flex;align-items:center;gap:7px;padding:7px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:11px;color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--hs-accent) 3%,var(--dsw-alias-bg-layer-1));}
@@ -1784,9 +1812,18 @@ const CSS = `
 .hs-ai-context > span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .hs-ai-hero{flex:0 0 auto;max-height:47%;overflow:auto;padding:15px 13px 12px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(180deg,color-mix(in srgb,var(--hs-accent) 5%,var(--dsw-alias-bg-layer-1)),var(--dsw-alias-bg-base));border-bottom:1px solid var(--dsw-alias-border-l1);}
 .hs-ai-hero-copy{display:flex;flex-direction:column;gap:3px;}
-.hs-ai-hero-copy strong{font-size:16px;letter-spacing:-.01em;}
+.hs-ai-hero-copy strong{font-size:16.5px;line-height:1.35;letter-spacing:-.015em;text-wrap:balance;}
 .hs-ai-hero-copy span{font-size:11.5px;color:var(--dsw-alias-label-secondary);}
+.hs-ai-modebar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;color:var(--dsw-alias-label-secondary);}
+.hs-ai-mode-label{font-size:10.5px;font-weight:650;white-space:nowrap;}
+.hs-ai-mode-tabs{display:inline-flex;gap:2px;padding:2px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-label-primary) 3%,var(--dsw-alias-bg-base));}
+.hs-ai-mode-tab{border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:10.5px;font-weight:600;line-height:1.2;padding:4px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;}
+.hs-ai-mode-tab:hover{color:var(--dsw-alias-label-primary);}
+.hs-ai-mode-tab.is-active{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.hs-ai-mode-tab:disabled{opacity:.5;cursor:default;}
+.hs-ai-mode-hint{flex:1;min-width:0;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .hs-ai-skills-head{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:650;color:var(--dsw-alias-label-secondary);}
+.hs-ai-skill-count{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent);font-size:9.5px;font-weight:650;}
 .hs-ai-link{border:0;background:transparent;padding:0;color:var(--hs-accent);cursor:pointer;font-size:10.5px;white-space:nowrap;}
 .hs-ai-skill-grid{display:grid;grid-template-columns:1fr;gap:6px;}
 .hs-ai-skill-card{display:flex;align-items:center;gap:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);border-radius:10px;padding:8px 9px;text-align:left;cursor:pointer;color:var(--dsw-alias-label-primary);font:inherit;transition:border-color .12s,box-shadow .12s;}
@@ -1795,11 +1832,18 @@ const CSS = `
 .hs-ai-skill-icon{width:25px;height:25px;border-radius:7px;background:color-mix(in srgb,var(--hs-accent) 10%,transparent);color:var(--hs-accent);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;}
 .hs-ai-skill-copy{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1;}
 .hs-ai-skill-copy strong{font-size:11.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.hs-ai-skill-copy span{font-size:10.5px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hs-ai-skill-copy span{font-size:10.5px;line-height:1.4;color:var(--dsw-alias-label-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .hs-ai-skill-badge{font-size:8.5px;font-weight:700;letter-spacing:.04em;border-radius:4px;padding:2px 4px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-base);}
 .hs-ai-skills-loading,.hs-ai-skills-empty{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dsw-alias-label-secondary);padding:4px 0;}
 .hs-ai-skills-empty{flex-direction:column;align-items:flex-start;gap:2px;border:1px dashed var(--dsw-alias-border-l2);border-radius:9px;padding:10px;}
-.hs-ai-skills-foot{font-size:9.5px;color:var(--dsw-alias-label-secondary);}
+.hs-ai-skills-empty-rich{flex-direction:row;align-items:center;flex-wrap:wrap;gap:9px;border-radius:11px;padding:10px 11px;background:color-mix(in srgb,var(--hs-accent) 2.5%,var(--dsw-alias-bg-layer-1));}
+.hs-ai-skills-empty-mark{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);}
+.hs-ai-skills-empty-copy{display:flex;flex-direction:column;gap:2px;flex:1;min-width:140px;}
+.hs-ai-skills-empty-copy strong{font-size:12px;font-weight:650;color:var(--dsw-alias-label-primary);}
+.hs-ai-skills-empty-copy span{font-size:10.5px;line-height:1.45;color:var(--dsw-alias-label-secondary);font-weight:400;}
+.hs-ai-skills-empty-rich > .hs-pill{flex:0 0 auto;}
+.hs-ai-skills-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:9.5px;color:var(--dsw-alias-label-secondary);}
+.hs-ai-skills-foot .hs-ai-link{font-size:10px;}
 .hs-ai-hero-line{height:1px;background:var(--dsw-alias-border-l1);margin:2px 0 0;}
 .hs-ai-chat-body{flex:1;min-height:0;display:flex;flex-direction:column;}
 .hs-ai-notice{flex:0 0 auto;font-size:11px;color:#065f46;background:#ecfdf5;border-bottom:1px solid #d1fae5;padding:6px 12px;}
@@ -1827,7 +1871,6 @@ const CSS = `
 .hs-ai-pin-btn svg{fill:none;}
 .hs-ai-pin-btn:hover,.hs-ai-pin-btn.is-active{color:var(--hs-accent);border-color:color-mix(in srgb,var(--hs-accent) 35%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--hs-accent) 7%,var(--dsw-alias-bg-layer-1));}
 .hs-ai-pin-btn.is-active svg{fill:currentColor;}
-.hs-ai-skills-foot{display:flex;align-items:center;gap:6px;}
 .hs-ai-skills-empty .hs-spacer{height:2px;}
 .hs-org-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:14px;padding:9px 12px;box-shadow:0 1px 2px rgba(15,23,42,.03);}
 .hs-org-toolbar-group{display:flex;align-items:center;gap:7px;}
@@ -2957,7 +3000,26 @@ const ICON_PATHS = {
   database: 'M12 3c4.4 0 8 1.1 8 2.5S16.4 8 12 8 4 6.9 4 5.5 7.6 3 12 3Zm8 2.5v13c0 1.4-3.6 2.5-8 2.5s-8-1.1-8-2.5v-13',
 }
 
+function AgentMark({ size = 18, strokeWidth = 1.8, className }) {
+  return h(
+    'svg',
+    {
+      viewBox: '0 0 24 24',
+      width: size,
+      height: size,
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth,
+      className,
+      'aria-hidden': 'true',
+    },
+    [0, 60, 120].map((angle) => h('ellipse', { key: angle, cx: 12, cy: 12, rx: 7, ry: 2.6, transform: `rotate(${angle} 12 12)` })),
+    h('circle', { cx: 12, cy: 12, r: 0.9, fill: 'currentColor', stroke: 'none' }),
+  )
+}
+
 function Icon({ name, size = 16, strokeWidth = 1.8, className }) {
+  if (name === 'agent') return h(AgentMark, { size, strokeWidth, className })
   const path = ICON_PATHS[name] || ICON_PATHS.file
   return h(
     'svg',
@@ -11654,7 +11716,7 @@ function GlobalSkillsPanel({ api, t }) {
   return h('div', { className: 'hs-global-skills' },
     h('div', { className: 'hs-settings-note' },
       h('strong', null, '由 DeepSeek Harness 管理的全局 Skill'),
-      h('div', null, 'HireSynapse 只读取并展示可用于 Agent 的全局 Skill，不在这里安装或修改它们。技能管理仍在 DSH 中完成；在右上角 AI 助手里可以把它们设为快捷入口。'),
+      h('div', null, 'HireSynapse 只读取并展示可用于 Agent 的全局 Skill，不直接安装或修改它们。在右上角 AI 助手里可以把它们设为快捷入口，也可以切到「创造模式」让 AI 新建全局 Skill。'),
     ),
     state.loading ? h('div', { className: 'hs-global-skills-empty' }, h(Spinner, null)) :
     state.error ? h('div', { className: 'hs-global-skills-empty' }, state.error) :
@@ -11857,6 +11919,30 @@ function SettingsPanel({ api, t, bootstrap, onChanged, pickDirectory, section, o
             h(
               'div',
               { className: 'hs-row', style: { marginTop: 12 } },
+              h('span', { className: 'hs-spacer' }),
+              h(Btn, { size: 'small', variant: 'primary', onClick: () => saveSettings({ display: settings.display || {} }), disabled: busy }, t('detail.save')),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'hs-card', style: { marginTop: 12 } },
+            h('h3', null, t('settings.aiGreetingTitle')),
+            h(
+              'div',
+              { className: 'hs-field' },
+              h('label', null, t('settings.aiGreeting')),
+              h(Input, {
+                value: display.aiGreeting || '',
+                onChange: (value) => setSettings((prev) => ({ ...prev, display: { ...(prev.display || {}), aiGreeting: value.slice(0, 80) } })),
+                placeholder: t('top.aiEmptyTitle'),
+                maxLength: 80,
+              }),
+              h('div', { className: 'hs-small hs-muted', style: { marginTop: 4 } }, t('settings.aiGreetingHint')),
+            ),
+            h(
+              'div',
+              { className: 'hs-row', style: { marginTop: 10 } },
+              h(Btn, { size: 'small', onClick: () => setSettings((prev) => ({ ...prev, display: { ...(prev.display || {}), aiGreeting: '' } })), disabled: busy || !display.aiGreeting }, t('settings.aiGreetingReset')),
               h('span', { className: 'hs-spacer' }),
               h(Btn, { size: 'small', variant: 'primary', onClick: () => saveSettings({ display: settings.display || {} }), disabled: busy }, t('detail.save')),
             ),
@@ -12749,18 +12835,29 @@ function createChatBridge(ctx) {
     defaultChatWorkspace() {
       try {
         const items = scope.uiWorkspace.workspaces.list.getSnapshot().items || []
+        const currentSessionId = scope.uiWorkspace.mainReference && scope.uiWorkspace.mainReference.sessionId
+        const current = currentSessionId && items.find((workspace) => Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(currentSessionId))
+        if (current) return current.workspaceId
         const preferred = items.find((workspace) => workspace.title === 'default-workspace' || /(?:^|\/)default-workspace$/.test(workspace.path || ''))
         return (preferred || items[0] || {}).workspaceId
       } catch {
         return ''
       }
     },
-    async openChat({ workspaceId, sessionId }) {
+    presetOf(sessionId) {
+      try {
+        const row = scope && scope.sessions.list.getSnapshot().byId[sessionId]
+        return (row && row.projectionValues && row.projectionValues.agentPreset) || ''
+      } catch {
+        return ''
+      }
+    },
+    async openChat({ workspaceId, sessionId, agentPreset }) {
       if (!scope) throw new Error('对话服务尚未就绪')
       if (!workspaceId && !sessionId) throw new Error('请先打开一个工作区')
       const workspaces = scope.uiWorkspace.workspaces.list.getSnapshot().items
       if (workspaceId && !workspaces.some((workspace) => workspace.workspaceId === workspaceId)) throw new Error('请先打开一个工作区')
-      const id = sessionId || (await scope.sessions.create({ workspaceId }))
+      const id = sessionId || (await scope.sessions.create({ workspaceId, ...(agentPreset ? { agentPreset } : {}) }))
       const reference = scope.sessions.retain(id, { source: 'hiresynapse' })
       const ask = async (text) => {
         const binding = reference.binding || (reference.ready ? await reference.ready : null)
@@ -12824,6 +12921,23 @@ function readSavedNavigation() {
 
 const CHAT_STORAGE = 'hiresynapse.chatSessions.v2'
 const ASIDE_WIDTH = 'hiresynapse.asideWidth.v1'
+const AGENT_PRESET = 'hiresynapse.agentPreset.v1'
+const AGENT_PRESETS = ['standard', 'cordis']
+
+function readAgentPreset() {
+  try {
+    const value = localStorage.getItem(AGENT_PRESET)
+    return AGENT_PRESETS.includes(value) ? value : 'standard'
+  } catch {
+    return 'standard'
+  }
+}
+
+function writeAgentPreset(value) {
+  try {
+    if (AGENT_PRESETS.includes(value)) localStorage.setItem(AGENT_PRESET, value)
+  } catch {}
+}
 
 function readChatSessions() {
   try {
@@ -12921,16 +13035,27 @@ function SkillTaskDialog({ skill, t, contextLabel, busy, onCancel, onSubmit }) {
   )
 }
 
-function SkillPickerDialog({ skills, pinned, t, onClose, onTogglePin, onPick }) {
+function SkillPickerDialog({ skills, pinned, t, onClose, onTogglePin, onPick, onRefresh, refreshing, onCreateGlobalSkill }) {
   const [query, setQuery] = useState('')
   const q = query.trim().toLowerCase()
   const sorted = [...skills].sort((a, b) => {
     const ap = pinned.includes(a.name) ? 0 : 1, bp = pinned.includes(b.name) ? 0 : 1
     return ap - bp || String(a.name).localeCompare(String(b.name))
   }).filter((skill) => !q || `${skill.name} ${skill.description || ''} ${skill.whenToUse || ''}`.toLowerCase().includes(q))
-  return h(Modal, { title: t('top.aiSkillsPick'), onClose, width: 620, footer: [h(Btn, { key: 'close', onClick: onClose }, t('detail.cancel'))] },
+  return h(Modal, {
+    title: t('top.aiSkillsPick'),
+    onClose,
+    width: 620,
+    footer: [
+      h(Btn, { key: 'create', icon: 'plus', onClick: onCreateGlobalSkill }, t('top.aiSkillsCreateGlobal')),
+      h(Btn, { key: 'close', onClick: onClose }, t('detail.cancel')),
+    ],
+  },
     h('div', { className: 'hs-col', style: { gap: 9 } },
-      h(Input, { value: query, onChange: setQuery, placeholder: t('top.aiSkillsSearch'), autoFocus: true }),
+      h('div', { className: 'hs-row', style: { gap: 6 } },
+        h('div', { style: { flex: 1, minWidth: 0 } }, h(Input, { value: query, onChange: setQuery, placeholder: t('top.aiSkillsSearch'), autoFocus: true })),
+        h(IconBtn, { name: 'refresh', label: t('top.aiSkillsRefresh'), onClick: onRefresh, disabled: refreshing }),
+      ),
       h('div', { className: 'hs-row', style: { gap: 7 } }, h('span', { className: 'hs-small hs-muted' }, t('top.aiSkillsPinnedCount', { n: pinned.filter((name) => skills.some((skill) => skill.name === name)).length, total: skills.length }))),
       h('div', { className: 'hs-ai-picker-list' }, sorted.length === 0 ? h('div', { className: 'hs-empty-small' }, t('top.aiSkillsSearchEmpty')) : sorted.map((skill) => {
         const isPinned = pinned.includes(skill.name)
@@ -12944,7 +13069,27 @@ function SkillPickerDialog({ skills, pinned, t, onClose, onTogglePin, onPick }) 
   )
 }
 
-function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
+function GlobalSkillDialog({ t, busy, onClose, onSubmit }) {
+  const [request, setRequest] = useState('')
+  const canSubmit = Boolean(request.trim()) && !busy
+  return h(Modal, {
+    title: t('top.aiCreateGlobalSkill'),
+    onClose: busy ? () => {} : onClose,
+    width: 560,
+    footer: [
+      h(Btn, { key: 'cancel', onClick: onClose, disabled: busy }, t('detail.cancel')),
+      h(Btn, { key: 'submit', variant: 'primary', disabled: !canSubmit, onClick: () => onSubmit(request.trim()) }, busy ? t('detail.generating') : t('top.aiCreateGlobalSkillSubmit')),
+    ],
+  },
+    h('div', { className: 'hs-col', style: { gap: 10 } },
+      h('div', { className: 'hs-small hs-muted' }, t('top.aiCreateGlobalSkillHint')),
+      h('div', { className: 'hs-field' }, h('label', null, t('top.aiCreateGlobalSkillLabel')), h(TextArea, { value: request, onChange: setRequest, rows: 5, placeholder: t('top.aiCreateGlobalSkillPlaceholder'), autoFocus: true })),
+      h('div', { className: 'hs-small hs-muted' }, t('top.aiCreateGlobalSkillDirectory')),
+    ),
+  )
+}
+
+function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings }) {
   const pageKey = pageKeyOf(route)
   const [session, setSession] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -12963,6 +13108,12 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
   const [hasMessages, setHasMessages] = useState(false)
   const [skillDialog, setSkillDialog] = useState(null)
   const [skillBusy, setSkillBusy] = useState(false)
+  const [agentPreset, setAgentPreset] = useState(readAgentPreset)
+  const agentPresetRef = useRef(agentPreset)
+  agentPresetRef.current = agentPreset
+  const [skillsRefresh, setSkillsRefresh] = useState(0)
+  const [globalSkillDialog, setGlobalSkillDialog] = useState(false)
+  const [globalSkillBusy, setGlobalSkillBusy] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [history, setHistory] = useState(() => readChatHistory())
   const [notice, setNotice] = useState('')
@@ -12986,6 +13137,7 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
       setContextNotice(result && result.ok === false ? t('top.aiNoContext') : '')
     } catch { setContextNotice(t('top.aiNoContext')) }
   }, [api, route, t])
+  const refreshSkills = useCallback(() => setSkillsRefresh((value) => value + 1), [])
 
   const start = useCallback(async (fresh = false, options = {}) => {
     if (!SessionProvider || typeof renderSlot !== 'function') { setError(t('top.aiUnsupported')); return null }
@@ -12998,8 +13150,9 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
     try {
       const saved = readChatSessions()
       const existing = options.sessionId || (fresh ? '' : saved[pageKey] || '')
+      const requestedPreset = options.agentPreset || agentPresetRef.current || 'standard'
       const workspaceId = chat.defaultChatWorkspace()
-      const opened = await chat.openChat({ workspaceId, sessionId: existing || undefined })
+      const opened = await chat.openChat({ workspaceId, sessionId: existing || undefined, agentPreset: existing ? undefined : requestedPreset })
       if (generation !== generationRef.current) { opened.release(); return null }
       sessionRef.current = opened
       const sessions = readChatSessions(); sessions[pageKey] = opened.sessionId; writeChatSessions(sessions)
@@ -13008,6 +13161,8 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
       const title = options.title || contextLabel || t('top.aiNew')
       pushChatHistory({ sessionId: opened.sessionId, title, contextLabel, at: Date.now() })
       setHistory(readChatHistory())
+      const nextPreset = existing ? (chat.presetOf ? chat.presetOf(opened.sessionId) : '') : requestedPreset
+      if (AGENT_PRESETS.includes(nextPreset)) { setAgentPreset(nextPreset); writeAgentPreset(nextPreset) }
       await reportContext(opened.sessionId)
       return opened
     } catch (err) { setError(String(err.message || err)); return null } finally { if (generation === generationRef.current) setBusy(false) }
@@ -13041,7 +13196,7 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
       setSkillsError(String((res && res.error) || ''))
     }).catch((err) => { if (!cancelled) { setSkills([]); setSkillsError(String(err.message || err)) } }).finally(() => { if (!cancelled) setSkillsBusy(false) })
     return () => { cancelled = true }
-  }, [api, session])
+  }, [api, session, skillsRefresh])
 
   const close = () => {
     generationRef.current += 1
@@ -13079,15 +13234,34 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
     } catch (err) { setError(String(err.message || err)) } finally { setSkillBusy(false) }
   }
 
+  const changeAgentPreset = (next) => {
+    if (!AGENT_PRESETS.includes(next) || next === agentPreset || busy || skillBusy) return
+    void start(true, { title: t('top.aiNew'), agentPreset: next })
+  }
+
+  const runCreateGlobalSkill = async (request) => {
+    if (globalSkillBusy) return
+    setGlobalSkillBusy(true); setError(''); setNotice('')
+    try {
+      const opened = await start(true, { title: t('top.aiCreateGlobalSkill'), agentPreset: 'cordis' })
+      if (!opened) return
+      await opened.ask(t('top.aiCreateGlobalSkillPrompt', { request }))
+      setGlobalSkillDialog(false)
+      setHasMessages(true)
+      setNotice(t('top.aiCreateGlobalSkillStarted'))
+    } catch (err) { setError(String(err.message || err)) } finally { setGlobalSkillBusy(false) }
+  }
+
   const quickSkills = pinnedSkills.map((name) => skills.find((skill) => skill.name === name)).filter(Boolean).slice(0, 6)
   const recent = history.slice(0, 8)
+  const greeting = String((settings && settings.display && settings.display.aiGreeting) || '').trim() || t('top.aiEmptyTitle')
   const togglePinned = (name) => { const next = pinnedSkills.includes(name) ? pinnedSkills.filter((item) => item !== name) : [...pinnedSkills, name]; setPinnedSkills(next); writePinnedSkills(next) }
 
   return h(
     'aside', { className: 'hs-aside hs-ai-shell', style: { '--hs-aside-width': `${width}px` } },
     h('div', { className: 'hs-resize', onPointerDown: onSplitDown, role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t('top.ai') }),
     h('div', { className: 'hs-ai-head' },
-      h('div', { className: 'hs-ai-brand' }, h('span', { className: 'hs-ai-brand-mark' }, h(Icon, { name: 'sparkles', size: 16 })), h('div', null, h('strong', null, t('top.ai')), h('span', null, t('top.aiPowered')))),
+      h('div', { className: 'hs-ai-brand' }, h('span', { className: 'hs-ai-brand-mark' }, h(AgentMark, { size: 18 })), h('div', null, h('strong', null, t('top.ai')), h('span', null, `${t('top.aiPowered')}${agentPreset === 'cordis' ? ` · ${t('top.aiModeCreator')}` : ''}`))),
       h('span', { className: 'hs-spacer' }),
       h(IconBtn, { name: 'clock', label: t('top.aiHistory'), onClick: () => setHistoryOpen((value) => !value), disabled: busy }),
       h(IconBtn, { name: 'plus', label: t('top.aiNew'), onClick: () => start(true, { title: t('top.aiNew') }), disabled: busy }),
@@ -13096,14 +13270,35 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
     historyOpen ? h('div', { className: 'hs-ai-history' }, h('div', { className: 'hs-ai-history-title' }, t('top.aiHistory')), recent.length ? recent.map((item) => h('button', { key: item.sessionId, type: 'button', className: cls('hs-ai-history-item', session && session.sessionId === item.sessionId && 'is-active'), onClick: () => { setHistoryOpen(false); void start(false, { sessionId: item.sessionId }) } }, h(Icon, { name: 'clock', size: 12 }), h('span', null, item.title || item.contextLabel || t('top.aiNew')))) : h('div', { className: 'hs-small hs-muted' }, t('top.aiNoHistory'))) : null,
     h('div', { className: 'hs-ai-context' }, h('span', { className: 'hs-ai-context-label' }, contextLabel || t('app.title')), h('span', null, contextNotice || t('top.aiHint'))),
     !hasMessages ? h('div', { className: 'hs-ai-hero' },
-      h('div', { className: 'hs-ai-hero-copy' }, h('strong', null, t('top.aiEmptyTitle')), h('span', null, t('top.aiEmptyHint'))),
-      h('div', { className: 'hs-ai-skills-head' }, h('span', null, t('top.aiSkills')), h('span', { className: 'hs-spacer' }), skills.length ? h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setSkillPickerOpen(true) }, t('top.aiSkillsPick')) : null),
+      h('div', { className: 'hs-ai-hero-copy' }, h('strong', null, greeting), h('span', null, t('top.aiEmptyHint'))),
+      h('div', { className: 'hs-ai-modebar' },
+        h('span', { className: 'hs-ai-mode-label' }, t('top.aiMode')),
+        h('div', { className: 'hs-ai-mode-tabs', role: 'group', 'aria-label': t('top.aiMode') },
+          h('button', { type: 'button', className: cls('hs-ai-mode-tab', agentPreset === 'standard' && 'is-active'), 'aria-pressed': agentPreset === 'standard', disabled: busy || skillBusy, onClick: () => changeAgentPreset('standard') }, t('top.aiModeStandard')),
+          h('button', { type: 'button', className: cls('hs-ai-mode-tab', agentPreset === 'cordis' && 'is-active'), 'aria-pressed': agentPreset === 'cordis', disabled: busy || skillBusy, onClick: () => changeAgentPreset('cordis') }, t('top.aiModeCreator')),
+        ),
+        h('span', { className: 'hs-ai-mode-hint' }, agentPreset === 'cordis' ? t('top.aiModeCreatorHint') : t('top.aiModeStandardHint')),
+      ),
+      h('div', { className: 'hs-ai-skills-head' },
+        h('span', null, t('top.aiSkills')),
+        quickSkills.length ? h('span', { className: 'hs-ai-skill-count' }, quickSkills.length) : null,
+        h('span', { className: 'hs-spacer' }),
+        skills.length ? h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setSkillPickerOpen(true) }, t('top.aiSkillsManage')) : null,
+      ),
       skillsError ? h('div', { className: 'hs-small hs-muted' }, `${t('top.aiSkillsError')} · ${skillsError}`) : null,
       skillsBusy ? h('div', { className: 'hs-ai-skills-loading' }, h(Spinner, { size: 14 }), h('span', null, t('top.aiSkillsLoading'))) : null,
       !skillsBusy && skills.length === 0 ? h('div', { className: 'hs-ai-skills-empty' }, h('span', null, t('top.aiSkillsEmpty')), h('span', { className: 'hs-small hs-muted' }, t('top.aiSkillsHint'))) : null,
-      !skillsBusy && skills.length > 0 && quickSkills.length === 0 ? h('div', { className: 'hs-ai-skills-empty' }, h('span', null, t('top.aiSkillsConfiguredEmpty')), h('span', { className: 'hs-spacer' }), h(Btn, { size: 'small', icon: 'plus', onClick: () => setSkillPickerOpen(true) }, t('top.aiSkillsPick'))) : null,
+      !skillsBusy && skills.length > 0 && quickSkills.length === 0 ? h('div', { className: 'hs-ai-skills-empty hs-ai-skills-empty-rich' },
+        h('span', { className: 'hs-ai-skills-empty-mark' }, h(AgentMark, { size: 18 })),
+        h('div', { className: 'hs-ai-skills-empty-copy' }, h('strong', null, t('top.aiSkillsEmptyTitle')), h('span', null, t('top.aiSkillsEmptyHint', { n: skills.length }))),
+        h(Btn, { size: 'small', icon: 'plus', onClick: () => setSkillPickerOpen(true) }, t('top.aiSkillsAdd')),
+      ) : null,
       h('div', { className: 'hs-ai-skill-grid' }, quickSkills.map((skill) => h('button', { key: skill.name, type: 'button', className: 'hs-ai-skill-card', onClick: () => setSkillDialog({ skill }), disabled: skillBusy }, h('span', { className: 'hs-ai-skill-icon' }, h(Icon, { name: 'sparkles', size: 13 })), h('span', { className: 'hs-ai-skill-copy' }, h('strong', null, skill.name), h('span', null, skill.description || skill.whenToUse || 'DSH 技能')), h('span', { className: 'hs-ai-skill-badge' }, 'DSH')))),
-      !skillsBusy && skills.length ? h('div', { className: 'hs-ai-skills-foot' }, h('span', null, t('top.aiSkillsHint')), h('span', { className: 'hs-spacer' }), h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setSkillPickerOpen(true) }, `${t('top.aiSkillsBrowse')} · ${skills.length}`)) : null,
+      !skillsBusy && skills.length ? h('div', { className: 'hs-ai-skills-foot' },
+        h('span', null, t('top.aiSkillsFooter', { n: skills.length })),
+        h('span', { className: 'hs-spacer' }),
+        h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setGlobalSkillDialog(true) }, t('top.aiSkillsCreateGlobal')),
+      ) : null,
       h('div', { className: 'hs-ai-hero-line' }),
     ) : h('div', { className: 'hs-ai-active-skills' }, h('span', { className: 'hs-ai-active-label' }, t('top.aiSkills')), quickSkills.slice(0, 3).map((skill) => h('button', { key: skill.name, type: 'button', className: 'hs-ai-mini-skill', onClick: () => setSkillDialog({ skill }), disabled: skillBusy }, skill.name)), h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setSkillPickerOpen(true) }, skills.length ? t('top.aiSkillsPick') : ''), null),
     notice ? h('div', { className: 'hs-ai-notice' }, notice) : null,
@@ -13114,8 +13309,9 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
           ? h('div', { className: 'hs-empty' }, h(Spinner, { size: 18 }), h('span', { className: 'hs-muted hs-small' }, t('top.aiLoading')))
           : h('div', { className: 'hs-aside-slot' }, h(SessionProvider, { session: session.reference, key: session.sessionId }, renderSlot('hiresynapse.chat', { onActivity: setHasMessages }))),
     ),
-    skillPickerOpen ? h(SkillPickerDialog, { skills, pinned: pinnedSkills, t, onClose: () => setSkillPickerOpen(false), onTogglePin: togglePinned, onPick: (skill) => { setSkillPickerOpen(false); setSkillDialog({ skill }) } }) : null,
+    skillPickerOpen ? h(SkillPickerDialog, { skills, pinned: pinnedSkills, t, onClose: () => setSkillPickerOpen(false), onTogglePin: togglePinned, onRefresh: refreshSkills, refreshing: skillsBusy, onCreateGlobalSkill: () => { setSkillPickerOpen(false); setGlobalSkillDialog(true) }, onPick: (skill) => { setSkillPickerOpen(false); setSkillDialog({ skill }) } }) : null,
     skillDialog ? h(SkillTaskDialog, { skill: skillDialog.skill, t, contextLabel, busy: skillBusy, onCancel: () => { if (!skillBusy) setSkillDialog(null) }, onSubmit: runSkill }) : null,
+    globalSkillDialog ? h(GlobalSkillDialog, { t, busy: globalSkillBusy, onClose: () => { if (!globalSkillBusy) setGlobalSkillDialog(false) }, onSubmit: runCreateGlobalSkill }) : null,
   )
 }
 
@@ -13359,7 +13555,7 @@ function PanelShell(props) {
         connected && scanChip ? h(Chip, { tone: scanChip.tone || undefined, title: t('top.scanNow') }, h(Icon, { name: 'clock', size: 12 }), scanChip.text) : null,
         connected ? h(IconBtn, { name: 'refresh', label: t('top.scanNow'), onClick: async () => { try { await api.call('scan/now', {}) } catch (error) { toast(String(error.message || error), 'error') } } }) : null,
         connected ? h(RemindersBell, { api, t, onOpen: open }) : null,
-        connected ? h(IconBtn, { name: 'sparkles', label: t('top.ai'), active: companionOpen, onClick: () => setCompanionOpen((prev) => !prev) }) : null,
+        connected ? h(IconBtn, { name: 'agent', size: 18, className: 'hs-ai-entry', label: t('top.ai'), active: companionOpen, onClick: () => setCompanionOpen((prev) => !prev) }) : null,
         connected ? h(IconBtn, { name: 'settings', label: t('nav.settings'), onClick: () => navigate({ name: 'settings' }) }) : null,
       ),
       h(
@@ -13419,7 +13615,7 @@ function PanelShell(props) {
           : null,
         h('div', { className: 'hs-main' }, h('div', { className: 'hs-content' }, content)),
         companionOpen && connected
-          ? h(Companion, { api, t, chat, SessionProvider, renderSlot, route })
+          ? h(Companion, { api, t, chat, SessionProvider, renderSlot, route, settings: data.settings })
           : null,
       ),
       h(Toasts, { toasts }),
@@ -13463,16 +13659,24 @@ function apply(ctx) {
     locale = null
   }
   if (locale && typeof locale.register === 'function') {
-    try {
-      locale.register(NS, { zh: TEXT.zh, en: TEXT.en })
-    } catch (error) {
-      console.warn('[hiresynapse] locale registration skipped', error)
-    }
-    try {
-      translate = makeTranslator(locale.bind(NS))
-    } catch {
-      translate = makeTranslator(null)
-    }
+    ctx.effect(() => {
+      let disposeLocale = null
+      try {
+        disposeLocale = locale.register(NS, { zh: TEXT.zh, en: TEXT.en })
+        translate = makeTranslator(locale.bind(NS))
+      } catch (error) {
+        console.warn('[hiresynapse] locale registration skipped', error)
+        translate = makeTranslator(null)
+      }
+      return () => {
+        if (typeof disposeLocale === 'function') {
+          try {
+            disposeLocale()
+          } catch {}
+        }
+        translate = makeTranslator(null)
+      }
+    }, 'hiresynapse: locale')
   }
   const api = createApi(ctx)
   const chat = createChatBridge(ctx)

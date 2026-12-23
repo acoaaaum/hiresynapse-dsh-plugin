@@ -58,7 +58,7 @@ test('entity list and pipelines pages render without reference errors', async ()
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   const source = (await readFile(path.join(root, 'client.js'), 'utf8')).replace(
     "    return { inject: ['slots', 'connection'], apply }",
-    "    globalThis.__hsRender = { EntityListPage, PipelinesPage, FilesPage, EntityCell, ResizableTh, TalentBasicInfo, TalentResumeTab, TalentAttachmentsTab, ProfileCards, SettingsDialog, TaxonomyPills, TaxonomyPicker, TagsPage, LogsPage };\n    return { inject: ['slots', 'connection'], apply }",
+    "    globalThis.__hsRender = { EntityListPage, PipelinesPage, FilesPage, EntityCell, ResizableTh, TalentBasicInfo, TalentResumeTab, TalentAttachmentsTab, ProfileCards, SettingsDialog, TaxonomyPills, TaxonomyPicker, TagsPage, LogsPage, Companion, SkillPickerDialog, GlobalSkillDialog, AgentMark };\n    globalThis.__hsChatBridge = createChatBridge;\n    return { inject: ['slots', 'connection'], apply }",
   )
   assert.ok(source.includes('globalThis.__hsRender'), 'bundle wrapper changed; update the render smoke test')
   const { React, renderNode } = createHarness()
@@ -112,6 +112,28 @@ test('entity list and pipelines pages render without reference errors', async ()
     api, t, bootstrap: { rules }, onChanged: () => {},
   }))
   renderNode(React.createElement(globalThis.__hsRender.LogsPage, { api, t }))
+  const companionTree = renderNode(React.createElement(globalThis.__hsRender.Companion, {
+    api,
+    t,
+    chat: { available: () => true, defaultChatWorkspace: () => 'ws_1', openChat: async () => null, presetOf: () => '' },
+    SessionProvider: () => null,
+    renderSlot: () => null,
+    route: { name: 'dashboard' },
+    settings: { display: { aiGreeting: '自定义欢迎语' } },
+  }))
+  const companionJson = JSON.stringify(companionTree)
+  assert.ok(companionJson.includes('自定义欢迎语'))
+  assert.ok(companionJson.includes('top.aiModeCreator'))
+  assert.ok(companionJson.includes('top.aiEmptyHint'))
+  const pickerTree = renderNode(React.createElement(globalThis.__hsRender.SkillPickerDialog, {
+    skills: [{ name: 'demo-skill', description: 'Demo skill' }],
+    pinned: [], t, onClose: () => {}, onTogglePin: () => {}, onPick: () => {},
+    onRefresh: () => {}, refreshing: false, onCreateGlobalSkill: () => {},
+  }))
+  assert.ok(JSON.stringify(pickerTree).includes('top.aiSkillsCreateGlobal'))
+  const dialogTree = renderNode(React.createElement(globalThis.__hsRender.GlobalSkillDialog, { t, busy: false, onClose: () => {}, onSubmit: () => {} }))
+  assert.ok(JSON.stringify(dialogTree).includes('top.aiCreateGlobalSkillHint'))
+  renderNode(React.createElement(globalThis.__hsRender.AgentMark, { size: 18 }))
   renderNode(React.createElement(globalThis.__hsRender.TalentResumeTab, { api, t, detail: { documents: [] }, data: {} }))
   renderNode(React.createElement(globalThis.__hsRender.TalentBasicInfo, {
     t,
@@ -150,4 +172,26 @@ test('entity list and pipelines pages render without reference errors', async ()
       t,
     }))
   }
+  const createCalls = []
+  const scope = {
+    uiWorkspace: {
+      mainReference: { sessionId: 'sess_current' },
+      workspaces: { list: { getSnapshot: () => ({ items: [
+        { workspaceId: 'ws_current', sessionIds: ['sess_current'] },
+        { workspaceId: 'ws_1', title: 'default-workspace', sessionIds: ['sess_other'] },
+      ] }) } },
+    },
+    sessions: {
+      create: async (options) => { createCalls.push(options); return 'sess_new' },
+      retain: (sessionId) => ({ release() {}, sessionId }),
+      list: { getSnapshot: () => ({ byId: { sess_creator: { projectionValues: { agentPreset: 'cordis' } } } }) },
+    },
+  }
+  const bridge = globalThis.__hsChatBridge({ inject: (_deps, callback) => { callback(scope); return () => {} } })
+  assert.equal(bridge.presetOf('sess_creator'), 'cordis')
+  assert.equal(bridge.defaultChatWorkspace(), 'ws_current')
+  await bridge.openChat({ workspaceId: 'ws_1', agentPreset: 'cordis' })
+  assert.deepEqual(createCalls[0], { workspaceId: 'ws_1', agentPreset: 'cordis' })
+  await bridge.openChat({ workspaceId: 'ws_1', sessionId: 'sess_creator' })
+  assert.equal(createCalls.length, 1)
 })

@@ -1864,7 +1864,7 @@ function GlobalSkillsPanel({ api, t }) {
   return h('div', { className: 'hs-global-skills' },
     h('div', { className: 'hs-settings-note' },
       h('strong', null, '由 DeepSeek Harness 管理的全局 Skill'),
-      h('div', null, 'HireSynapse 只读取并展示可用于 Agent 的全局 Skill，不在这里安装或修改它们。技能管理仍在 DSH 中完成；在右上角 AI 助手里可以把它们设为快捷入口。'),
+      h('div', null, 'HireSynapse 只读取并展示可用于 Agent 的全局 Skill，不直接安装或修改它们。在右上角 AI 助手里可以把它们设为快捷入口，也可以切到「创造模式」让 AI 新建全局 Skill。'),
     ),
     state.loading ? h('div', { className: 'hs-global-skills-empty' }, h(Spinner, null)) :
     state.error ? h('div', { className: 'hs-global-skills-empty' }, state.error) :
@@ -2067,6 +2067,30 @@ function SettingsPanel({ api, t, bootstrap, onChanged, pickDirectory, section, o
             h(
               'div',
               { className: 'hs-row', style: { marginTop: 12 } },
+              h('span', { className: 'hs-spacer' }),
+              h(Btn, { size: 'small', variant: 'primary', onClick: () => saveSettings({ display: settings.display || {} }), disabled: busy }, t('detail.save')),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'hs-card', style: { marginTop: 12 } },
+            h('h3', null, t('settings.aiGreetingTitle')),
+            h(
+              'div',
+              { className: 'hs-field' },
+              h('label', null, t('settings.aiGreeting')),
+              h(Input, {
+                value: display.aiGreeting || '',
+                onChange: (value) => setSettings((prev) => ({ ...prev, display: { ...(prev.display || {}), aiGreeting: value.slice(0, 80) } })),
+                placeholder: t('top.aiEmptyTitle'),
+                maxLength: 80,
+              }),
+              h('div', { className: 'hs-small hs-muted', style: { marginTop: 4 } }, t('settings.aiGreetingHint')),
+            ),
+            h(
+              'div',
+              { className: 'hs-row', style: { marginTop: 10 } },
+              h(Btn, { size: 'small', onClick: () => setSettings((prev) => ({ ...prev, display: { ...(prev.display || {}), aiGreeting: '' } })), disabled: busy || !display.aiGreeting }, t('settings.aiGreetingReset')),
               h('span', { className: 'hs-spacer' }),
               h(Btn, { size: 'small', variant: 'primary', onClick: () => saveSettings({ display: settings.display || {} }), disabled: busy }, t('detail.save')),
             ),
