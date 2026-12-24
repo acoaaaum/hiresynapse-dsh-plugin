@@ -50,7 +50,7 @@ git clone https://github.com/acoaaaum/hiresynapse-dsh-plugin.git hiresynapse
 cd hiresynapse
 
 # 建议切到发布标签，而不是直接使用 main 分支
-git checkout v0.4.0
+git checkout v0.4.1
 ```
 
 在 DeepSeek Harness 的插件管理器中选择「安装本地插件」，选中该目录；或使用当前 DSH 版本提供的 CLI（参数以实际帮助为准）：
@@ -81,7 +81,7 @@ dsh plugin --profile <profile> install <本目录>
 npm run check                            # 构建 + 语法检查 + 全部测试
 node scripts/build-client.mjs            # 只重新生成 client.js
 node --test test/*.test.mjs              # 只跑测试
-node scripts/set-version.mjs 0.4.0       # 同时更新 package.json 与 Host VERSION，并重新构建
+node scripts/set-version.mjs 0.4.1       # 同时更新 package.json 与 Host VERSION，并重新构建
 ```
 
 Host 端只使用 Node 内置能力与 DSH 提供的服务，测试和构建不依赖第三方 npm 包。测试会使用系统临时目录，不会写入真实数据源。

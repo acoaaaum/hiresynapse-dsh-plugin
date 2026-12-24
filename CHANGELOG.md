@@ -4,6 +4,17 @@ All notable changes to HireSynapse are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions use
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-24
+
+### Fixed
+
+- Scanning no longer queues, moves or deletes generated report document
+  records merely because a report file's size or modification time changed
+  (for example after restoring a backup or copying a folder). Copy-mode
+  reports can legitimately share the original resume's hash; their metadata
+  is now refreshed in place instead of being misclassified as a duplicate
+  input document.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added
