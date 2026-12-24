@@ -1,6 +1,6 @@
 {
   "name": "@local/hiresynapse",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "An AI headhunter workbench inside DeepSeek Harness: connect a local folder, and talent, job, client and pipeline records grow out of your documents.",
   "type": "module",

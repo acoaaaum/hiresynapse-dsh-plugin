@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { registerHooks } from 'node:module'
 import path from 'node:path'
 import test from 'node:test'
@@ -160,6 +160,42 @@ test('generated reports never become the default resume or AI resume source', { 
     const accepted = await env.service.handleRpc('documents/setDefaultResume', { entityId: env.talent.id, documentId: source.id })
     assert.equal(accepted.data.default_resume, source.id)
     assert.equal((await env.service.defaultResumeText(accepted)).includes('原始简历正文'), true)
+  } finally {
+    env.service.dispose()
+    await cleanup(env.root)
+  }
+})
+
+test('scanning after a report file timestamp changes keeps the generated report document and link intact', { skip: !hooksAvailable && 'requires module.registerHooks' }, async () => {
+  const env = await setupReportWorkspace()
+  try {
+    const source = await addResume(env.service, env.talent, 'doc_scan_report_source', 'pdf', Buffer.from('%PDF-1.7\nresume'), '原始简历正文')
+    const result = await env.service.handleRpc('pipelines/report/generate', {
+      pipelineId: env.pipeline.id,
+      sourceDocumentId: source.id,
+      templateId: 'resume',
+      name: '待扫描的报告',
+    })
+    assert.equal(result.mode, 'copy')
+    const reportId = result.document.id
+    assert.notEqual(reportId, source.id)
+    // A restored backup or copied folder can change file mtimes. Restore the
+    // stored metadata to the real files first, then make the report look stale.
+    for (const document of env.service.db.all('SELECT id, rel_path FROM documents')) {
+      const info = await stat(path.join(env.source, document.rel_path))
+      env.service.db.run('UPDATE documents SET size = ?, mtime = ? WHERE id = ?', info.size, info.mtimeMs, document.id)
+    }
+    const reportBefore = env.service.db.get('SELECT id, hash, mtime FROM documents WHERE id = ?', reportId)
+    env.service.db.run('UPDATE documents SET mtime = ? WHERE id = ?', Number(reportBefore.mtime || 1) - 5000, reportId)
+    await env.service.scanNow({ reason: 'manual' })
+
+    const reportAfter = env.service.db.get('SELECT id, status, hash FROM documents WHERE id = ?', reportId)
+    assert.ok(reportAfter, 'scanning must not delete the generated report document row')
+    assert.equal(reportAfter.status, 'ready')
+    assert.equal(reportAfter.hash, reportBefore.hash)
+    assert.equal(env.service.db.get("SELECT COUNT(*) AS n FROM document_links WHERE document_id = ? AND role = 'report'", reportId).n, 2)
+    assert.ok((await stat(path.join(env.source, result.document.rel_path))).isFile(), 'the report file stays in place')
+    assert.equal(env.service.db.get('SELECT COUNT(*) AS n FROM documents').n, 2)
   } finally {
     env.service.dispose()
     await cleanup(env.root)
