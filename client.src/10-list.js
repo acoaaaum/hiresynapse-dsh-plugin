@@ -828,9 +828,7 @@ function EntityListPage({ api, t, type, rules, views, onOpen, onChanged }) {
   const [anchor, setAnchor] = useState(null)
   const [editor, setEditor] = useState(null)
   const [newOpen, setNewOpen] = useState(false)
-  const [newSaving, setNewSaving] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
-  const [newTitle, setNewTitle] = useState('')
   const toast = useToast()
   const openCell = (event, row, field) => {
     event.stopPropagation()
@@ -850,22 +848,7 @@ function EntityListPage({ api, t, type, rules, views, onOpen, onChanged }) {
       toast(String(error.message || error), 'error')
     }
   }
-  const createRecord = async () => {
-    const title = newTitle.trim()
-    if (!title || newSaving) return
-    setNewSaving(true)
-    const fieldId = type === 'talent' || type === 'client' ? 'name' : 'title'
-    try {
-      const created = await api.call('entities/create', { type, data: { [fieldId]: title } })
-      setNewOpen(false)
-      setNewTitle('')
-      await list.load(0, false)
-      if (onChanged) onChanged()
-      onOpen({ name: 'detail', type, id: created.id })
-    } catch (error) {
-      toast(String(error.message || error), 'error')
-    } finally { setNewSaving(false) }
-  }
+  const createFields = list.fields.filter((field) => !field.hidden && !field.derived && !field.archiveOnly)
   const visibleFields = list.columns.map((id) => list.fields.find((field) => field.id === id)).filter((field) => field && field.id !== list.firstFieldId && !field.archiveOnly)
   const tableColumns = [
     { id: list.firstFieldId, label: list.fields.find((field) => field.id === list.firstFieldId)?.label || '' },
@@ -1016,18 +999,21 @@ function EntityListPage({ api, t, type, rules, views, onOpen, onChanged }) {
         })
       : null,
     newOpen
-      ? h(
-          Modal,
-          {
-            title: t('list.add'),
-            onClose: () => setNewOpen(false),
-            footer: [
-              h(Btn, { key: 'c', onClick: () => setNewOpen(false) }, t('common.cancel')),
-              h(Btn, { key: 's', variant: 'primary', onClick: createRecord, disabled: newSaving }, t('list.add')),
-            ],
+      ? h(EditFieldsModal, {
+          api,
+          t,
+          entity: {},
+          fields: createFields,
+          rules,
+          createType: type,
+          onClose: () => setNewOpen(false),
+          onSaved: (created) => {
+            setNewOpen(false)
+            void list.load(0, false)
+            if (onChanged) onChanged()
+            if (created && created.id) onOpen({ name: 'detail', type, id: created.id })
           },
-          h('div', { className: 'hs-field' }, h('label', null, t('detail.fields')), h(Input, { value: newTitle, onChange: setNewTitle, disabled: newSaving, autoFocus: true, placeholder: type === 'talent' ? t('common.namePlaceholder') : type === 'client' ? t('common.companyPlaceholder') : t('common.jobTitlePlaceholder'), onKeyDown: (event) => { if (event.key === 'Enter') createRecord() } })),
-        )
+        })
       : null,
   )
 }

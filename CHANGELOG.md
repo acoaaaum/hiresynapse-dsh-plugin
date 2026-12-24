@@ -4,6 +4,149 @@ All notable changes to HireSynapse are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions use
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-24
+
+### Added
+
+- The side AI context bar now names the current record and shows concrete
+  counts for the attached data. A "View attached context" dialog lists the
+  fields, pipelines, notes and files included, plus the exact text sent to
+  the model.
+- Quick-skill creation now starts with an AI draft composer:
+  describe what the skill should do, let AI fill in the name, description,
+  category and prompt, then edit any field before saving. Draft prompts are
+  checked against the variables supported by the selected category. Pipeline
+  skills can use `job_json`; record-only variables are rejected there.
+- Added a "寻访匹配" entry to every job sourcing-list row. It runs the
+  `match` quick skill against the sourcing record's talent and job (plus
+  sourcing status and contact notes) without requiring a pipeline, and keeps
+  results separately under the sourcing scope. Joining a pipeline is still
+  optional.
+
+### Changed
+
+- Pipeline stages in the companion context use the configured display labels
+  instead of their internal ids.
+- The built-in prompt editor now shows each prompt's actual usage and only
+  the variables declared for that prompt; the obsolete `schema` variable
+  from `parse` has been removed.
+- Company org nodes and members now use single-click to open the right-side
+  editor and double-click to open a read-only preview in the center. The
+  preview has its own Edit button, keeps a back trail for links inside it,
+  and closes back to the chart. The previous Enter/Tab shortcut experiment
+  was removed; no org keyboard shortcuts are registered.
+- Removed the org member "layer" (anchor / core / long tail) field and all
+  of its UI: form selector, badges, filters, matrix grouping and directory
+  column. Lead is still its own member relation and follow-up status stays
+  independent.
+- Added an explicit direct-manager relationship (直属上级) to org members.
+  New members default to their node lead, and setting a department lead fills
+  an empty manager from the parent node lead. Missing, self and cyclic
+  references are rejected. Nodes now separate直属汇报 from other assigned
+  members, label the root as the company, show child-department leads and
+  warn when a lead does not report directly to the parent lead. Member
+  previews show the manager and direct reports.
+- Organization node leads now reference real organization members instead of
+  a free-text note. Nodes show the linked member in their preview (clickable
+  to open the member's preview), and the node form picks the lead from the
+  member list. Existing lead text stays visible as a legacy record, with a
+  one-click conversion that creates or reuses the matching member. The lead
+  picker can also add a new member and assign it as lead in the same save,
+  created atomically with the node.
+- The organization member form now shows a linked talent's name instead of
+  its internal entity id.
+- Simplified each org member's homepage profile: a one-line introduction,
+  editable platform/URL link rows, and foldable location/background text
+  replace the raw JSON editors. Legacy education, experience and highlight
+  data is rendered into the background text and preserved when saving. The
+  introduction can be generated on demand from the linked talent profile,
+  homepage link, web search, or current role context, fills an editable
+  draft, and stores source metadata silently without showing any source
+  labels in the display.
+- Reworked company org-chart editing into a dockable inspector beside the
+  chart instead of stacked overlay drawers and modals. Node/member creation
+  and editing now happen inside the same inspector, with section-level add
+  actions, foldable advanced fields, a parent-node link, and selection kept
+  after saving.
+- Reclassified AI capabilities: `match`, `recommend`, `outreach` and
+  `interview` are now pipeline quick skills, while the built-in prompt editor
+  only lists `parse`, `import` and `tagging`. `profile_talent` has its own
+  Talent-profile formatting settings section. Existing prompt edits and
+  historical `ai_outputs` are preserved by the schema 7 migration. If an old
+  legacy prompt id collides with an existing user-created skill, the old
+  prompt is kept as a new pipeline skill with a unique id instead of being
+  discarded.
+- The side AI panel now follows a Gemini-like layout: the DeepSeek whale mark
+  replaces the previous brand mark, the DSH "探索未至之境" hero is shown again,
+  quick skills appear as stacked suggestion cards above the composer, and the
+  single-line context strip stays directly above the input box. The workspace
+  picker is hidden from the chat surface and task mode, skills, workspace and
+  recent tasks live in the top-right menu.
+- New talent, job and company dialogs now open the full visible field form
+  directly, so a record can be completed at creation instead of only receiving
+  a name and requiring a second edit pass.
+- The declared Node.js minimum is now `22.15.0`, matching the `node:sqlite`
+  and `module.registerHooks` capabilities used by the build and tests; CI
+  checks both that minimum and the latest Node 22 release.
+
+### Removed
+
+- Removed the custom side-AI greeting and its Settings → Interface field and
+  backend `display.aiGreeting` setting; old values are ignored and cleared on
+  save.
+- Removed the unused `summary_job` and `summary_client` built-in prompts and
+  their legacy job/client AI-generation entries. Existing generated outputs
+  are kept; a historical `summary_client` overview can still be displayed
+  read-only.
+
+### Fixed
+
+- Restored compatibility with DSH `0.4.0-alpha.1`: declare the compatible
+  runtime range, request the conversation retain facet, read the page-context
+  session from the current system-prompt assembly context, and use the
+  separate workspace-controller service. Older DSH clients below the declared
+  minimum are not supported by the client UI.
+- The DSH compatibility range now has only a verified lower bound
+  (`>=0.4.0-alpha.1`) instead of an upper bound, so a newer DSH no longer
+  disables the whole plugin solely because its version differs. DSH API
+  changes still need the documented upgrade check and compatibility fixes.
+- Recommendation reports using the original-resume template now keep the
+  original file extension and bytes (for example a PDF stays a PDF) instead
+  of copying it under a `.docx` name. Only template-based generation may
+  produce a new Word document.
+- Generated recommendation reports are excluded from the candidate's
+  original-resume source list, default-resume selection, and AI resume
+  context, so a previous report can no longer be selected, exposed as the
+  default resume, or fed back as the next report's source.
+- Member-homepage AI summaries now always use the guarded page fetcher
+  (private-network validation plus manual redirect checks) instead of calling
+  the general DSH web fetch tool with an editable profile URL.
+- Upgrading older organization data no longer creates mutual or cyclic
+  manager links; a link that would close a cycle is left empty instead so
+  members remain editable.
+- Quick-skill prompts are validated and normalized with the same parser used
+  at runtime. Unknown variables and category-incompatible variables are
+  rejected before saving.
+- Stale AI context responses are ignored after switching pages or closing the
+  companion; the context dialog no longer lists fields, notes or files that
+  were cut off by truncation.
+- The organization chart now finds members who are assigned to a node but are
+  not its lead or direct report, renders every root branch instead of hiding
+  extra roots, and guards click/double-click and collapse actions against
+  stale timers, bubbling and duplicate requests. A node saved before a
+  refresh failure is not created twice on retry.
+- Generating a member summary or AI skill draft no longer overwrites fields
+  being edited concurrently; skill regeneration asks before replacing filled
+  fields, and changing the skill category switches the default prompt to the
+  correct variable set.
+- Side AI "Recent tasks" now records a conversation only after its first
+  message or task is sent. Opening the AI panel, switching pages, switching
+  modes or opening a blank new task no longer creates a history entry, and
+  existing entries for blank sessions are pruned.
+- Plugin modals, popovers, tooltips, toasts and inline suggestion lists use
+  the theme's base surface (white in the light theme) instead of the gray
+  overlay surface.
+
 ## [0.3.35] - 2026-12-23
 
 ### Added

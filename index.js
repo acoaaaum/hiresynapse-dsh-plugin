@@ -35,7 +35,8 @@ export function apply(ctx, config) {
           order: 9600,
           interpolate: false,
           text: (context) => {
-            const sessionId = context && context.agent && context.agent.session ? context.agent.session.id : ''
+            const sessionId = (context && context.session && context.session.id)
+              || (context && context.agent && context.agent.session ? context.agent.session.id : '')
             return service.companionContextFor(sessionId)
           },
         })

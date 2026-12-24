@@ -201,8 +201,13 @@ const STRINGS = {
   'top.aiCollapseSkills': { zh: '收起技能', en: 'Collapse skills' },
   'top.aiHistory': { zh: '最近任务', en: 'Recent tasks' },
   'top.aiNoHistory': { zh: '暂无最近任务', en: 'No recent tasks' },
-  'top.aiEmptyTitle': { zh: '前辈，今天想让 AI 帮你把谁拿下？', en: 'Senpai, who are we winning over today?' },
-  'top.aiEmptyHint': { zh: '点一下快捷技能，或直接在下方开聊。', en: 'Pick a quick skill, or just start typing below.' },
+  'top.aiMenu': { zh: '更多操作', en: 'More actions' },
+  'top.aiMenuBack': { zh: '返回', en: 'Back' },
+  'top.aiMenuSkills': { zh: '技能', en: 'Skills' },
+  'top.aiMenuMode': { zh: '任务模式', en: 'Task mode' },
+  'top.aiMenuWorkspace': { zh: '工作区', en: 'Workspace' },
+  'top.aiMenuWorkspaceNote': { zh: '切换工作区会开始一个新任务', en: 'Switching workspace starts a new task' },
+  'top.aiMenuWorkspaceEmpty': { zh: '暂无可选工作区', en: 'No workspaces available' },
   'top.aiMode': { zh: '模式', en: 'Mode' },
   'top.aiModeStandard': { zh: '标准模式', en: 'Standard' },
   'top.aiModeCreator': { zh: '创造模式', en: 'Creator' },
@@ -235,6 +240,22 @@ const STRINGS = {
   'top.aiUnsupported': { zh: '当前 Harness 版本不支持内嵌对话', en: 'This Harness version does not support embedded conversations' },
   'top.aiWorkspaceMissing': { zh: '请先在 Harness 里打开一个工作区', en: 'Open a workspace in Harness first' },
   'top.aiLoading': { zh: '正在准备对话…', en: 'Preparing the conversation…' },
+  'top.aiContextView': { zh: '查看带入内容', en: 'View attached context' },
+  'top.aiContextDetailsTitle': { zh: '本次对话带入的页面资料', en: 'Page context attached to this chat' },
+  'top.aiContextDetailsHint': { zh: '以下摘要对应当前页面实际提供给 AI 的上下文；字段只列已填写的非空项。', en: 'This summarizes the page context actually given to the AI; only non-empty fields are listed.' },
+  'top.aiContextFields': { zh: '结构化字段', en: 'Structured fields' },
+  'top.aiContextTalentFields': { zh: '人选关键信息', en: 'Talent highlights' },
+  'top.aiContextJobFields': { zh: '职位关键信息', en: 'Job highlights' },
+  'top.aiContextPipelines': { zh: '关联流程', en: 'Related pipelines' },
+  'top.aiContextNotes': { zh: '最近沟通备注', en: 'Recent notes' },
+  'top.aiContextFiles': { zh: '附件与文件', en: 'Attachments and files' },
+  'top.aiContextBasicOnly': { zh: '仅带入当前页面基础信息', en: 'Only the current page basics are attached' },
+  'top.aiNoPageContext': { zh: '当前页面不带入记录资料', en: 'No record context is attached on this page' },
+  'top.aiContextLoading': { zh: '正在准备当前页面资料…', en: 'Preparing page context…' },
+  'top.aiContextChars': { zh: '约 {n} 字', en: 'about {n} characters' },
+  'top.aiContextTruncated': { zh: '内容超过字数上限，末尾已截断；末尾的字段或文件可能未带入。', en: 'The content exceeded the character limit and was truncated; later fields or files may be missing.' },
+  'top.aiContextTruncatedShort': { zh: '已截断', en: 'truncated' },
+  'top.aiContextShowRaw': { zh: '查看完整上下文文本', en: 'View full context text' },
   'list.search': { zh: '搜索…', en: 'Search…' },
   'list.defaultView': { zh: '默认视图', en: 'Default view' },
   'list.resizeHint': { zh: '拖动调整列宽，双击恢复默认', en: 'Drag to resize, double-click to reset' },
@@ -246,6 +267,10 @@ const STRINGS = {
   'list.reset': { zh: '重置', en: 'Reset' },
   'list.save': { zh: '保存视图', en: 'Save view' },
   'list.add': { zh: '新建', en: 'New' },
+  'list.createTitle': { zh: '新建{type}', en: 'New {type}' },
+  'list.createHint': { zh: '可直接填写完整信息；创建后仍可在详情页继续编辑。', en: 'Fill in the details now; you can keep editing on the detail page after creating.' },
+  'list.createSave': { zh: '创建', en: 'Create' },
+  'list.requiredMissing': { zh: '请填写必填字段：{fields}', en: 'Please fill in required fields: {fields}' },
   'list.empty': { zh: '还没有记录', en: 'No records yet' },
   'list.emptyHint': {
     zh: '把简历或职位文件放进数据源的「收件箱」，工作台会自动解析；也可以手动新建。',
@@ -514,8 +539,6 @@ const STRINGS = {
   'detail.summaryHint': { zh: '提示词可在「设置 → 提示词 → 人才基本情况」中自定义。', en: 'Customize the prompt under Settings → Prompts → Talent overview.' },
   'detail.resumeHint': { zh: '直接预览已关联的原始简历；有多份时可在顶部切换。', en: 'Preview the linked original resume; switch attachments above when there are several.' },
   'detail.resumeCount': { zh: '共 {n} 份', en: '{n} files' },
-  'detail.summaryJob': { zh: '职位概况', en: 'Job overview' },
-  'detail.summaryClient': { zh: '公司概况', en: 'Company overview' },
   'detail.addToPipeline': { zh: '推荐到职位', en: 'Add to pipeline' },
   'detail.addTalent': { zh: '添加人选到流程', en: 'Add candidate' },
   'detail.editFields': { zh: '编辑字段', en: 'Edit fields' },
@@ -684,10 +707,6 @@ const STRINGS = {
   'settings.display': { zh: '显示', en: 'Display' },
   'settings.showRecordTimes': { zh: '显示创建与更新时间', en: 'Show created and updated times' },
   'settings.showRecordTimesHint': { zh: '控制人才、职位、公司、流程详情页标题下方是否显示系统时间。', en: 'Show system created/updated times under detail page titles.' },
-  'settings.aiGreetingTitle': { zh: '侧边 AI 助手', en: 'Side AI assistant' },
-  'settings.aiGreeting': { zh: '首页欢迎语', en: 'Home greeting' },
-  'settings.aiGreetingHint': { zh: '显示在侧边 AI 助手首页；留空使用默认欢迎语，最多 80 个字符。', en: 'Shown on the side AI home screen. Leave blank for the default; up to 80 characters.' },
-  'settings.aiGreetingReset': { zh: '恢复默认', en: 'Reset to default' },
   'settings.sidebar': { zh: '侧边栏计数', en: 'Sidebar counts' },
   'settings.sidebarHint': { zh: '控制左侧导航栏是否显示各模块的数量。', en: 'Control whether the sidebar shows counts for each module.' },
   'settings.showCount': { zh: '显示数量', en: 'Show count' },
@@ -741,13 +760,13 @@ const STRINGS = {
   'settings.rules': { zh: '规则', en: 'Rules' },
   'settings.prompts': { zh: '提示词', en: 'Prompts' },
   'settings.skills': { zh: 'Skill', en: 'Skills' },
-  'settings.skillsHint': { zh: 'Skill 是面向人选详情页的 AI 处理能力，与文件解析提示词分开配置。', en: 'Skills are AI actions for the talent detail page, configured separately from parsing prompts.' },
+  'settings.skillsHint': { zh: '快捷技能是面向人才、职位、公司详情页和流程详情的 AI 处理能力，与内置提示词分开配置。', en: 'Quick skills are AI actions for talent, job, client and pipeline details, configured separately from built-in prompts.' },
   'settings.addSkill': { zh: '新增 Skill', en: 'Add skill' },
   'settings.skillId': { zh: 'ID', en: 'ID' },
   'settings.skillTitle': { zh: '名称', en: 'Title' },
   'settings.skillDescription': { zh: '说明', en: 'Description' },
   'settings.skillPrompt': { zh: '提示词', en: 'Prompt' },
-  'settings.skillVars': { zh: '可用变量：{{entity_json}}、{{notes}}、{{source_text}}、{{pipelines}}、{{files}}、{{today}}', en: 'Variables: {{entity_json}}, {{notes}}, {{source_text}}, {{pipelines}}, {{files}}, {{today}}' },
+  'settings.skillVars': { zh: '可用变量：', en: 'Variables: ' },
   'settings.promptVars': { zh: '可用变量', en: 'Variables' },
   'settings.resetSection': { zh: '恢复默认', en: 'Reset to defaults' },
   'settings.resetSectionConfirm': { zh: '确定恢复这个分区的默认值？', en: 'Reset this section to defaults?' },
@@ -865,15 +884,7 @@ const UI = {
   accent: '#1D9BF0',
   accentHover: '#1A8CD8',
   noteKinds: ['communication', 'other'],
-  aiKinds: {
-    talent: ['outreach'],
-    job: ['summary_job', 'interview'],
-    client: ['summary_client'],
-    pipeline: ['match', 'recommend', 'interview', 'outreach'],
-  },
   aiLabels: {
-    summary_job: 'detail.summaryJob',
-    summary_client: 'detail.summaryClient',
     match: 'detail.matchTitle',
     recommend: 'detail.recommendTitle',
     outreach: 'detail.outreachTitle',
@@ -1021,7 +1032,7 @@ const CSS = `
 .hs-pill.is-small{height:28px;padding:0 11px;font-size:13px;}
 .hs-pill.is-ghost{border-color:transparent;}
 .hs-iconbtn{width:30px;height:30px;border-radius:999px;border:0;background:transparent;color:var(--dsw-alias-label-secondary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;position:relative;}
-.hs-iconbtn.hs-tip::after{content:attr(data-tip);position:absolute;top:calc(100% + 7px);right:0;z-index:80;padding:4px 8px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-label-primary);font-size:11px;font-weight:500;line-height:1.4;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.16);opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .12s ease,transform .12s ease,visibility .12s;pointer-events:none;}
+.hs-iconbtn.hs-tip::after{content:attr(data-tip);position:absolute;top:calc(100% + 7px);right:0;z-index:80;padding:4px 8px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:11px;font-weight:500;line-height:1.4;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.16);opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .12s ease,transform .12s ease,visibility .12s;pointer-events:none;}
 .hs-iconbtn.hs-tip:hover::after,.hs-iconbtn.hs-tip:focus-visible::after{opacity:1;visibility:visible;transform:none;}
 .hs-iconbtn:hover{background:color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);color:var(--dsw-alias-label-primary);}
 .hs-iconbtn.is-active{color:var(--hs-accent);background:color-mix(in srgb, var(--hs-accent) 12%, transparent);}
@@ -1146,13 +1157,13 @@ const CSS = `
 .hs-avatar.is-small{width:26px;height:26px;font-size:11px;}
 .hs-avatar.is-large{width:64px;height:64px;font-size:24px;}
 .hs-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
-.hs-popover{position:fixed;z-index:60;background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1));border:1px solid var(--dsw-alias-border-l2);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:10px;max-height:min(70vh,560px);overflow:auto;min-width:200px;}
+.hs-popover{position:fixed;z-index:60;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l2);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:10px;max-height:min(70vh,560px);overflow:auto;min-width:200px;}
 .hs-popover h4{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--dsw-alias-label-secondary);}
 .hs-menu-item{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--dsw-alias-label-primary);border-radius:8px;padding:8px 10px;font-size:14px;cursor:pointer;text-align:left;}
 .hs-menu-item:hover{background:color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent);}
 .hs-menu-item.is-danger{color:var(--dsw-alias-state-error-primary);}
 .hs-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:70;display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px 16px;overflow:auto;}
-.hs-modal{width:min(560px,100%);background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1));border:1px solid var(--dsw-alias-border-l2);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.3);overflow:hidden;}
+.hs-modal{width:min(560px,100%);background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l2);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.3);overflow:hidden;}
 .hs-settings-modal{width:min(1060px,94vw);max-width:1060px;height:min(780px,86vh);display:flex;flex-direction:column;}
 .hs-settings-modal .hs-settings-body{display:flex;flex:1;min-height:0;padding:0;max-height:none;overflow:hidden;}
 .hs-settings-side{flex:0 0 210px;min-width:0;border-right:1px solid var(--dsw-alias-border-l1);padding:10px 8px;overflow:auto;background:color-mix(in srgb,var(--dsw-alias-label-primary) 2%,transparent);}
@@ -1180,7 +1191,7 @@ const CSS = `
 .hs-spin{animation:hs-spin 1s linear infinite;}
 @keyframes hs-spin{to{transform:rotate(360deg)}}
 .hs-toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;}
-.hs-toast{background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:10px 16px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.18);max-width:min(560px,90vw);}
+.hs-toast{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:10px 16px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.18);max-width:min(560px,90vw);}
 .hs-toast.is-error{border-color:color-mix(in srgb, var(--dsw-alias-state-error-primary) 50%, var(--dsw-alias-border-l2));color:var(--dsw-alias-state-error-primary);}
 .hs-tabs{display:flex;gap:2px;border-bottom:1px solid var(--dsw-alias-border-l1);margin-bottom:14px;}
 .hs-tab{border:0;background:transparent;color:var(--dsw-alias-label-secondary);font-size:14px;font-weight:600;padding:9px 12px;border-bottom:2px solid transparent;cursor:pointer;}
@@ -1679,7 +1690,7 @@ const CSS = `
 .hs-multi-pill.is-talent{background:rgba(37,99,235,.08);color:#2563eb;}
 .hs-multi-pill.is-job{background:rgba(5,150,105,.08);color:#059669;}
 .hs-multi-pill button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:13px;line-height:1;padding:0 3px;}
-.hs-multi-results{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:20;background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1));border:1px solid var(--dsw-alias-border-l2);border-radius:10px;box-shadow:0 10px 28px rgba(15,23,42,.16);max-height:220px;overflow:auto;padding:4px;}
+.hs-multi-results{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:20;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l2);border-radius:10px;box-shadow:0 10px 28px rgba(15,23,42,.16);max-height:220px;overflow:auto;padding:4px;}
 .hs-org-page{display:flex;flex-direction:column;gap:10px;padding-bottom:24px;}
 .hs-org-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:14px;padding:12px 14px;}
 .hs-org-topbar-title{display:flex;align-items:center;gap:10px;}
@@ -1715,18 +1726,15 @@ const CSS = `
 .hs-org-table tbody tr:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 3%,transparent);}
 .hs-org-table-title{font-weight:650;}
 .hs-org-table-empty{text-align:center;color:var(--dsw-alias-label-secondary);padding:22px !important;}
-.hs-org-drawer-layer{position:fixed;inset:0;z-index:135;}
-.hs-org-drawer-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.32);}
-.hs-org-drawer{position:absolute;top:0;right:0;bottom:0;width:min(460px,94vw);background:var(--dsw-alias-bg-base);border-left:1px solid var(--dsw-alias-border-l1);box-shadow:-18px 0 48px rgba(15,23,42,.18);display:flex;flex-direction:column;}
-.hs-org-drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:18px 18px 13px;border-bottom:1px solid var(--dsw-alias-border-l1);}
-.hs-org-drawer-body{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;}
 .hs-org-drawer-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .hs-org-drawer-facts > div{border:1px solid var(--dsw-alias-border-l1);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;}
 .hs-org-drawer-facts span{font-size:10.5px;color:var(--dsw-alias-label-secondary);}
 .hs-org-drawer-facts strong{font-size:12.5px;font-weight:600;}
 .hs-org-drawer-note{border:1px solid var(--dsw-alias-border-l1);border-radius:9px;padding:9px 10px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 2%,transparent);}
-.hs-org-drawer-foot{display:flex;align-items:center;gap:6px;padding:11px 18px;border-top:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 70%,transparent);}
-@media(max-width:900px){.hs-org-topbar{align-items:flex-start;}.hs-org-search{min-width:150px;}.hs-org-drawer{width:min(420px,96vw);}}
+.hs-org-lead-legacy{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px dashed var(--dsw-alias-border-l1);border-radius:9px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 2%,transparent);}
+.hs-org-lead-legacy-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere;}
+.hs-org-lead-legacy .hs-pill{flex:0 0 auto;}
+@media(max-width:900px){.hs-org-topbar{align-items:flex-start;}.hs-org-search{min-width:150px;}}
 .hs-org-members{display:flex;flex-direction:column;gap:2px;margin-top:6px;}
 .hs-org-member{display:flex;align-items:center;gap:6px;border:0;background:transparent;padding:3px 0;text-align:left;cursor:pointer;color:var(--dsw-alias-label-primary);border-radius:6px;max-width:100%;}
 .hs-org-member:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 4%,transparent);}
@@ -1736,6 +1744,12 @@ const CSS = `
 .hs-org-member-main span{font-size:10.5px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .hs-org-member-more{font-size:10.5px;color:var(--dsw-alias-label-secondary);padding-left:26px;}
 .hs-org-demo{display:flex;flex-direction:column;gap:10px;padding-bottom:24px;}
+.hs-org-demo:fullscreen{width:100vw;height:100vh;padding:14px 16px;background:var(--dsw-alias-bg-base);overflow:hidden;}
+.hs-org-demo:fullscreen .hs-org-toolbar{flex:0 0 auto;}
+.hs-org-demo:fullscreen .hs-org-workbench{flex:1 1 auto;min-height:0;}
+.hs-org-demo:fullscreen .hs-org-main{height:100%;min-height:0;}
+.hs-org-demo:fullscreen .hs-org-demo-canvas{flex:1 1 auto;height:auto;min-height:0;}
+.hs-org-demo:fullscreen .hs-org-inspector{height:100%;min-height:0;}
 .hs-org-demo-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:14px;padding:12px 14px;}
 .hs-org-demo-top h2{margin:0;font-size:18px;}
 .hs-org-demo-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
@@ -1757,28 +1771,28 @@ const CSS = `
 .hs-demo-children{border-left-color:var(--dsw-alias-border-l2);}
 .hs-demo-card{width:250px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;padding:10px 11px;box-shadow:0 1px 2px rgba(15,23,42,.04);cursor:pointer;flex:0 0 auto;}
 .hs-demo-card:hover{border-color:color-mix(in srgb,var(--hs-accent) 40%,var(--dsw-alias-border-l1));}
-.hs-demo-card.is-root{border-color:color-mix(in srgb,var(--hs-accent) 35%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--hs-accent) 4%,var(--dsw-alias-bg-layer-1));}
 .hs-demo-card.is-pod{border-style:dashed;background:color-mix(in srgb,#7c3aed 4%,var(--dsw-alias-bg-layer-1));}
 .hs-demo-card.is-hit{border-color:#eab308;box-shadow:0 0 0 2px rgba(234,179,8,.16);}
 .hs-demo-card-top{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--dsw-alias-label-secondary);font-weight:650;}
-.hs-demo-count{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);border-radius:999px;padding:1px 6px;}
+.hs-demo-count{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);border-radius:999px;padding:1px 6px;white-space:nowrap;}
 .hs-demo-card h3{margin:4px 0 2px;font-size:13.5px;}
-.hs-demo-sub{font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.45;}
+.hs-demo-meta{display:flex;align-items:baseline;gap:5px;min-width:0;margin-top:2px;color:var(--dsw-alias-label-secondary);}
+.hs-demo-sub{font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.45;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hs-demo-meta-sep{font-size:10px;opacity:.55;flex:0 0 auto;}
+.hs-demo-direct{font-size:10px;line-height:1.45;color:var(--dsw-alias-label-secondary);white-space:nowrap;flex:0 0 auto;}
 .hs-demo-member-list{display:flex;flex-direction:column;gap:2px;margin-top:7px;border-top:1px solid var(--dsw-alias-border-l1);padding-top:5px;}
 .hs-demo-member{display:flex;align-items:baseline;gap:4px;border:0;background:transparent;padding:2px 0;text-align:left;cursor:pointer;color:var(--dsw-alias-label-primary);font:inherit;width:100%;}
 .hs-demo-dot{width:5px;height:5px;border-radius:50%;background:#94a3b8;display:inline-block;flex:0 0 auto;}
 .hs-demo-dot.is-focus{background:#f59e0b;}.hs-demo-dot.is-connected{background:#10b981;}.hs-demo-dot.is-engaged{background:#3b82f6;}.hs-demo-dot.is-source{background:#8b5cf6;}.hs-demo-dot.is-paused{background:#cbd5e1;}
 .hs-demo-m-name{font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:90px;}
-.hs-demo-tier{font-size:9px;border-radius:4px;padding:0 4px;font-weight:700;white-space:nowrap;}
-.hs-demo-tier.is-anchor{background:#fef3c7;color:#92400e;}.hs-demo-tier.is-core{background:#e0e7ff;color:#3730a3;}.hs-demo-tier.is-long_tail{background:#f1f5f9;color:#64748b;}
+.hs-org-node-kind{font-size:9px;border-radius:4px;padding:0 4px;font-weight:700;white-space:nowrap;background:#fef3c7;color:#92400e;}
 .hs-demo-m-role{font-size:10px;color:var(--dsw-alias-label-secondary);margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px;}
 .hs-demo-hits{margin-top:6px;border-top:1px dashed #eab308;padding-top:4px;font-size:10px;color:#854d0e;}
 .hs-demo-hits button{border:0;background:transparent;padding:2px 4px;color:inherit;cursor:pointer;font-size:10px;}}
-.hs-demo-card-actions{display:flex;justify-content:space-between;align-items:center;margin-top:7px;padding-top:6px;border-top:1px solid var(--dsw-alias-border-l1);font-size:10px;color:var(--dsw-alias-label-secondary);}
-.hs-demo-collapse{border:0;background:transparent;color:var(--hs-accent);font-size:10.5px;cursor:pointer;padding:0;}
-.hs-org-demo .hs-org-drawer-tabs{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid var(--dsw-alias-border-l1);}
-.hs-org-drawer-tab{border:0;background:transparent;padding:8px 6px;font-size:12px;color:var(--dsw-alias-label-secondary);border-bottom:2px solid transparent;cursor:pointer;}
-.hs-org-drawer-tab.is-active{color:var(--hs-accent);border-bottom-color:var(--hs-accent);font-weight:650;}
+.hs-demo-card-actions{display:flex;justify-content:flex-end;align-items:center;margin-top:4px;font-size:10px;color:var(--dsw-alias-label-secondary);}
+.hs-demo-collapse{display:inline-flex;align-items:center;gap:1px;flex:0 0 auto;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:10.5px;line-height:1;cursor:pointer;padding:4px 4px 4px 6px;margin-right:-3px;white-space:nowrap;}
+.hs-demo-collapse:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);color:var(--dsw-alias-label-primary);}
+.hs-demo-collapse svg{opacity:.7;}
 .hs-org-person-row{display:flex;align-items:center;gap:6px;border:0;background:transparent;padding:6px 2px;border-bottom:1px solid var(--dsw-alias-border-l1);width:100%;cursor:pointer;color:var(--dsw-alias-label-primary);}
 .hs-org-person-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 3%,transparent);}
 .hs-org-matrix-wrap{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:14px;padding:12px;overflow:auto;}
@@ -1797,19 +1811,57 @@ const CSS = `
 .hs-org-demo-viewport.is-panning{cursor:grabbing;}
 .hs-org-demo-stage{flex:0 0 auto;transform-origin:left center;will-change:transform;}
 .hs-org-demo-tree{display:flex;align-items:center;}
+.hs-org-demo-tree.is-forest{align-items:flex-start;gap:36px;}
 .hs-demo-branch{align-items:center;}
 .hs-org-demo-zoom{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:7px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 92%,transparent);border:1px solid var(--dsw-alias-border-l1);border-radius:999px;padding:4px 8px;font-size:11px;color:var(--dsw-alias-label-secondary);backdrop-filter:blur(8px);}
 .hs-org-demo-zoom button{border:0;background:transparent;color:var(--hs-accent);font-size:11px;cursor:pointer;padding:0;}
 .hs-ai-shell{background:var(--dsw-alias-bg-base);}
-.hs-ai-head{display:flex;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);}
+.hs-ai-head{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;background:var(--dsw-alias-bg-base);}
 .hs-ai-brand{display:flex;align-items:center;gap:8px;min-width:0;}
-.hs-ai-brand-mark{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#1d1e22,#070708);box-shadow:0 2px 6px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.08);}
+.hs-ai-brand-mark{width:30px;height:24px;display:inline-flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-primary);flex:0 0 auto;}
 .hs-ai-entry.is-active{color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent);}
 .hs-ai-brand strong{display:block;font-size:13px;line-height:1.25;}
 .hs-ai-brand span{display:block;font-size:9.5px;color:var(--dsw-alias-label-secondary);white-space:nowrap;}
-.hs-ai-context{display:flex;align-items:center;gap:7px;padding:7px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:11px;color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--hs-accent) 3%,var(--dsw-alias-bg-layer-1));}
+.hs-ai-context{display:flex;flex-direction:column;gap:4px;padding:8px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:11px;color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--hs-accent) 3%,var(--dsw-alias-bg-layer-1));}
+.hs-ai-context-main{display:flex;align-items:center;gap:7px;min-width:0;}
 .hs-ai-context-label{border:1px solid color-mix(in srgb,var(--hs-accent) 24%,var(--dsw-alias-border-l1));border-radius:999px;padding:1px 7px;color:var(--hs-accent);font-weight:600;white-space:nowrap;}
-.hs-ai-context > span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hs-ai-context-main .hs-ai-context-label{max-width:calc(100% - 104px);overflow:hidden;text-overflow:ellipsis;}
+.hs-ai-context-summary{font-size:10.5px;line-height:1.45;}
+.hs-ai-context-view{border:0;background:transparent;padding:0;color:var(--hs-accent);cursor:pointer;font:inherit;font-size:10.5px;white-space:nowrap;flex:0 0 auto;}
+.hs-ai-context-view:hover{text-decoration:underline;}
+.hs-ai-context-dialog-head{display:flex;flex-direction:column;gap:4px;}
+.hs-ai-context-dialog-title{display:flex;align-items:center;gap:7px;min-width:0;}
+.hs-ai-context-dialog-title strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hs-ai-context-sections{display:flex;flex-direction:column;gap:8px;}
+.hs-ai-context-section{border:1px solid var(--dsw-alias-border-l1);border-radius:9px;padding:9px 10px;background:var(--dsw-alias-bg-layer-1);}
+.hs-ai-context-section-head{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+.hs-ai-context-section-head strong{font-size:12px;}
+.hs-ai-context-section-count{font-size:10px;font-weight:650;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--hs-accent) 10%,transparent);color:var(--hs-accent);}
+.hs-ai-context-section-items{font-size:11px;line-height:1.55;color:var(--dsw-alias-label-secondary);display:flex;flex-direction:column;gap:2px;word-break:break-word;}
+.hs-ai-context-warn{font-size:11px;color:var(--dsw-alias-state-warn-primary);}
+.hs-ai-context-raw{margin-top:2px;border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px;}
+.hs-ai-context-raw summary{cursor:pointer;color:var(--hs-accent);font-size:11px;}
+.hs-ai-context-raw pre{margin:6px 0 0;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:11px/1.5 var(--dsh-font-family-mono,ui-monospace,SFMono-Regular,Menlo,monospace);background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l1);border-radius:7px;padding:8px;}
+.hs-ai-dock{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0;padding:2px 4px 6px;}
+.hs-ai-dock-context{display:flex;align-items:center;gap:7px;min-width:0;height:26px;padding:0 2px;font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap;}
+.hs-ai-dock-context .hs-ai-context-label{flex:0 1 auto;max-width:44%;overflow:hidden;text-overflow:ellipsis;}
+.hs-ai-dock-summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hs-ai-dock-skills{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;padding:0 0 2px;}
+.hs-ai-dock-skill{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border-radius:22px;padding:10px 18px;font:inherit;font-size:14px;line-height:1.4;cursor:pointer;text-align:left;white-space:normal;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+.hs-ai-dock-skill:hover{border-color:color-mix(in srgb,var(--hs-accent) 35%,var(--dsw-alias-border-l1));color:var(--hs-accent);}
+.hs-ai-dock-skill:disabled{opacity:.5;cursor:default;}
+.hs-ai-dock-skill-note{font-size:10.5px;color:var(--dsw-alias-label-secondary);white-space:nowrap;}
+.hs-ai-shell [data-conversation-variant="embedded"] [class*="heroWorkspaceRow"]{display:none !important;}
+.hs-ai-menu-head{display:flex;align-items:center;gap:5px;padding:1px 2px 6px;font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary);}
+.hs-ai-menu-head strong{flex:1;min-width:0;}
+.hs-ai-menu-back{border:0;background:transparent;color:inherit;cursor:pointer;padding:3px;border-radius:6px;display:inline-flex;align-items:center;}
+.hs-ai-menu-back:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);}
+.hs-ai-menu-item{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--dsw-alias-label-primary);border-radius:8px;padding:7px 8px;font:inherit;font-size:12.5px;cursor:pointer;text-align:left;min-width:0;}
+.hs-ai-menu-item:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);}
+.hs-ai-menu-item:disabled{opacity:.5;cursor:default;}
+.hs-ai-menu-item.is-active{color:var(--hs-accent);}
+.hs-ai-menu-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hs-ai-menu-note,.hs-ai-menu-empty{font-size:10.5px;line-height:1.45;color:var(--dsw-alias-label-secondary);padding:3px 8px 6px;}
 .hs-ai-hero{flex:0 0 auto;max-height:47%;overflow:auto;padding:15px 13px 12px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(180deg,color-mix(in srgb,var(--hs-accent) 5%,var(--dsw-alias-bg-layer-1)),var(--dsw-alias-bg-base));border-bottom:1px solid var(--dsw-alias-border-l1);}
 .hs-ai-hero-copy{display:flex;flex-direction:column;gap:3px;}
 .hs-ai-hero-copy strong{font-size:16.5px;line-height:1.35;letter-spacing:-.015em;text-wrap:balance;}
@@ -1896,6 +1948,85 @@ const CSS = `
 .hs-org-pitch-option-main strong{font-size:12px;font-weight:600;}
 .hs-org-pitch-option-main span{font-size:10.5px;color:var(--dsw-alias-label-secondary);line-height:1.35;}
 .hs-org-pitch-option > svg{color:var(--hs-accent);flex:0 0 auto;}
+.hs-org-preview-modal .hs-modal-foot{align-items:center;flex-wrap:wrap;}
+.hs-org-preview-body{gap:14px;padding:18px 20px;margin:0;display:flex;flex-direction:column;max-height:64vh;}
+.hs-org-preview-back{align-self:flex-start;display:inline-flex;align-items:center;gap:2px;border:0;background:transparent;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);cursor:pointer;}
+.hs-org-preview-back:hover{color:var(--hs-accent);}
+.hs-org-preview-hero{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.hs-org-preview-kicker{font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);}
+.hs-org-preview-name{margin:0;font-size:24px;line-height:1.3;font-weight:720;letter-spacing:-.01em;overflow-wrap:anywhere;}
+.hs-org-preview-sub{font-size:13px;color:var(--dsw-alias-label-secondary);}
+.hs-org-preview-report-line{display:flex;align-items:baseline;gap:8px;min-width:0;}
+.hs-org-preview-label{flex:0 0 auto;font-size:12px;color:var(--dsw-alias-label-secondary);}
+.hs-org-line-warning{padding:7px 9px;border:1px solid #f1d18a;border-radius:8px;background:#fffbeb;color:#92400e;font-size:11.5px;line-height:1.5;}
+.hs-org-preview-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;min-width:0;}
+.hs-org-preview-quiet-link{align-self:flex-start;border:0;background:transparent;padding:0;font:inherit;font-size:12px;line-height:1.45;color:var(--hs-accent);cursor:pointer;text-align:left;}
+.hs-org-preview-quiet-link:hover{text-decoration:underline;}
+.hs-org-preview-section{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.hs-org-preview-section > strong{font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary);}
+.hs-org-preview-list{display:flex;flex-direction:column;gap:1px;}
+.hs-org-preview-note{padding:9px 11px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 2%,transparent);}
+.hs-org-preview-relation{font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;}
+.hs-org-preview-more{border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px;}
+.hs-org-preview-more > summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);user-select:none;}
+.hs-org-preview-hint{margin-right:auto;display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:11.5px;color:var(--dsw-alias-label-secondary);}
+.hs-org-preview-hint kbd{font:inherit;font-size:11px;font-weight:600;padding:2px 6px;border:1px solid var(--dsw-alias-border-l1);border-bottom-width:2px;border-radius:5px;background:var(--dsw-alias-bg-layer-1);}
+.hs-org-workbench{display:flex;align-items:stretch;gap:12px;min-width:0;}
+.hs-org-main{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px;}
+.hs-org-inspector{flex:0 0 390px;width:390px;max-width:46%;min-width:330px;height:calc(100vh - 300px);min-height:470px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-base);box-shadow:0 1px 2px rgba(15,23,42,.04);animation:hsOrgInspectorIn .18s ease-out;}
+@keyframes hsOrgInspectorIn{from{opacity:0;transform:translateX(10px);}to{opacity:1;transform:none;}}
+@media(prefers-reduced-motion:reduce){.hs-org-inspector{animation:none;}}
+.hs-org-inspector-head{display:flex;align-items:flex-start;gap:8px;padding:16px 16px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);}
+.hs-org-inspector-head-main{flex:1;min-width:0;}
+.hs-org-inspector-head h3{margin:6px 0 2px;font-size:17px;line-height:1.3;overflow-wrap:anywhere;}
+.hs-org-inspector-actions{display:flex;align-items:center;gap:2px;flex:0 0 auto;}
+.hs-org-inspector-back{display:inline-flex;align-items:center;gap:2px;border:0;background:transparent;padding:3px 2px;margin-top:4px;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;flex:0 0 auto;}
+.hs-org-inspector-back:hover{color:var(--hs-accent);}
+.hs-org-inspector-back:disabled{opacity:.5;cursor:default;}
+.hs-org-inspector-body{flex:1;min-height:0;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;}
+.hs-org-inspector-notes{display:flex;flex-direction:column;gap:8px;}
+.hs-org-inspector-section{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.hs-org-section-head{display:flex;align-items:center;gap:6px;min-width:0;}
+.hs-org-section-head > strong{font-size:12.5px;font-weight:650;}
+.hs-org-count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent);color:var(--dsw-alias-label-secondary);font-size:10px;font-weight:650;}
+.hs-org-section-empty{border:1px dashed var(--dsw-alias-border-l1);border-radius:8px;padding:8px 10px;color:var(--dsw-alias-label-secondary);font-size:11.5px;text-align:center;}
+.hs-org-edge-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--dsw-alias-border-l1);min-width:0;}
+.hs-org-edge-row:last-child{border-bottom:0;}
+.hs-org-edge-row .hs-small{min-width:0;overflow-wrap:anywhere;}
+.hs-org-linkbtn{border:0;background:transparent;padding:0;font:inherit;font-size:12.5px;font-weight:600;color:var(--hs-accent);cursor:pointer;text-align:left;}
+.hs-org-linkbtn:hover{text-decoration:underline;}
+.hs-org-parent-link{border:0;background:transparent;padding:0;margin-top:2px;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;cursor:pointer;text-align:left;}
+.hs-org-parent-link:hover{color:var(--hs-accent);text-decoration:underline;}
+.hs-org-inspector .hs-org-drawer-note{margin:0;}
+.hs-org-form{display:flex;flex-direction:column;gap:10px;min-width:0;}
+.hs-org-form .hs-field{margin-bottom:0;min-width:0;}
+.hs-org-form .hs-row{gap:10px;align-items:flex-start;}
+.hs-org-form .hs-row > .hs-field{flex:1 1 0;min-width:0;}
+.hs-org-lead-picker{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.hs-org-new-lead{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px dashed color-mix(in srgb,var(--hs-accent) 35%,var(--dsw-alias-border-l1));border-radius:9px;background:color-mix(in srgb,var(--hs-accent) 3%,var(--dsw-alias-bg-layer-1));}
+.hs-org-new-lead-fields{display:grid;grid-template-columns:1fr;gap:6px;}
+.hs-org-new-lead-fields .hs-input{min-width:0;}
+.hs-org-new-lead-foot{display:flex;align-items:flex-start;gap:8px;}
+.hs-org-new-lead-foot .hs-org-linkbtn{flex:0 0 auto;font-size:11px;line-height:1.4;}
+.hs-org-form-advanced{border-top:1px solid var(--dsw-alias-border-l1);padding-top:10px;margin-top:2px;}
+.hs-org-form-advanced > summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);user-select:none;}
+.hs-org-form-section{display:flex;flex-direction:column;gap:6px;min-width:0;border-top:1px solid var(--dsw-alias-border-l1);padding-top:10px;}
+.hs-org-form-section-head{display:flex;align-items:center;gap:6px;min-width:0;}
+.hs-org-form-section-head > label{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);}
+.hs-org-link-rows{display:flex;flex-direction:column;gap:6px;}
+.hs-org-link-row{display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,1.8fr) 28px;align-items:center;gap:5px;}
+.hs-org-link-row .hs-input{min-width:0;}
+.hs-org-member-summary{padding:10px 11px;border:1px solid color-mix(in srgb,var(--hs-accent) 18%,var(--dsw-alias-border-l1));border-radius:10px;background:color-mix(in srgb,var(--hs-accent) 5%,transparent);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;}
+.hs-org-homepage-links{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;}
+.hs-org-homepage-link{display:inline-flex;align-items:center;gap:5px;max-width:100%;color:var(--hs-accent);font-size:12px;line-height:1.5;text-decoration:none;overflow-wrap:anywhere;}
+a.hs-org-homepage-link:hover{text-decoration:underline;}
+.hs-org-homepage-more{border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px;}
+.hs-org-homepage-more > summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);user-select:none;}
+.hs-org-homepage-more-body{display:flex;flex-direction:column;gap:6px;margin-top:7px;line-height:1.55;min-width:0;}
+.hs-org-inspector-foot{display:flex;align-items:center;gap:6px;padding:11px 16px;border-top:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 70%,transparent);}
+.hs-demo-card.is-selected{border-color:var(--hs-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--hs-accent) 18%,transparent);}
+.hs-demo-member.is-selected{background:color-mix(in srgb,var(--hs-accent) 10%,transparent);}
+@media(max-width:1100px){.hs-org-workbench{flex-direction:column;}.hs-org-inspector{flex:0 0 auto;width:100%;max-width:none;height:auto;max-height:62vh;min-height:0;}}
 .hs-archive-empty-hit{display:flex;align-items:center;justify-content:center;gap:7px;min-height:96px;margin:8px 10px 12px;padding:20px 14px;border-radius:11px;cursor:pointer;transition:background .12s,color .12s;outline:none;}
 .hs-archive-empty-hit:hover,.hs-archive-empty-hit:focus-visible{background:color-mix(in srgb,var(--hs-accent) 5%,transparent);color:var(--dsw-alias-label-primary);}
 .hs-archive-empty-hit:focus-visible{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--hs-accent) 32%,transparent);}
@@ -2642,6 +2773,11 @@ const CSS = `
 .hs-skill-row > svg{flex:0 0 auto;color:var(--dsw-alias-label-secondary);opacity:.65;}
 .hs-skill-empty{padding:5px 0 8px;font-size:11.5px;color:var(--dsw-alias-label-secondary);}
 .hs-skill-editor{display:flex;flex-direction:column;gap:3px;}
+.hs-skill-draft{border:1px solid color-mix(in srgb,var(--hs-accent) 30%,var(--dsw-alias-border-l1));border-radius:12px;padding:11px 12px;margin-bottom:12px;background:color-mix(in srgb,var(--hs-accent) 5%,var(--dsw-alias-bg-base));display:flex;flex-direction:column;gap:8px;}
+.hs-skill-draft-title{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;}
+.hs-skill-draft-title svg{color:var(--hs-accent);flex:0 0 auto;}
+.hs-skill-draft-actions{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;}
+.hs-skill-draft-note{font-size:10.5px;line-height:1.45;color:var(--dsw-alias-label-secondary);min-width:0;}
 .hs-skill-advanced{border-top:1px solid var(--dsw-alias-border-l1);padding-top:10px;margin-top:5px;}
 .hs-skill-advanced summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);user-select:none;}
 
@@ -2959,6 +3095,7 @@ const ICON_PATHS = {
   chevronRight: 'm9 6 6 6-6 6',
   chevronLeft: 'm15 6-6 6 6 6',
   more: 'M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm7 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z',
+  moreVertical: 'M12 5h.01M12 12h.01M12 19h.01',
   sparkles: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Zm7 11 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14Z',
   file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5',
   folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z',
@@ -3000,26 +3137,8 @@ const ICON_PATHS = {
   database: 'M12 3c4.4 0 8 1.1 8 2.5S16.4 8 12 8 4 6.9 4 5.5 7.6 3 12 3Zm8 2.5v13c0 1.4-3.6 2.5-8 2.5s-8-1.1-8-2.5v-13',
 }
 
-function AgentMark({ size = 18, strokeWidth = 1.8, className }) {
-  return h(
-    'svg',
-    {
-      viewBox: '0 0 24 24',
-      width: size,
-      height: size,
-      fill: 'none',
-      stroke: 'currentColor',
-      strokeWidth,
-      className,
-      'aria-hidden': 'true',
-    },
-    [0, 60, 120].map((angle) => h('ellipse', { key: angle, cx: 12, cy: 12, rx: 7, ry: 2.6, transform: `rotate(${angle} 12 12)` })),
-    h('circle', { cx: 12, cy: 12, r: 0.9, fill: 'currentColor', stroke: 'none' }),
-  )
-}
-
 function Icon({ name, size = 16, strokeWidth = 1.8, className }) {
-  if (name === 'agent') return h(AgentMark, { size, strokeWidth, className })
+  if (name === 'agent') return h(DeepSeekMark, { size, className })
   const path = ICON_PATHS[name] || ICON_PATHS.file
   return h(
     'svg',
@@ -3499,6 +3618,26 @@ function Tabs({ items, value, onChange }) {
   )
 }
 /* Company archive waterfall + org chart */
+
+    // ---------------------------------------------------------------- 05-deepseek-mark.js
+// DeepSeek whale mark — geometry mirrors the installed DSH FishLogo icon.
+const DEEPSEEK_LOGO_VIEWBOX = { width: 23.16, height: 17.04 }
+const DEEPSEEK_LOGO_PATH = "M22.9168 1.43018C22.6713 1.31018 22.5658 1.53918 22.4223 1.65519C22.3733 1.69269 22.3318 1.74169 22.2903 1.78669C21.9317 2.1697 21.5127 2.42121 20.9657 2.39121C20.1657 2.34621 19.4827 2.59771 18.8787 3.20973C18.7502 2.45521 18.3236 2.0047 17.6746 1.71569C17.3351 1.56568 16.9916 1.41518 16.7536 1.08867C16.5876 0.856163 16.5421 0.597155 16.4591 0.341647C16.4061 0.187643 16.3536 0.0301382 16.1761 0.00363739C15.9836 -0.0263635 15.9081 0.135141 15.8326 0.270145C15.5306 0.822162 15.4136 1.43018 15.4251 2.0462C15.4516 3.43174 16.0366 4.53527 17.1991 5.3203C17.3311 5.4103 17.3651 5.5003 17.3236 5.63181C17.2441 5.90231 17.1501 6.16482 17.0671 6.43533C17.0141 6.60784 16.9351 6.64584 16.7501 6.57033C16.1121 6.30383 15.5611 5.90931 15.074 5.4328C14.2475 4.63328 13.5 3.75075 12.568 3.05973C12.349 2.89822 12.13 2.74822 11.9034 2.60522C10.9524 1.68169 12.028 0.923165 12.277 0.833162C12.5375 0.739159 12.3675 0.41615 11.5259 0.42015C10.6844 0.42365 9.91439 0.705658 8.93286 1.08117C8.78935 1.13767 8.63835 1.17867 8.48384 1.21267C7.59332 1.04367 6.66829 1.00617 5.70226 1.11517C3.88321 1.31768 2.43016 2.1777 1.36213 3.64575C0.0790928 5.4103 -0.222916 7.41536 0.146595 9.50642C0.535106 11.7105 1.66014 13.535 3.38869 14.9616C5.18125 16.4406 7.24581 17.1657 9.60138 17.0266C11.0319 16.9441 12.6245 16.7526 14.421 15.2321C14.874 15.4576 15.3496 15.5476 16.1381 15.6151C16.7456 15.6716 17.3306 15.5851 17.7836 15.4911C18.4931 15.3411 18.4441 14.6841 18.1876 14.5636C16.1081 13.595 16.5646 13.9891 16.1496 13.67C17.2061 12.42 18.8202 10.1979 19.3182 7.17235C19.3672 6.83834 19.4297 6.36783 19.4222 6.09732C19.4182 5.93231 19.4562 5.86831 19.6447 5.84931C20.1657 5.78931 20.6712 5.64681 21.1357 5.3913C22.4833 4.65528 23.0268 3.44624 23.1548 1.9972C23.1738 1.77569 23.1508 1.54668 22.9168 1.43018ZM11.1749 14.4736C9.15936 12.889 8.18184 12.3675 7.77832 12.39C7.40081 12.4125 7.46881 12.8445 7.55182 13.126C7.63882 13.404 7.75182 13.5955 7.91033 13.8396C8.01983 14.0011 8.09533 14.2411 7.80083 14.4216C7.15181 14.8231 6.02327 14.2866 5.97027 14.2601C4.65673 13.4865 3.5587 12.4655 2.78467 11.069C2.03715 9.72493 1.60314 8.28289 1.53164 6.74384C1.51264 6.37233 1.62214 6.24082 1.99215 6.17332C2.47916 6.08332 2.98118 6.06432 3.46769 6.13582C5.52476 6.43633 7.27581 7.35586 8.74385 8.8129C9.58188 9.64243 10.2159 10.634 10.8689 11.6025C11.5634 12.631 12.3105 13.611 13.262 14.4146C13.598 14.6961 13.866 14.9101 14.1225 15.0681C13.349 15.1546 12.058 15.1731 11.1749 14.4746L11.1749 14.4736ZM12.141 8.25988C12.141 8.09488 12.273 7.96338 12.439 7.96338C12.4765 7.96338 12.5105 7.97088 12.541 7.98188C12.5825 7.99688 12.6205 8.01938 12.6505 8.05338C12.7035 8.10588 12.7335 8.18088 12.7335 8.25988C12.7335 8.42489 12.6015 8.55639 12.4355 8.55639C12.2695 8.55639 12.141 8.42489 12.141 8.25988ZM15.1415 9.79893C14.949 9.87793 14.7565 9.94544 14.5715 9.95294C14.2845 9.96794 13.9715 9.85143 13.8015 9.70893C13.5375 9.48742 13.3485 9.36342 13.2695 8.97691C13.2355 8.8119 13.2545 8.55639 13.2845 8.40989C13.3525 8.09438 13.277 7.89187 13.0545 7.70787C12.8735 7.55786 12.643 7.51636 12.39 7.51636C12.2955 7.51636 12.209 7.47486 12.1445 7.44136C12.039 7.38886 11.9519 7.25735 12.035 7.09585C12.0615 7.04335 12.19 6.91584 12.22 6.89334C12.5635 6.69784 12.9595 6.76184 13.326 6.90834C13.6655 7.04735 13.9225 7.30236 14.292 7.66287C14.6695 8.09838 14.7375 8.21838 14.9525 8.54539C15.1225 8.8009 15.277 9.06341 15.3831 9.36392C15.4471 9.55142 15.3641 9.70493 15.1415 9.79893Z"
+
+function DeepSeekMark({ size = 20, className }) {
+  return h(
+    'svg',
+    {
+      width: size,
+      height: (size * DEEPSEEK_LOGO_VIEWBOX.height) / DEEPSEEK_LOGO_VIEWBOX.width,
+      viewBox: `0 0 ${DEEPSEEK_LOGO_VIEWBOX.width} ${DEEPSEEK_LOGO_VIEWBOX.height}`,
+      fill: 'none',
+      className,
+      'aria-hidden': 'true',
+    },
+    h('path', { d: DEEPSEEK_LOGO_PATH, fill: 'currentColor' }),
+  )
+}
 
     // ---------------------------------------------------------------- 10-list.js
 /**
@@ -4331,9 +4470,7 @@ function EntityListPage({ api, t, type, rules, views, onOpen, onChanged }) {
   const [anchor, setAnchor] = useState(null)
   const [editor, setEditor] = useState(null)
   const [newOpen, setNewOpen] = useState(false)
-  const [newSaving, setNewSaving] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
-  const [newTitle, setNewTitle] = useState('')
   const toast = useToast()
   const openCell = (event, row, field) => {
     event.stopPropagation()
@@ -4353,22 +4490,7 @@ function EntityListPage({ api, t, type, rules, views, onOpen, onChanged }) {
       toast(String(error.message || error), 'error')
     }
   }
-  const createRecord = async () => {
-    const title = newTitle.trim()
-    if (!title || newSaving) return
-    setNewSaving(true)
-    const fieldId = type === 'talent' || type === 'client' ? 'name' : 'title'
-    try {
-      const created = await api.call('entities/create', { type, data: { [fieldId]: title } })
-      setNewOpen(false)
-      setNewTitle('')
-      await list.load(0, false)
-      if (onChanged) onChanged()
-      onOpen({ name: 'detail', type, id: created.id })
-    } catch (error) {
-      toast(String(error.message || error), 'error')
-    } finally { setNewSaving(false) }
-  }
+  const createFields = list.fields.filter((field) => !field.hidden && !field.derived && !field.archiveOnly)
   const visibleFields = list.columns.map((id) => list.fields.find((field) => field.id === id)).filter((field) => field && field.id !== list.firstFieldId && !field.archiveOnly)
   const tableColumns = [
     { id: list.firstFieldId, label: list.fields.find((field) => field.id === list.firstFieldId)?.label || '' },
@@ -4519,18 +4641,21 @@ function EntityListPage({ api, t, type, rules, views, onOpen, onChanged }) {
         })
       : null,
     newOpen
-      ? h(
-          Modal,
-          {
-            title: t('list.add'),
-            onClose: () => setNewOpen(false),
-            footer: [
-              h(Btn, { key: 'c', onClick: () => setNewOpen(false) }, t('common.cancel')),
-              h(Btn, { key: 's', variant: 'primary', onClick: createRecord, disabled: newSaving }, t('list.add')),
-            ],
+      ? h(EditFieldsModal, {
+          api,
+          t,
+          entity: {},
+          fields: createFields,
+          rules,
+          createType: type,
+          onClose: () => setNewOpen(false),
+          onSaved: (created) => {
+            setNewOpen(false)
+            void list.load(0, false)
+            if (onChanged) onChanged()
+            if (created && created.id) onOpen({ name: 'detail', type, id: created.id })
           },
-          h('div', { className: 'hs-field' }, h('label', null, t('detail.fields')), h(Input, { value: newTitle, onChange: setNewTitle, disabled: newSaving, autoFocus: true, placeholder: type === 'talent' ? t('common.namePlaceholder') : type === 'client' ? t('common.companyPlaceholder') : t('common.jobTitlePlaceholder'), onKeyDown: (event) => { if (event.key === 'Enter') createRecord() } })),
-        )
+        })
       : null,
   )
 }
@@ -4926,17 +5051,28 @@ function NotesPanel({ api, t, scopeType, scopeId, notes, onChanged, hideTitle = 
   )
 }
 
-function AiPanel({ api, t, scopeType, scopeId, kinds, outputs, onChanged }) {
-  const [kind, setKind] = useState(kinds[0])
+function AiPanel({ api, t, scopeType, scopeId, skills, outputs, onChanged }) {
+  const [skillId, setSkillId] = useState(skills[0] ? skills[0].id : '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [confirmOutput, setConfirmOutput] = useState(null)
   const toast = useToast()
+  const skill = skills.find((entry) => entry.id === skillId) || null
+  useEffect(() => {
+    if (skills.some((entry) => entry.id === skillId)) return
+    setSkillId(skills[0] ? skills[0].id : '')
+  }, [skills, skillId])
+  const skillLabel = (id) => {
+    const found = skills.find((entry) => entry.id === id)
+    if (found) return found.title || found.id
+    return UI.aiLabels[id] ? t(UI.aiLabels[id]) : id
+  }
   const generate = async () => {
+    if (!skillId) return
     setBusy(true)
     setError('')
     try {
-      await api.call('ai/generate', { scopeType, scopeId, kind })
+      await api.call('ai/generate', { scopeType, scopeId, kind: skillId })
       await onChanged()
     } catch (err) {
       setError(String(err.message || err))
@@ -4956,16 +5092,23 @@ function AiPanel({ api, t, scopeType, scopeId, kinds, outputs, onChanged }) {
     void copyText(output.content)
     toast(t('detail.copied'))
   }
+  if (!skills.length) {
+    return h('div', { className: 'hs-card' },
+      h('h3', null, t('detail.skill')),
+      h('div', { className: 'hs-empty-small' }, '还没有流程快捷技能。请到「设置 → 快捷技能」新建，并把分类选为「流程」。'),
+    )
+  }
   return h(
     'div',
     { className: 'hs-card' },
-    h('h3', null, t('detail.ai')),
+    h('h3', null, t('detail.skill')),
     h(
       'div',
       { className: 'hs-row', style: { marginBottom: 10 } },
-      h(Select, { value: kind, onChange: setKind, options: kinds.map((entry) => ({ value: entry, label: t(UI.aiLabels[entry] || entry) })), className: 'is-small' }),
-      h(Btn, { size: 'small', variant: 'primary', icon: 'sparkles', onClick: generate, disabled: busy }, busy ? t('detail.generating') : t('detail.generate')),
+      h(Select, { value: skillId, onChange: setSkillId, options: skills.map((entry) => ({ value: entry.id, label: entry.title || entry.id })), className: 'is-small' }),
+      h(Btn, { size: 'small', variant: 'primary', icon: 'sparkles', onClick: generate, disabled: busy || !skillId }, busy ? t('detail.generating') : t('detail.generate')),
     ),
+    skill && skill.description ? h('div', { className: 'hs-small hs-muted', style: { marginBottom: 10 } }, skill.description) : null,
     error ? h('div', { className: 'hs-error', style: { marginBottom: 8 } }, error) : null,
     outputs && outputs.length
       ? outputs.map((output) =>
@@ -4975,7 +5118,7 @@ function AiPanel({ api, t, scopeType, scopeId, kinds, outputs, onChanged }) {
             h(
               'div',
               { className: 'hs-ai-meta' },
-              h(Chip, { tone: 'accent' }, t(UI.aiLabels[output.kind] || output.kind)),
+              h(Chip, { tone: 'accent' }, skillLabel(output.kind)),
               h('span', null, formatDate(output.created_at)),
               output.model ? h('span', { className: 'hs-faint hs-ellipsis' }, output.model) : null,
               h('span', { className: 'hs-spacer' }),
@@ -5396,12 +5539,17 @@ function useDetail(api, kind, id) {
     setState((prev) => ({ ...prev, loading: !prev.data, error: '' }))
     try {
       const data = kind === 'pipeline' ? await api.call('pipelines/get', { id }) : await api.call('entities/get', { id })
-      if (requestId !== requestRef.current) return
-      if (!data) setState({ loading: false, error: '记录不存在或已被删除', data: null })
-      else setState({ loading: false, error: '', data })
+      if (requestId !== requestRef.current) return false
+      if (!data) {
+        setState({ loading: false, error: '记录不存在或已被删除', data: null })
+        return false
+      }
+      setState({ loading: false, error: '', data })
+      return true
     } catch (error) {
-      if (requestId !== requestRef.current) return
+      if (requestId !== requestRef.current) return false
       setState((prev) => ({ loading: false, error: String(error.message || error), data: prev.data }))
+      return false
     }
   }, [api, kind, id])
   useEffect(() => {
@@ -5414,30 +5562,36 @@ function useDetail(api, kind, id) {
   return { ...state, reload: load }
 }
 
-function EditFieldsModal({ api, t, entity, fields, rules, onClose, onSaved }) {
+function EditFieldsModal({ api, t, entity, fields, rules, onClose, onSaved, createType }) {
+  const creating = Boolean(createType)
   const [draft, setDraft] = useState(() => {
     const initial = {}
-    for (const field of fields) initial[field.id] = entity.data ? entity.data[field.id] : undefined
+    for (const field of fields) initial[field.id] = entity && entity.data ? entity.data[field.id] : undefined
     return initial
   })
   const [busy, setBusy] = useState(false)
   const toast = useToast()
   const save = async () => {
-    const missing = fields.filter((field) => {
-      if (field.hidden || !field.required) return false
+    const visibleFields = fields.filter((field) => !field.hidden)
+    const missing = visibleFields.filter((field) => {
+      if (!field.required) return false
       const value = draft[field.id]
-      return value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)
+      return value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || (Array.isArray(value) && value.length === 0)
     })
-    if (missing.length) { toast(`请填写必填字段：${missing.map((field) => field.label).join('、')}`, 'error'); return }
+    if (missing.length) { toast(t('list.requiredMissing', { fields: missing.map((field) => field.label).join('、') }), 'error'); return }
     setBusy(true)
     try {
       const payload = {}
-      for (const field of fields) {
-        if (field.hidden) continue
+      for (const field of visibleFields) {
         payload[field.id] = draft[field.id] === undefined ? null : draft[field.id]
       }
-      await api.call('entities/update', { id: entity.id, data: payload })
-      onSaved()
+      if (creating) {
+        const created = await api.call('entities/create', { type: createType, data: payload })
+        onSaved(created)
+      } else {
+        await api.call('entities/update', { id: entity.id, data: payload })
+        onSaved()
+      }
       onClose()
     } catch (error) {
       toast(String(error.message || error), 'error')
@@ -5448,11 +5602,15 @@ function EditFieldsModal({ api, t, entity, fields, rules, onClose, onSaved }) {
   return h(
     Modal,
     {
-      title: t('detail.editFields'),
+      title: creating ? t('list.createTitle', { type: t(`nav.${createType}`) }) : t('detail.editFields'),
       onClose,
-      width: 640,
-      footer: [h(Btn, { key: 'c', onClick: onClose }, t('detail.cancel')), h(Btn, { key: 's', variant: 'primary', onClick: save, disabled: busy }, t('detail.save'))],
+      width: creating ? 720 : 640,
+      footer: [
+        h(Btn, { key: 'c', onClick: onClose }, t('detail.cancel')),
+        h(Btn, { key: 's', variant: 'primary', onClick: save, disabled: busy }, busy ? t('detail.saving') : creating ? t('list.createSave') : t('detail.save')),
+      ],
     },
+    creating ? h('div', { className: 'hs-small hs-muted', style: { marginBottom: 12 } }, t('list.createHint')) : null,
     h(
       'div',
       { className: 'hs-grid', style: { gridTemplateColumns: '1fr 1fr' } },
@@ -6279,11 +6437,15 @@ function ProfileCards({ api, t, type, entity, fields, data, outputs, profileMark
 const RESUME_EXTS = new Set(['pdf', 'doc', 'docx', 'odt', 'rtf'])
 
 function isResumeDocument(document) {
-  return RESUME_EXTS.has(String((document && document.ext) || '').toLowerCase())
+  return Boolean(document) && document.role !== 'report' && RESUME_EXTS.has(String(document.ext || '').toLowerCase())
+}
+
+function isResumeSourceDocument(document) {
+  return Boolean(document) && document.role !== 'report'
 }
 
 function defaultResumeFor(documents, data) {
-  const list = Array.isArray(documents) ? documents : []
+  const list = (Array.isArray(documents) ? documents : []).filter(isResumeSourceDocument)
   const saved = data && data.default_resume ? list.find((document) => document.id === data.default_resume) : null
   if (saved) return saved
   const resumes = list.filter(isResumeDocument)
@@ -6291,7 +6453,7 @@ function defaultResumeFor(documents, data) {
 }
 
 function TalentResumeTab({ api, t, detail, data, onChanged }) {
-  const documents = detail.documents || []
+  const documents = (detail.documents || []).filter(isResumeSourceDocument)
   const preferred = defaultResumeFor(documents, data)
   const [selectedId, setSelectedId] = useState(preferred ? preferred.id : '')
   useEffect(() => {
@@ -6350,6 +6512,7 @@ function TalentAttachmentsTab({ api, t, entity, detail, onChanged }) {
     documents.map((document) => {
       const path = document.primary_path || document.rel_path
       const isDefault = current && current.id === document.id
+      const isReport = document.role === 'report'
       return h(
         'div',
         { key: document.id, className: 'hs-file-card' },
@@ -6368,7 +6531,7 @@ function TalentAttachmentsTab({ api, t, entity, detail, onChanged }) {
         h(
           'div',
           { className: 'hs-row', style: { gap: 2 } },
-          !isDefault
+          !isDefault && !isReport
             ? h(Btn, { size: 'small', icon: 'check', onClick: () => void setDefault(document), disabled: busyId === document.id }, t('detail.setDefaultResume'))
             : null,
           h(IconBtn, { name: 'external', label: t('detail.open'), onClick: () => act('documents/open', { id: document.id }) }),
@@ -7576,6 +7739,90 @@ const SOURCING_STATUSES = [
 ]
 const SOURCING_STATUS_MAP = Object.fromEntries(SOURCING_STATUSES.map((entry) => [entry.value, entry]))
 
+function SourcingMatchDialog({ api, t, row, job, onClose }) {
+  const toast = useToast()
+  const [outputs, setOutputs] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [confirmOutput, setConfirmOutput] = useState(null)
+  const load = useCallback(async () => {
+    setLoading(true)
+    try {
+      const value = await api.call('ai/outputs', { scopeType: 'sourcing', scopeId: row.id })
+      setOutputs(Array.isArray(value) ? value : [])
+      setError('')
+    } catch (err) {
+      setError(String(err.message || err))
+    } finally {
+      setLoading(false)
+    }
+  }, [api, row.id])
+  useEffect(() => { void load() }, [load])
+  const generate = async () => {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await api.call('ai/generate', { scopeType: 'sourcing', scopeId: row.id, kind: 'match' })
+      await load()
+      toast('寻访匹配已生成')
+    } catch (err) {
+      setError(String(err.message || err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const remove = async (output) => {
+    try {
+      await api.call('ai/output/delete', { id: output.id })
+      setConfirmOutput(null)
+      await load()
+    } catch (err) {
+      toast(String(err.message || err), 'error')
+    }
+  }
+  const copy = (output) => {
+    void copyText(output.content)
+    toast(t('detail.copied'))
+  }
+  const shown = outputs.slice(0, 5)
+  return h(Modal, {
+    title: `寻访匹配 · ${row.talentTitle || '人才'}`,
+    onClose,
+    width: 760,
+    footer: [
+      h(Btn, { key: 'c', onClick: onClose }, '关闭'),
+      h(Btn, { key: 'g', variant: 'primary', icon: 'sparkles', onClick: generate, disabled: busy || loading }, busy ? '生成中…' : outputs.length ? '重新匹配' : '生成匹配分析'),
+    ],
+  }, h('div', { className: 'hs-col', style: { gap: 10 } },
+    h('div', { className: 'hs-small hs-muted' }, `基于「${row.talentTitle || '该人才'}」×「${job.title || '当前职位'}」的寻访资料生成，不要求先加入流程。`),
+    loading
+      ? h('div', { className: 'hs-empty-small' }, h(Spinner, { size: 16 }))
+      : error
+        ? h('div', { className: 'hs-error' }, error)
+        : shown.length
+          ? shown.map((output) => h('div', { key: output.id, className: 'hs-ai-output' },
+              h('div', { className: 'hs-ai-meta' },
+                h(Chip, { tone: 'accent' }, '寻访匹配'),
+                h('span', null, formatDate(output.created_at)),
+                output.model ? h('span', { className: 'hs-faint hs-ellipsis' }, output.model) : null,
+                h('span', { className: 'hs-spacer' }),
+                h(IconBtn, { name: 'copy', size: 13, label: t('detail.copy'), onClick: () => copy(output) }),
+                h(IconBtn, { name: 'trash', size: 13, label: t('common.delete'), onClick: () => setConfirmOutput(output) }),
+              ),
+              h('div', { className: 'hs-prose' }, renderMarkdown(output.content)),
+            ))
+          : h('div', { className: 'hs-empty-small' }, '还没有寻访匹配结果，点击下方「生成匹配分析」。'),
+    outputs.length > shown.length ? h('div', { className: 'hs-small hs-muted' }, `仅显示最近 ${shown.length} 条结果。`) : null,
+    confirmOutput ? h(Confirm, {
+      title: t('common.delete'), danger: true, t,
+      onCancel: () => setConfirmOutput(null),
+      onConfirm: () => { void remove(confirmOutput) },
+    }, t('detail.deleteOutputConfirm')) : null,
+  ))
+}
+
 function JobSourcingTab({ api, t, rules, job, onOpen }) {
   const toast = useToast()
   const [rows, setRows] = useState([])
@@ -7583,6 +7830,7 @@ function JobSourcingTab({ api, t, rules, job, onOpen }) {
   const [error, setError] = useState('')
   const [addOpen, setAddOpen] = useState(false)
   const [removeTarget, setRemoveTarget] = useState(null)
+  const [matchTarget, setMatchTarget] = useState(null)
   const [filter, setFilter] = useState('all')
   const [updatingId, setUpdatingId] = useState('')
   const [joiningId, setJoiningId] = useState('')
@@ -7651,6 +7899,7 @@ function JobSourcingTab({ api, t, rules, job, onOpen }) {
                   row.pipeline ? h('button', { type: 'button', className: 'hs-sourcing-linkbtn', onClick: () => onOpen({ name: 'pipeline', id: row.pipeline.id }) }, `已在流程 · ${stageLabel(row)}`) : null,
                 ),
                 h('div', { className: 'hs-sourcing-actions' },
+                  h(Btn, { size: 'small', icon: 'sparkles', onClick: () => setMatchTarget(row) }, '寻访匹配'),
                   row.pipeline
                     ? h(Btn, { size: 'small', onClick: () => onOpen({ name: 'pipeline', id: row.pipeline.id }) }, '查看流程')
                     : h(Btn, { size: 'small', onClick: () => void joinPipeline(row), disabled: joiningId === row.id }, joiningId === row.id ? '处理中…' : '加入流程'),
@@ -7659,6 +7908,7 @@ function JobSourcingTab({ api, t, rules, job, onOpen }) {
               )
             })),
     addOpen ? h(SourcingModal, { api, t, job, onClose: () => setAddOpen(false), onDone: load }) : null,
+    matchTarget ? h(SourcingMatchDialog, { key: matchTarget.id, api, t, row: matchTarget, job, onClose: () => setMatchTarget(null) }) : null,
     removeTarget ? h(Confirm, { title: '移出寻访列表', danger: true, t, onCancel: () => setRemoveTarget(null), onConfirm: () => remove(removeTarget) },
       `确定将「${removeTarget.talentTitle || ''}」移出该职位的寻访列表吗？已有流程不受影响。`) : null,
   )
@@ -9287,7 +9537,7 @@ function PipelineDetail({ api, t, rules, settings, route, onBack, onOpen, onChan
             h('span', { className: 'hs-spacer' }),
             h(IconBtn, { name: 'panelLeft', label: t('detail.collapseAside'), onClick: () => setAsideOpen(false) }),
           ),
-          asideTab === 'notes' ? h(NotesPanel, { api, t, hideTitle: true, unified: true, scopeType: 'pipeline', scopeId: pipeline.id, notes, onChanged: detail.reload }) : h(AiPanel, { api, t, scopeType: 'pipeline', scopeId: pipeline.id, kinds: UI.aiKinds.pipeline, outputs, onChanged: detail.reload }),
+          asideTab === 'notes' ? h(NotesPanel, { api, t, hideTitle: true, unified: true, scopeType: 'pipeline', scopeId: pipeline.id, notes, onChanged: detail.reload }) : h(AiPanel, { api, t, scopeType: 'pipeline', scopeId: pipeline.id, skills: (rules.skills || []).filter((entry) => entry.category === 'pipeline'), outputs, onChanged: detail.reload }),
         ) : h('div', { className: 'hs-detail-rail' }, h(IconBtn, { name: 'panelLeft', label: t('detail.expandAside'), onClick: () => setAsideOpen(true) })),
       ),
     ),
@@ -9331,9 +9581,43 @@ function PipelineDetail({ api, t, rules, settings, route, onBack, onOpen, onChan
 
     // ---------------------------------------------------------------- 25-org.js
 /* Organisation chart — rebuilt from the reference Demo: nodes, independent members and relation edges. */
-const ORG_TIERS = { anchor: { label: '锚点层', short: '锚', order: 0 }, core: { label: '核心层', short: '核', order: 1 }, long_tail: { label: '长尾层', short: '尾', order: 2 } }
 const ORG_STATUS = { focus: ['重点目标', '#f59e0b', '#fef3c7', '#92400e'], connected: ['已建联', '#10b981', '#d1fae5', '#065f46'], engaged: ['沟通中', '#3b82f6', '#dbeafe', '#1e40af'], source: ['信息源', '#8b5cf6', '#ede9fe', '#5b21b6'], uncontacted: ['未触达', '#94a3b8', '#f1f5f9', '#475569'], paused: ['暂缓', '#cbd5e1', '#f8fafc', '#64748b'] }
 const ORG_EDGE_TYPES = { dotted_report: '虚线汇报', collab: '业务协同', bridge: '关键人联动' }
+
+function orgNormalizeLinkUrl(value) {
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+  return /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`
+}
+
+function orgHomepageBackground(meta) {
+  if (!meta || typeof meta !== 'object') return ''
+  const stored = String(meta.background || '').trim()
+  if (stored) return stored
+  const lines = []
+  for (const entry of Array.isArray(meta.education) ? meta.education : []) {
+    const line = [entry && entry.school, entry && entry.degree, entry && entry.period].filter(Boolean).join(' · ')
+    if (line) lines.push(`- 教育：${line}`)
+  }
+  for (const entry of Array.isArray(meta.experience) ? meta.experience : []) {
+    const line = [entry && entry.org, entry && entry.role, entry && entry.period].filter(Boolean).join(' · ')
+    if (line) lines.push(`- 经历：${line}`)
+  }
+  for (const entry of Array.isArray(meta.highlights) ? meta.highlights : []) {
+    const line = [entry && entry.title, entry && entry.venue].filter(Boolean).join(' · ')
+    if (line) lines.push(`- 亮点：${line}`)
+  }
+  return lines.join('\n')
+}
+
+function orgLeadMember(node, members) {
+  return node && node.lead_member_id ? (members || []).find((member) => member.id === node.lead_member_id) || null : null
+}
+
+function orgTalentLabel(data) {
+  if (!data || !data.talent_id) return ''
+  return data.talent_name || data.talent_title || '关联人才不可用'
+}
 
 function CompanyOrgTab({ api, t, entity, org = { nodes: [], members: [], edges: [] }, onOpen, onChanged }) {
   const toast = useToast()
@@ -9345,21 +9629,31 @@ function CompanyOrgTab({ api, t, entity, org = { nodes: [], members: [], edges: 
   const [pitch, setPitch] = useState('internal')
   const [search, setSearch] = useState('')
   const [drawer, setDrawer] = useState(null)
-  const [tab, setTab] = useState('overview')
+  const [drawerHistory, setDrawerHistory] = useState([])
+  const [preview, setPreview] = useState(null)
+  const [previewHistory, setPreviewHistory] = useState([])
   const [form, setForm] = useState(null)
+  const [leadBusy, setLeadBusy] = useState(false)
   const [confirm, setConfirm] = useState(null)
   const [matrixNodeId, setMatrixNodeId] = useState('')
-  const [matrixGroup, setMatrixGroup] = useState('tier')
   const [dirNode, setDirNode] = useState('all')
-  const [dirTier, setDirTier] = useState('all')
   const [dirStatus, setDirStatus] = useState('all')
-  const [dirSort, setDirSort] = useState({ key: 'tier', asc: true })
+  const [dirSort, setDirSort] = useState({ key: 'name', asc: true })
   const [expanded, setExpanded] = useState(() => new Set())
   const [scale, setScale] = useState(1)
   const [pan, setPan] = useState({ x: 24, y: 0 })
   const [panning, setPanning] = useState(false)
   const [pitchAnchor, setPitchAnchor] = useState(null)
+  const [fullscreen, setFullscreen] = useState(false)
+  const orgRootRef = useRef(null)
   const panRef = useRef(null)
+  const clickTimerRef = useRef(null)
+  const collapseBusyRef = useRef(new Set())
+  useEffect(() => {
+    const onChange = () => setFullscreen(window.document.fullscreenElement === orgRootRef.current)
+    window.document.addEventListener('fullscreenchange', onChange)
+    return () => window.document.removeEventListener('fullscreenchange', onChange)
+  }, [])
   useEffect(() => {
     if (!panning) return undefined
     const move = (event) => {
@@ -9372,19 +9666,62 @@ function CompanyOrgTab({ api, t, entity, org = { nodes: [], members: [], edges: 
     window.addEventListener('pointerup', up)
     return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
   }, [panning])
+  useEffect(() => () => {
+    if (clickTimerRef.current) {
+      clearTimeout(clickTimerRef.current)
+      clickTimerRef.current = null
+    }
+  }, [])
 
   const byId = new Map(nodes.map((n) => [n.id, n]))
+  const leadOf = (node) => orgLeadMember(node, members)
+  const leadMemberIds = new Set(nodes.map((node) => node.lead_member_id).filter(Boolean))
+  const directReportsOf = (node) => { const lead = leadOf(node); return lead ? members.filter((member) => member.manager_member_id === lead.id) : [] }
+  const activeTarget = preview || drawer
+  const openDrawer = (next) => {
+    if (!next) return
+    cancelPendingEdit()
+    if (drawer && drawer.kind === next.kind && drawer.id === next.id) return
+    if (drawer) setDrawerHistory((history) => [...history, drawer].slice(-30))
+    setDrawer(next)
+  }
+  const backDrawer = () => {
+    if (!drawerHistory.length) return
+    cancelPendingEdit()
+    setDrawer(drawerHistory[drawerHistory.length - 1])
+    setDrawerHistory(drawerHistory.slice(0, -1))
+  }
+  const closeInspector = () => { cancelPendingEdit(); setDrawer(null); setDrawerHistory([]); setForm(null) }
+  const openPreview = (next) => {
+    if (!next) return
+    cancelPendingEdit()
+    if (preview && preview.kind === next.kind && preview.id === next.id) return
+    if (preview) setPreviewHistory((history) => [...history, preview].slice(-30))
+    setPreview(next)
+  }
+  const backPreview = () => {
+    if (!previewHistory.length) return
+    cancelPendingEdit()
+    setPreview(previewHistory[previewHistory.length - 1])
+    setPreviewHistory(previewHistory.slice(0, -1))
+  }
+  const closePreview = () => { setPreview(null); setPreviewHistory([]) }
+  const editPreview = () => {
+    if (!preview) return
+    const target = preview
+    setPreview(null); setPreviewHistory([])
+    openDrawer(target)
+  }
   const childrenOf = (id) => nodes.filter((n) => (n.parent_id || null) === (id || null))
   const recursiveMembers = (id) => {
     const ids = new Set([id]); let changed = true
     while (changed) { changed = false; for (const n of nodes) if (n.parent_id && ids.has(n.parent_id) && !ids.has(n.id)) { ids.add(n.id); changed = true } }
     return members.filter((m) => ids.has(m.node_id))
   }
-  const qualifies = (m) => filter === 'all' ? true : filter === 'arch' ? false : filter === 'anchor' ? m.tier === 'anchor' : filter === 'focus' ? m.status === 'focus' : m.status === 'connected'
+  const qualifies = (m) => filter === 'all' ? true : filter === 'arch' ? false : filter === 'lead' ? leadMemberIds.has(m.id) : filter === 'focus' ? m.status === 'focus' : m.status === 'connected'
   const smartMembers = (list) => {
-    const sorted = list.filter(qualifies).sort((a, b) => ORG_TIERS[a.tier].order - ORG_TIERS[b.tier].order)
-    if (sorted.length <= 5) return sorted
-    return [...sorted.filter((m) => m.tier === 'anchor').slice(0, 2), ...sorted.filter((m) => m.tier === 'core').slice(0, 3)]
+    const sorted = [...list.filter(qualifies)].sort((a, b) => Number(leadMemberIds.has(b.id)) - Number(leadMemberIds.has(a.id)))
+    return sorted.slice(0, 5)
   }
   const shownName = (m) => pitch !== 'strict' || m.is_public ? m.name : `${String(m.title || '成员').split('·')[0]} · ${String.fromCharCode(65 + (members.indexOf(m) % 26))}`
   const visibleProfiles = (m) => pitch === 'internal' ? (m.profiles || []) : pitch === 'light' ? (m.profiles || []).filter((p) => !p.internalOnly) : m.is_public ? (m.profiles || []).filter((p) => !p.internalOnly) : []
@@ -9392,14 +9729,25 @@ function CompanyOrgTab({ api, t, entity, org = { nodes: [], members: [], edges: 
     const q = search.trim().toLowerCase(); if (!q) return false
     const text = [shownName(m), m.title, ...(m.tags || []), byId.get(m.node_id)?.name, pitch === 'internal' ? m.internal_note : '', ...visibleProfiles(m).map((p) => `${p.platform} ${p.handle}`)]
     const meta = m.homepage_meta
-    if (meta && (pitch !== 'strict' || m.is_public)) text.push(meta.summary, meta.location, ...(meta.education || []).flatMap((e) => [e.school, e.degree]), ...(meta.experience || []).flatMap((e) => [e.org, e.role]), ...(meta.highlights || []).flatMap((h) => [h.title, h.venue]))
+    if (meta && (pitch !== 'strict' || m.is_public)) text.push(meta.summary, meta.location, meta.background, ...(meta.education || []).flatMap((e) => [e.school, e.degree]), ...(meta.experience || []).flatMap((e) => [e.org, e.role]), ...(meta.highlights || []).flatMap((h) => [h.title, h.venue]))
     return text.filter(Boolean).join(' ').toLowerCase().includes(q)
   }
-  const nodeMatch = (n) => Boolean(search.trim()) && [n.name, n.lead_note, n.pitch_summary, pitch === 'internal' ? n.internal_note : ''].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase())
+  const nodeMatch = (n) => { const lead = leadOf(n); return Boolean(search.trim()) && [n.name, lead && shownName(lead), lead && lead.title, n.lead_note, n.pitch_summary, pitch === 'internal' ? n.internal_note : ''].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase()) }
+  const treeMembersOf = (node) => {
+    if (!node) return []
+    const result = []
+    const seen = new Set()
+    for (const member of [...directReportsOf(node), ...members.filter((m) => m.node_id === node.id)]) {
+      if (seen.has(member.id)) continue
+      seen.add(member.id)
+      result.push(member)
+    }
+    return result
+  }
   const branchHasHit = (id, seen = new Set()) => {
     if (seen.has(id)) return false; seen.add(id)
     const n = byId.get(id); if (!n) return false
-    if (nodeMatch(n) || members.some((m) => m.node_id === id && personMatch(m))) return true
+    if (nodeMatch(n) || treeMembersOf(n).some(personMatch)) return true
     return childrenOf(id).some((c) => branchHasHit(c.id, seen))
   }
   const visibleTree = (id) => {
@@ -9409,201 +9757,825 @@ function CompanyOrgTab({ api, t, entity, org = { nodes: [], members: [], edges: 
     const kids = n.collapsed && !searching ? [] : childrenOf(id).map((c) => visibleTree(c.id)).filter(Boolean)
     return { node: n, children: kids }
   }
-  const root = nodes.find((n) => !n.parent_id)
-  const treeRoot = root ? visibleTree(root.id) : null
+  const roots = nodes.filter((n) => !n.parent_id || !byId.has(n.parent_id))
+  const treeRoots = roots.map((n) => visibleTree(n.id)).filter(Boolean)
 
-  const saveNode = async (payload) => { try { await api.call('org/node/save', { entityId: entity.id, ...payload }); await onChanged(); toast('节点已保存'); setForm(null) } catch (e) { toast(String(e.message || e), 'error') } }
-  const saveMember = async (payload) => { try { await api.call('org/member/save', { entityId: entity.id, ...payload }); await onChanged(); toast('成员已保存'); setForm(null) } catch (e) { toast(String(e.message || e), 'error') } }
-  const saveEdge = async (payload) => { try { await api.call('org/edge/save', { entityId: entity.id, ...payload }); await onChanged(); toast('关系已保存'); setForm(null) } catch (e) { toast(String(e.message || e), 'error') } }
+  const saveNode = async (payload) => {
+    let saved
+    try {
+      saved = await api.call('org/node/save', { entityId: entity.id, ...payload })
+    } catch (e) { toast(String(e.message || e), 'error'); return }
+    if (!saved || !saved.id) { toast('保存节点失败：没有返回节点信息', 'error'); return }
+    const previousParent = payload.id ? (byId.get(payload.id)?.parent_id || null) : null
+    const parentWasCollapsed = Boolean((!payload.id || previousParent !== (payload.parentId || null)) && payload.parentId && byId.get(payload.parentId)?.collapsed)
+    setForm(null)
+    openDrawer({ kind: 'node', id: saved.id })
+    toast(Object.prototype.hasOwnProperty.call(payload, 'newLeadName') ? '节点已保存，并已新增负责人' : '节点已保存')
+    const problems = []
+    if (parentWasCollapsed) {
+      try { await api.call('org/node/collapse', { entityId: entity.id, id: payload.parentId, collapsed: false }) } catch (e) { problems.push(String(e.message || e)) }
+    }
+    try { if (await onChanged() === false) problems.push('详情刷新失败') } catch (e) { problems.push(String(e.message || e)) }
+    if (problems.length) toast(`节点已保存，但刷新组织架构失败：${problems[0]}`, 'error')
+  }
+  const saveMember = async (payload) => {
+    let saved
+    try {
+      saved = await api.call('org/member/save', { entityId: entity.id, ...payload })
+    } catch (e) { toast(String(e.message || e), 'error'); return }
+    if (!saved || !saved.id) { toast('保存成员失败：没有返回成员信息', 'error'); return }
+    setForm(null)
+    openDrawer({ kind: 'member', id: saved.id })
+    toast('成员已保存')
+    try { if (await onChanged() === false) throw new Error('详情刷新失败') } catch (e) { toast(`成员已保存，但刷新组织架构失败：${String(e.message || e)}`, 'error') }
+  }
+  const saveEdge = async (payload) => {
+    try {
+      await api.call('org/edge/save', { entityId: entity.id, ...payload })
+    } catch (e) { toast(String(e.message || e), 'error'); return }
+    toast('关系已保存')
+    setForm(null)
+    try { if (await onChanged() === false) throw new Error('详情刷新失败') } catch (e) { toast(`关系已保存，但刷新组织架构失败：${String(e.message || e)}`, 'error') }
+  }
   const doDelete = async () => {
     try {
       if (confirm.kind === 'node') await api.call('org/node/delete', { entityId: entity.id, id: confirm.id })
       else await api.call('org/member/delete', { entityId: entity.id, id: confirm.id })
-      setConfirm(null); setDrawer(null); await onChanged(); toast('已删除')
+      setConfirm(null); closeInspector(); await onChanged(); toast('已删除')
     } catch (e) { toast(String(e.message || e), 'error') }
   }
-  const toggleCollapse = async (node) => { try { await api.call('org/node/collapse', { entityId: entity.id, id: node.id, collapsed: !node.collapsed }); await onChanged() } catch (e) { toast(String(e.message || e), 'error') } }
-  const openPerson = (m, nextTab = 'overview') => { setDrawer({ kind: 'member', id: m.id }); setTab(nextTab) }
-  const openNode = (n) => { setDrawer({ kind: 'node', id: n.id }); setTab('overview') }
+  const toggleCollapse = async (node) => {
+    if (!node || collapseBusyRef.current.has(node.id)) return
+    collapseBusyRef.current.add(node.id)
+    try { await api.call('org/node/collapse', { entityId: entity.id, id: node.id, collapsed: !node.collapsed }); await onChanged() } catch (e) { toast(String(e.message || e), 'error') } finally { collapseBusyRef.current.delete(node.id) }
+  }
+  const promoteLead = async (node) => {
+    if (leadBusy) return
+    setLeadBusy(true)
+    try {
+      const result = await api.call('org/node/promoteLead', { entityId: entity.id, id: node.id })
+      await onChanged()
+      openDrawer({ kind: 'node', id: node.id })
+      toast(result && result.created ? '已新增成员并设为负责人' : '已关联负责人成员')
+    } catch (e) { toast(String(e.message || e), 'error') } finally { setLeadBusy(false) }
+  }
+  const canSwitchInspector = () => {
+    if (!form) return true
+    toast('请先保存或取消当前编辑')
+    return false
+  }
+  function cancelPendingEdit() {
+    if (!clickTimerRef.current) return
+    clearTimeout(clickTimerRef.current)
+    clickTimerRef.current = null
+  }
+  const queueItemEdit = (target, event) => {
+    if (event && event.detail > 1) { cancelPendingEdit(); return }
+    if (!canSwitchInspector()) return
+    cancelPendingEdit()
+    clickTimerRef.current = setTimeout(() => {
+      clickTimerRef.current = null
+      openDrawer(target)
+    }, 400)
+  }
+  const previewItem = (target) => {
+    cancelPendingEdit()
+    if (!canSwitchInspector()) return
+    if (drawer && drawer.kind === target.kind && drawer.id === target.id) {
+      setDrawer(null)
+      setDrawerHistory([])
+    }
+    openPreview(target)
+  }
+  const openPerson = (m, event) => queueItemEdit({ kind: 'member', id: m.id }, event)
+  const openNode = (n, event) => queueItemEdit({ kind: 'node', id: n.id }, event)
+  const showMemberPreview = (m) => previewItem({ kind: 'member', id: m.id })
+  const showNodePreview = (n) => previewItem({ kind: 'node', id: n.id })
   const drawerNode = drawer && drawer.kind === 'node' ? byId.get(drawer.id) : null
   const drawerMember = drawer && drawer.kind === 'member' ? members.find((m) => m.id === drawer.id) : null
-  const nodeMembers = drawerNode ? members.filter((m) => m.node_id === drawerNode.id) : []
+  const previewNode = preview && preview.kind === 'node' ? byId.get(preview.id) : null
+  const previewMember = preview && preview.kind === 'member' ? members.find((m) => m.id === preview.id) : null
+  const nodeDirectReports = drawerNode ? directReportsOf(drawerNode) : []
+  const nodeOtherMembers = drawerNode ? members.filter((m) => m.node_id === drawerNode.id && m.id !== drawerNode.lead_member_id && !nodeDirectReports.some((report) => report.id === m.id)) : []
   const memberEdges = drawerMember ? edges.filter((e) => (e.from_type === 'person' && e.from_id === drawerMember.id) || (e.to_type === 'person' && e.to_id === drawerMember.id)) : []
   const displayName = (m) => shownName(m)
 
-  const openNodeForm = (n, parentId = '') => setForm({ kind: 'node', data: n ? { ...n } : { name: '', parentId, leadNote: '', pitchSummary: '', internalNote: '', isPod: false } })
-  const openMemberForm = (m, nodeId = '') => setForm({ kind: 'member', data: m ? { ...m, tagsText: (m.tags || []).join(', '), profilesText: JSON.stringify(m.profiles || [], null, 2), metaText: m.homepage_meta ? JSON.stringify(m.homepage_meta, null, 2) : '' } : { name: '', title: '', nodeId, tier: 'core', status: 'uncontacted', tagsText: '', isPublic: false, internalNote: '', profilesText: '[]', metaText: '' } })
-  const openEdgeForm = (edge) => setForm({ kind: 'edge', data: edge ? { ...edge } : { fromType: 'person', fromId: drawerMember?.id || '', toType: 'node', toId: '', type: 'dotted_report', label: '' } })
+  const openNodeForm = (n, parentId = '') => { cancelPendingEdit(); setForm({ kind: 'node', data: n ? { ...n } : { name: '', parentId, lead_member_id: '', leadNote: '', pitchSummary: '', internalNote: '', isPod: false } }) }
+  const openMemberForm = (m, nodeId = '') => { cancelPendingEdit(); setForm({ kind: 'member', data: m ? { ...m, tagsText: (m.tags || []).join(', '), talent_name: m.talent_title || m.talent_name || '', homepage: { ...(m.homepage_meta || {}), background: orgHomepageBackground(m.homepage_meta) }, links: (m.profiles || []).map((entry) => ({ ...entry })) } : { name: '', title: '', nodeId, manager_member_id: orgLeadMember(byId.get(nodeId), members)?.id || '', status: 'uncontacted', tagsText: '', isPublic: false, internalNote: '', homepage: { summary: '', background: '', location: '' }, links: [] } }) }
+  const openEdgeForm = (edge) => { cancelPendingEdit(); setForm({ kind: 'edge', data: edge ? { ...edge } : { fromType: 'person', fromId: drawerMember?.id || '', toType: 'node', toId: '', type: 'dotted_report', label: '' } }) }
 
-  const treeCard = (item, depth = 0, isRoot = false) => {
+  const treeCard = (item, depth = 0, rootLabel = '') => {
     if (!item) return null
     const n = item.node
-    const direct = members.filter((m) => m.node_id === n.id)
-    const shown = isRoot ? [] : smartMembers(direct)
-    const hiddenHits = search.trim() ? direct.filter((m) => personMatch(m) && !shown.some((s) => s.id === m.id)) : []
-    const sub = pitch === 'internal' ? (n.lead_note || n.pitch_summary) : (n.pitch_summary || n.lead_note)
+    const direct = directReportsOf(n)
+    const shown = smartMembers(direct)
+    const hiddenHits = search.trim() ? treeMembersOf(n).filter((m) => personMatch(m) && !shown.some((s) => s.id === m.id)) : []
+    const childCount = childrenOf(n.id).length
+    const totalCount = recursiveMembers(n.id).length
+    const lead = leadOf(n)
+    const leadText = lead ? `负责人：${displayName(lead)}` : (!n.lead_member_id && n.lead_note ? `原负责人记录：${n.lead_note}` : '')
+    const sub = pitch === 'internal' ? (leadText || n.pitch_summary) : (n.pitch_summary || leadText)
     return h('div', { key: n.id, className: cls('hs-demo-branch', item.children.length && 'has-children') },
-      h('div', { className: cls('hs-demo-card', isRoot && 'is-root', n.is_pod && 'is-pod', nodeMatch(n) && 'is-hit'), onClick: () => openNode(n) },
-        h('div', { className: 'hs-demo-card-top' }, h('span', null, isRoot ? '根节点 · 架构总览' : n.is_pod ? '虚拟小组 · Pod' : '正式部门'), h('span', { className: 'hs-demo-count' }, `${isRoot ? recursiveMembers(n.id).length : direct.length}人`)),
-        h('h3', null, n.name), sub ? h('div', { className: 'hs-demo-sub' }, sub) : null,
-        shown.length ? h('div', { className: 'hs-demo-member-list' }, shown.map((m) => h('button', { key: m.id, type: 'button', className: cls('hs-demo-member', personMatch(m) && 'is-hit'), onClick: (event) => { event.stopPropagation(); openPerson(m) } },
+      h('div', { className: cls('hs-demo-card', n.is_pod && 'is-pod', nodeMatch(n) && 'is-hit', activeTarget && activeTarget.kind === 'node' && activeTarget.id === n.id && 'is-selected'), onClick: (event) => openNode(n, event), onDoubleClick: () => showNodePreview(n) },
+        h('div', { className: 'hs-demo-card-top' },
+          h('span', null, rootLabel || (n.is_pod ? '虚拟小组 · Pod' : '正式部门')),
+          h('span', { className: 'hs-demo-count' }, `${rootLabel === '公司' ? '全公司' : '共'} ${totalCount} 人${childCount ? ` · ${childCount} 部门` : ''}`),
+        ),
+        h('h3', null, n.name),
+        h('div', { className: 'hs-demo-meta' },
+          sub ? h('span', { className: 'hs-demo-sub' }, sub) : null,
+          sub ? h('span', { className: 'hs-demo-meta-sep' }, '·') : null,
+          h('span', { className: 'hs-demo-direct' }, `直属 ${direct.length} 人`),
+        ),
+        shown.length ? h('div', { className: 'hs-demo-member-list' }, shown.map((m) => h('button', { key: m.id, type: 'button', className: cls('hs-demo-member', personMatch(m) && 'is-hit', activeTarget && activeTarget.kind === 'member' && activeTarget.id === m.id && 'is-selected'), onClick: (event) => { event.stopPropagation(); openPerson(m, event) }, onDoubleClick: (event) => { event.stopPropagation(); showMemberPreview(m) } },
           h('span', { className: cls('hs-demo-dot', `is-${m.status}`) }),
           h('span', { className: 'hs-demo-m-name' }, displayName(m)),
-          h('span', { className: cls('hs-demo-tier', `is-${m.tier}`) }, ORG_TIERS[m.tier].short),
           h('span', { className: 'hs-demo-m-role' }, m.title),
         ))) : null,
-        hiddenHits.length ? h('div', { className: 'hs-demo-hits' }, h('div', null, `命中隐藏成员 ${hiddenHits.length}`), hiddenHits.slice(0, 3).map((m) => h('button', { key: m.id, type: 'button', onClick: (event) => { event.stopPropagation(); openPerson(m) } }, displayName(m)))) : null,
-        h('div', { className: 'hs-demo-card-actions' }, h('span', null, `${recursiveMembers(n.id).length} 人`), horizontalBar(n)),
+        hiddenHits.length ? h('div', { className: 'hs-demo-hits' }, h('div', null, `命中隐藏成员 ${hiddenHits.length}`), hiddenHits.slice(0, 3).map((m) => h('button', { key: m.id, type: 'button', onClick: (event) => { event.stopPropagation(); openPerson(m, event) }, onDoubleClick: (event) => { event.stopPropagation(); showMemberPreview(m) } }, displayName(m)))) : null,
+        childCount ? h('div', { className: 'hs-demo-card-actions' }, horizontalBar(n)) : null,
       ),
       item.children.length ? h('div', { className: 'hs-demo-children' }, item.children.map((c) => treeCard(c, depth + 1))) : null,
     )
   }
-  function horizontalBar(n) { return h('button', { type: 'button', className: 'hs-demo-collapse', onClick: (event) => { event.stopPropagation(); void toggleCollapse(n) } }, n.collapsed ? '展开' : '收起') }
+  function horizontalBar(n) {
+    return h('button', {
+      type: 'button', className: 'hs-demo-collapse',
+      'aria-expanded': !n.collapsed,
+      title: n.collapsed ? '展开下级部门' : '收起下级部门',
+      onClick: (event) => { event.stopPropagation(); if (event.detail > 1) return; void toggleCollapse(n) },
+      onDoubleClick: (event) => { event.stopPropagation() },
+    }, h('span', null, n.collapsed ? '展开' : '收起'), h(Icon, { name: n.collapsed ? 'chevronRight' : 'chevronDown', size: 12 }))
+  }
 
   // ---- tree build helpers for member smart list don't exist? fallback plain ----
-  return h('div', { className: 'hs-org-demo' },
+  const toggleFullscreen = async () => {
+    try {
+      if (window.document.fullscreenElement) await window.document.exitFullscreen()
+      else if (orgRootRef.current) await orgRootRef.current.requestFullscreen()
+    } catch (error) { toast(String(error.message || error), 'error') }
+  }
+  const inspectorOpen = Boolean(form || drawerMember || drawerNode)
+  return h('div', { ref: orgRootRef, className: cls('hs-org-demo', fullscreen && 'is-fullscreen') },
     h('div', { className: 'hs-org-toolbar' },
       h('div', { className: 'hs-org-toolbar-group' }, h('div', { className: 'hs-org-demo-seg' }, [['tree', '架构树'], ['matrix', '聚焦矩阵'], ['directory', '人员名录']].map(([id, label]) => h('button', { key: id, type: 'button', className: cls(view === id && 'is-active'), onClick: () => setView(id) }, label)))),
       h('div', { className: 'hs-org-demo-search' }, h(Icon, { name: 'search', size: 14 }), h(Input, { value: search, onChange: setSearch, placeholder: '搜姓名 / 标签 / 主页 / 学校…' })),
       h('span', { className: 'hs-org-toolbar-divider' }),
       h('div', { className: 'hs-org-toolbar-filters' },
         h('span', { className: 'hs-org-toolbar-label' }, '成员'),
-        [['all', '全部'], ['anchor', '仅负责人'], ['focus', '仅重点'], ['connected', '已建联'], ['arch', '纯架构']].map(([id, label]) => h('button', { key: id, type: 'button', className: cls('hs-org-demo-pill', filter === id && 'is-active'), onClick: () => setFilter(id) }, label)),
+        [['all', '全部'], ['lead', '仅负责人'], ['focus', '仅重点'], ['connected', '已建联'], ['arch', '纯架构']].map(([id, label]) => h('button', { key: id, type: 'button', className: cls('hs-org-demo-pill', filter === id && 'is-active'), onClick: () => setFilter(id) }, label)),
       ),
       h('span', { className: 'hs-spacer' }),
       h('button', { type: 'button', className: cls('hs-org-pitch-btn', pitchAnchor && 'is-open'), onClick: (event) => setPitchAnchor((value) => value ? null : event.currentTarget) }, h(Icon, { name: 'eye', size: 14 }), h('span', null, `展示：${({ internal: '内部', light: '轻度', strict: '强脱敏' })[pitch] || '内部'}`), h(Icon, { name: 'chevronDown', size: 12 })),
+      h('span', { className: 'hs-org-toolbar-divider' }),
+      h(Btn, { size: 'small', variant: 'ghost', icon: fullscreen ? 'shrink' : 'expand', title: fullscreen ? '退出全屏' : '全屏显示组织架构', onClick: () => void toggleFullscreen() }, fullscreen ? '退出全屏' : '全屏'),
     ),
     pitchAnchor ? h(Popover, { anchor: pitchAnchor, onClose: () => setPitchAnchor(null), width: 200, align: 'right' },
       h('h4', null, '展示口径'),
       [['internal', '内部', '完整展示内部备注与敏感信息'], ['light', '轻度', '隐藏内部备注和内部主页'], ['strict', '强脱敏', '隐藏非公开成员身份与敏感信息']].map(([id, label, hint]) => h('button', { key: id, type: 'button', className: cls('hs-org-pitch-option', pitch === id && 'is-active'), onClick: () => { setPitch(id); setPitchAnchor(null) } }, h('span', { className: 'hs-org-pitch-option-main' }, h('strong', null, label), h('span', null, hint)), pitch === id ? h(Icon, { name: 'check', size: 14 }) : null)),
     ) : null,
+    h('div', { className: cls('hs-org-workbench', inspectorOpen && 'has-inspector') },
+      h('div', { className: 'hs-org-main' },
     view === 'tree'
-      ? (!root ? h('div', { className: 'hs-empty-small' }, '暂无组织架构') : h('div', { className: 'hs-org-demo-canvas' },
+      ? (!treeRoots.length ? h('div', { className: 'hs-empty-small' }, search.trim() ? '没有匹配的节点或成员' : '暂无组织架构') : h('div', { className: 'hs-org-demo-canvas' },
           h('div', { className: cls('hs-org-demo-viewport', panning && 'is-panning'), onWheel: (event) => { event.preventDefault(); setScale((value) => Math.max(0.4, Math.min(2, Math.round((value + (event.deltaY < 0 ? 0.1 : -0.1)) * 10) / 10))) }, onMouseDown: (event) => { if (event.button !== 0 || event.target.closest('.hs-demo-card') || event.target.closest('.hs-org-demo-zoom')) return; panRef.current = { x: pan.x, y: pan.y, px: event.clientX, py: event.clientY }; setPanning(true) } },
-            h('div', { className: 'hs-org-demo-stage', style: { transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})` } }, h('div', { className: 'hs-org-demo-tree' }, treeCard(treeRoot))),
+            h('div', { className: 'hs-org-demo-stage', style: { transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})` } }, h('div', { className: cls('hs-org-demo-tree', treeRoots.length > 1 && 'is-forest') }, treeRoots.map((item) => treeCard(item, 0, treeRoots.length === 1 ? '公司' : '根节点')))),
           ),
           h('div', { className: 'hs-org-demo-zoom' }, h('span', null, `${Math.round(scale * 100)}%`), h('button', { type: 'button', onClick: () => { setScale(1); setPan({ x: 24, y: 0 }) } }, '重置视图')),
         ))
-      : view === 'matrix' ? h(OrgMatrix, { nodes, members, edges, pitch, search, displayName, visibleProfiles, personMatch, openPerson, matrixNodeId, setMatrixNodeId, matrixGroup, setMatrixGroup, recursiveMembers, childrenOf, byId, ORG_TIERS, ORG_STATUS })
-      : h(OrgDirectory, { nodes, members, edges, pitch, search, displayName, visibleProfiles, personMatch, openPerson, dirNode, setDirNode, dirTier, setDirTier, dirStatus, setDirStatus, dirSort, setDirSort, childrenOf, byId, ORG_TIERS, ORG_STATUS }),
-    drawerMember ? h(OrgMemberDrawer, { api, t, entity, member: drawerMember, node: byId.get(drawerMember.node_id), nodes, members, edges, memberEdges, tab, setTab, pitch, displayName, visibleProfiles, ORG_TIERS, ORG_STATUS, ORG_EDGE_TYPES, onClose: () => setDrawer(null), onEdit: () => openMemberForm(drawerMember), onDelete: () => setConfirm({ kind: 'member', id: drawerMember.id, name: drawerMember.name }), onOpenTalent: () => drawerMember.talent_id && onOpen({ name: 'detail', type: 'talent', id: drawerMember.talent_id }), onEdgeForm: openEdgeForm, onDeleteEdge: async (id) => { await api.call('org/edge/delete', { entityId: entity.id, id }); await onChanged() } })
-      : drawerNode ? h(OrgNodeDrawer, { node: drawerNode, members: nodeMembers, nodes, edges, children: childrenOf(drawerNode.id), pitch, displayName, openPerson, openNode, onAddMember: () => openMemberForm(null, drawerNode.id), onAddChild: () => openNodeForm(null, drawerNode.id), onEdit: () => openNodeForm(drawerNode), onDelete: () => setConfirm({ kind: 'node', id: drawerNode.id, name: drawerNode.name }), onEdgeForm: () => openEdgeForm({ fromType: 'node', fromId: drawerNode.id, toType: 'node', toId: '', type: 'collab', label: '' }), onCollapse: () => toggleCollapse(drawerNode), onClose: () => setDrawer(null) }) : null,
-    form ? h(OrgForm, { form, setForm, nodes, members, entityId: entity.id, api, t, saveNode, saveMember, saveEdge, byId }) : null,
+      : view === 'matrix' ? h(OrgMatrix, { nodes, members, edges, pitch, search, displayName, visibleProfiles, personMatch, openPerson, showMemberPreview, matrixNodeId, setMatrixNodeId, recursiveMembers, childrenOf, byId, ORG_STATUS })
+      : h(OrgDirectory, { nodes, members, edges, pitch, search, displayName, visibleProfiles, personMatch, openPerson, showMemberPreview, dirNode, setDirNode, dirStatus, setDirStatus, dirSort, setDirSort, childrenOf, byId, ORG_STATUS }),
+      ),
+      inspectorOpen ? h('aside', { className: 'hs-org-inspector', 'aria-label': '组织架构检查器' },
+        form
+          ? h(OrgForm, { form, setForm, nodes, members, entityId: entity.id, api, t, saveNode, saveMember, saveEdge, byId })
+          : drawerMember
+            ? h(OrgMemberDrawer, { api, t, entity, member: drawerMember, node: byId.get(drawerMember.node_id), nodes, members, edges, memberEdges, pitch, displayName, visibleProfiles, ORG_STATUS, ORG_EDGE_TYPES, canGoBack: drawerHistory.length > 0, onBack: backDrawer, onClose: closeInspector, onEdit: () => openMemberForm(drawerMember), onDelete: () => setConfirm({ kind: 'member', id: drawerMember.id, name: drawerMember.name }), onOpenTalent: () => drawerMember.talent_id && onOpen({ name: 'detail', type: 'talent', id: drawerMember.talent_id }), onOpenNode: (event) => { const owner = byId.get(drawerMember.node_id); if (owner) openNode(owner, event) }, onPreviewNode: () => { const owner = byId.get(drawerMember.node_id); if (owner) showNodePreview(owner) }, onEdgeForm: openEdgeForm, onDeleteEdge: async (id) => { await api.call('org/edge/delete', { entityId: entity.id, id }); await onChanged() } })
+            : drawerNode
+              ? h(OrgNodeDrawer, { node: drawerNode, members: nodeDirectReports, otherMembers: nodeOtherMembers, allMembers: members, nodes, edges, childNodes: childrenOf(drawerNode.id), pitch, displayName, openPerson, showMemberPreview, openNode, showNodePreview, onAddMember: () => openMemberForm(null, drawerNode.id), onAddChild: () => openNodeForm(null, drawerNode.id), onEdit: () => openNodeForm(drawerNode), onDelete: () => setConfirm({ kind: 'node', id: drawerNode.id, name: drawerNode.name }), onEdgeForm: () => openEdgeForm({ fromType: 'node', fromId: drawerNode.id, toType: 'node', toId: '', type: 'collab', label: '' }), onCollapse: () => toggleCollapse(drawerNode), onPromoteLead: () => promoteLead(drawerNode), leadBusy, canGoBack: drawerHistory.length > 0, onBack: backDrawer, onClose: closeInspector })
+              : null
+      ) : null,
+    ),
+    !form && previewNode ? h(OrgNodePreview, {
+      node: previewNode, members, nodes, edges, pitch, displayName, canGoBack: previewHistory.length > 0, onBack: backPreview,
+      onOpenNode: (entry) => openPreview({ kind: 'node', id: entry.id }), onOpenMember: (entry) => openPreview({ kind: 'member', id: entry.id }),
+      onEdit: editPreview, onClose: closePreview,
+    }) : !form && previewMember ? h(OrgMemberPreview, {
+      member: previewMember, node: byId.get(previewMember.node_id), nodes, members, edges, pitch, displayName, visibleProfiles,
+      canGoBack: previewHistory.length > 0, onBack: backPreview,
+      onOpenNode: (entry) => openPreview({ kind: 'node', id: entry.id }), onOpenMember: (entry) => openPreview({ kind: 'member', id: entry.id }),
+      onOpenTalent: previewMember.talent_id ? () => { const talentId = previewMember.talent_id; closePreview(); onOpen({ name: 'detail', type: 'talent', id: talentId }) } : undefined,
+      onEdit: editPreview, onClose: closePreview,
+    }) : null,
     confirm ? h(Confirm, { title: '确认删除', danger: true, t, onCancel: () => setConfirm(null), onConfirm: doDelete, children: confirm.kind === 'node' ? `确认删除「${confirm.name}」？下级节点、成员和关系会一并删除。` : `确认移除成员「${confirm.name}」？` }) : null,
   )
 }
 
-function OrgMatrix({ nodes, members, edges, pitch, search, displayName, visibleProfiles, personMatch, openPerson, matrixNodeId, setMatrixNodeId, matrixGroup, setMatrixGroup, recursiveMembers, childrenOf, byId, ORG_TIERS, ORG_STATUS }) {
+function OrgPreviewBack({ canGoBack, onBack }) {
+  if (!canGoBack) return null
+  return h('button', { type: 'button', className: 'hs-org-preview-back', onClick: onBack }, h(Icon, { name: 'chevronLeft', size: 14 }), '返回')
+}
+
+function OrgNodePreview({ node, members, nodes, edges, pitch, displayName, canGoBack, onBack, onOpenNode, onOpenMember, onEdit, onClose }) {
+  const lead = orgLeadMember(node, members)
+  const legacyLead = !lead && !node.lead_member_id ? String(node.lead_note || '').trim() : ''
+  const parent = node.parent_id ? nodes.find((entry) => entry.id === node.parent_id) : null
+  const direct = lead ? members.filter((member) => member.manager_member_id === lead.id) : []
+  const directIds = new Set(direct.map((member) => member.id))
+  const otherMembers = members.filter((member) => member.node_id === node.id && member.id !== node.lead_member_id && !directIds.has(member.id))
+  const childNodes = nodes.filter((entry) => (entry.parent_id || null) === node.id)
+  const relations = edges.filter((edge) => (edge.from_type === 'node' && edge.from_id === node.id) || (edge.to_type === 'node' && edge.to_id === node.id))
+  const parentLead = parent ? orgLeadMember(parent, members) : null
+  const leadManager = lead && lead.manager_member_id ? members.find((member) => member.id === lead.manager_member_id) : null
+  const leadMismatch = Boolean(lead && parentLead && lead.id !== parentLead.id && lead.manager_member_id !== parentLead.id)
+  const endpoint = (type, id) => type === 'node'
+    ? ((nodes.find((entry) => entry.id === id) || {}).name || '节点')
+    : (() => { const member = members.find((entry) => entry.id === id); return member ? displayName(member) : '成员' })()
+  return h(Modal, {
+    title: '节点预览', onClose, width: 640,
+    className: 'hs-org-preview-modal', bodyClassName: 'hs-org-preview-body',
+    footer: h(Btn, { size: 'small', variant: 'primary', icon: 'edit', onClick: onEdit }, '编辑节点'),
+  },
+    h(OrgPreviewBack, { canGoBack, onBack }),
+    h('div', { className: 'hs-org-preview-hero' },
+      h('div', { className: 'hs-org-preview-kicker' }, !node.parent_id ? '公司' : node.is_pod ? '虚拟小组 · Pod' : '部门'),
+      h('h2', { className: 'hs-org-preview-name' }, node.name),
+      h('div', { className: 'hs-org-preview-sub' }, `${direct.length} 名直属汇报 · ${childNodes.length} 个下级部门`),
+      parent ? h('button', { type: 'button', className: 'hs-org-preview-quiet-link', onClick: () => onOpenNode(parent) }, `上级节点：${parent.name}`) : null,
+    ),
+    lead ? h('section', { className: 'hs-org-preview-section' },
+      h('strong', null, '负责人'),
+      h('button', { type: 'button', className: 'hs-org-person-row', onClick: () => onOpenMember(lead) },
+        h('i', { className: `hs-demo-dot is-${lead.status}` }),
+        h('span', { style: { flex: 1, textAlign: 'left' } }, displayName(lead)),
+        h('span', { className: 'hs-small hs-muted' }, lead.title || '成员'),
+      ),
+    ) : legacyLead ? h('section', { className: 'hs-org-preview-section' },
+      h('strong', null, '原负责人记录'),
+      h('div', { className: 'hs-org-section-empty', style: { textAlign: 'left' } }, legacyLead),
+    ) : null,
+    leadMismatch ? h('div', { className: 'hs-org-line-warning' }, leadManager ? `负责人未直接向 ${displayName(parentLead)} 汇报` : lead.manager_member_id ? '负责人的直属上级成员暂不可用' : `负责人尚未设置直属上级（上级负责人：${displayName(parentLead)}）`) : null,
+    node.pitch_summary ? h('div', { className: 'hs-org-preview-note' }, node.pitch_summary) : null,
+    pitch === 'internal' && node.internal_note ? h('div', { className: 'hs-org-preview-note' }, h('div', { className: 'hs-small hs-muted' }, '内部备注'), h('div', { className: 'hs-small', style: { whiteSpace: 'pre-wrap', marginTop: 3 } }, node.internal_note)) : null,
+    h('section', { className: 'hs-org-preview-section' },
+      h('strong', null, '直属汇报'),
+      direct.length ? h('div', { className: 'hs-org-preview-list' }, direct.map((member) => h('button', { key: member.id, type: 'button', className: 'hs-org-person-row', onClick: () => onOpenMember(member) },
+        h('i', { className: `hs-demo-dot is-${member.status}` }),
+        h('span', { style: { flex: 1, textAlign: 'left' } }, displayName(member)),
+        h('span', { className: 'hs-small hs-muted' }, member.title || '成员'),
+      ))) : h('div', { className: 'hs-org-section-empty' }, '暂无直属汇报'),
+    ),
+    otherMembers.length ? h('section', { className: 'hs-org-preview-section' },
+      h('strong', null, '其他归属成员'),
+      h('div', { className: 'hs-org-preview-list' }, otherMembers.map((member) => h('button', { key: member.id, type: 'button', className: 'hs-org-person-row', onClick: () => onOpenMember(member) },
+        h('i', { className: `hs-demo-dot is-${member.status}` }),
+        h('span', { style: { flex: 1, textAlign: 'left' } }, displayName(member)),
+        h('span', { className: 'hs-small hs-muted' }, member.title || '成员'),
+      ))),
+    ) : null,
+    h('section', { className: 'hs-org-preview-section' },
+      h('strong', null, '下级部门'),
+      childNodes.length ? h('div', { className: 'hs-org-preview-list' }, childNodes.map((child) => { const childLead = orgLeadMember(child, members); return h('button', { key: child.id, type: 'button', className: 'hs-org-person-row', onClick: () => onOpenNode(child) },
+        h(Icon, { name: 'flow', size: 13 }),
+        h('span', { style: { flex: 1, textAlign: 'left' } }, child.name),
+        h('span', { className: 'hs-small hs-muted' }, childLead ? `负责人 ${displayName(childLead)}` : '未指定负责人'),
+      ) })) : h('div', { className: 'hs-org-section-empty' }, '暂无下级部门'),
+    ),
+    relations.length ? h('section', { className: 'hs-org-preview-section' },
+      h('strong', null, '关系'),
+      relations.map((edge) => h('div', { key: edge.id, className: 'hs-org-preview-relation' }, `${endpoint(edge.from_type, edge.from_id)} → ${endpoint(edge.to_type, edge.to_id)}`, edge.label ? ` · ${edge.label}` : '')),
+    ) : null,
+  )
+}
+
+function OrgMemberPreview({ member, node, nodes, members, edges, pitch, displayName, visibleProfiles, canGoBack, onBack, onOpenNode, onOpenMember, onOpenTalent, onEdit, onClose }) {
+  const meta = member.homepage_meta || null
+  const summary = String((meta && meta.summary) || '').trim()
+  const background = orgHomepageBackground(meta)
+  const links = visibleProfiles(member)
+  const leadingNodes = nodes.filter((entry) => entry.lead_member_id === member.id)
+  const manager = member.manager_member_id ? members.find((entry) => entry.id === member.manager_member_id) : null
+  const directReports = members.filter((entry) => entry.manager_member_id === member.id)
+  const memberEdges = edges.filter((edge) => (edge.from_type === 'person' && edge.from_id === member.id) || (edge.to_type === 'person' && edge.to_id === member.id))
+  const endpoint = (type, id) => type === 'node'
+    ? ((nodes.find((entry) => entry.id === id) || {}).name || '节点')
+    : (() => { const person = members.find((entry) => entry.id === id); return person ? displayName(person) : '成员' })()
+  const status = ORG_STATUS[member.status] ? ORG_STATUS[member.status][0] : ''
+  return h(Modal, {
+    title: '成员预览', onClose, width: 640,
+    className: 'hs-org-preview-modal', bodyClassName: 'hs-org-preview-body',
+    footer: h(React.Fragment, null,
+      member.talent_id ? h(Btn, { size: 'small', icon: 'link', onClick: onOpenTalent }, '查看人才档案') : null,
+      h(Btn, { size: 'small', variant: 'primary', icon: 'edit', onClick: onEdit }, '编辑成员'),
+    ),
+  },
+    h(OrgPreviewBack, { canGoBack, onBack }),
+    h('div', { className: 'hs-org-preview-hero' },
+      h('div', { className: 'hs-org-preview-kicker' }, [node?.name, status].filter(Boolean).join(' · ') || '组织成员'),
+      h('h2', { className: 'hs-org-preview-name' }, displayName(member)),
+      h('div', { className: 'hs-org-preview-sub' }, member.title || '未填写头衔'),
+      h('div', { className: 'hs-org-preview-links' },
+        node ? h('button', { type: 'button', className: 'hs-org-preview-quiet-link', onClick: () => onOpenNode(node) }, `所属节点：${node.name}`) : null,
+        leadingNodes.map((entry) => h('button', { key: entry.id, type: 'button', className: 'hs-org-preview-quiet-link', onClick: () => onOpenNode(entry) }, `负责：${entry.name}`)),
+      ),
+    ),
+    h('section', { className: 'hs-org-preview-section' },
+      h('strong', null, '汇报关系'),
+      h('div', { className: 'hs-org-preview-report-line' },
+        h('span', { className: 'hs-org-preview-label' }, '直属上级'),
+        manager ? h('button', { type: 'button', className: 'hs-org-preview-quiet-link', onClick: () => onOpenMember(manager) }, displayName(manager))
+          : h('span', { className: 'hs-small hs-muted' }, member.manager_member_id ? '直属上级成员不可用' : '未设置'),
+      ),
+      directReports.length ? h('div', { className: 'hs-org-preview-report-line' },
+        h('span', { className: 'hs-org-preview-label' }, `直属下属 ${directReports.length} 人`),
+        h('span', { className: 'hs-small hs-muted' }, directReports.map((entry) => displayName(entry)).join('、')),
+      ) : h('div', { className: 'hs-org-preview-report-line' }, h('span', { className: 'hs-org-preview-label' }, '直属下属'), h('span', { className: 'hs-small hs-muted' }, '暂无')),
+    ),
+    summary ? h('div', { className: 'hs-org-member-summary' }, summary) : null,
+    (member.tags || []).length ? h('div', { className: 'hs-row hs-wrap', style: { gap: 5 } }, member.tags.map((tag) => h('span', { key: tag, className: 'hs-md-tag' }, tag))) : null,
+    links.length ? h('section', { className: 'hs-org-preview-section' },
+      h('strong', null, '主页'),
+      h('div', { className: 'hs-org-homepage-links' }, links.map((profile, index) => profile.url
+        ? h('a', { key: index, href: profile.url, target: '_blank', rel: 'noreferrer', className: 'hs-org-homepage-link' }, h(Icon, { name: 'link', size: 12 }), h('span', null, profile.platform || profile.url))
+        : h('span', { key: index, className: 'hs-org-homepage-link' }, h(Icon, { name: 'link', size: 12 }), h('span', null, profile.platform || '主页')),
+      )),
+    ) : null,
+    background || (meta && meta.location) ? h('details', { className: 'hs-org-preview-more' },
+      h('summary', null, '更多背景'),
+      h('div', { className: 'hs-org-homepage-more-body' },
+        meta && meta.location ? h('div', { className: 'hs-small hs-muted' }, meta.location) : null,
+        background ? h('div', { className: 'hs-small', style: { whiteSpace: 'pre-wrap' } }, background) : null,
+      ),
+    ) : null,
+    pitch === 'internal' && member.internal_note ? h('div', { className: 'hs-org-preview-note' }, h('div', { className: 'hs-small hs-muted' }, '内部备注'), h('div', { className: 'hs-small', style: { whiteSpace: 'pre-wrap', marginTop: 3 } }, member.internal_note)) : null,
+    memberEdges.length ? h('section', { className: 'hs-org-preview-section' },
+      h('strong', null, '关系'),
+      memberEdges.map((edge) => h('div', { key: edge.id, className: 'hs-org-preview-relation' }, `${ORG_EDGE_TYPES[edge.type] || edge.type} → ${endpoint(edge.from_type === 'person' && edge.from_id === member.id ? edge.to_type : edge.from_type, edge.from_type === 'person' && edge.from_id === member.id ? edge.to_id : edge.from_id)}`, edge.label ? ` · ${edge.label}` : '')),
+    ) : null,
+  )
+}
+
+function OrgMatrix({ nodes, members, edges, pitch, search, displayName, visibleProfiles, personMatch, openPerson, showMemberPreview, matrixNodeId, setMatrixNodeId, recursiveMembers, childrenOf, byId, ORG_STATUS }) {
   const candidates = nodes.filter((n) => recursiveMembers(n.id).length > 0)
   const nodeId = candidates.some((n) => n.id === matrixNodeId) ? matrixNodeId : (candidates[0]?.id || '')
   const people = nodeId ? recursiveMembers(nodeId) : []
-  let lanes = []
-  if (matrixGroup === 'status') lanes = Object.keys(ORG_STATUS).map((key) => ({ title: ORG_STATUS[key][0], items: people.filter((m) => m.status === key) })).filter((lane) => lane.items.length)
-  else lanes = Object.keys(ORG_TIERS).map((key) => ({ title: ORG_TIERS[key].label, items: people.filter((m) => m.tier === key) })).filter((lane) => lane.items.length)
+  const lanes = Object.keys(ORG_STATUS).map((key) => ({ title: ORG_STATUS[key][0], items: people.filter((m) => m.status === key) })).filter((lane) => lane.items.length)
   return h('div', { className: 'hs-org-matrix-wrap' },
     h('div', { className: 'hs-row hs-wrap', style: { gap: 7, marginBottom: 10 } },
       h('div', { style: { width: 220 } }, h(Select, { value: nodeId, onChange: setMatrixNodeId, options: candidates.map((n) => ({ value: n.id, label: `${n.name} (${recursiveMembers(n.id).length}人)` })), placeholder: '选择部门' })),
-      h('div', { className: 'hs-org-demo-seg' }, [['tier', '按分层'], ['status', '按状态']].map(([id, label]) => h('button', { key: id, type: 'button', className: cls(matrixGroup === id && 'is-active'), onClick: () => setMatrixGroup(id) }, label))),
       h('span', { className: 'hs-spacer' }), h('span', { className: 'hs-small hs-muted' }, `共 ${people.length} 人`),
     ),
     !nodeId ? h('div', { className: 'hs-empty-small' }, '暂无成员数据') : lanes.length === 0 ? h('div', { className: 'hs-empty-small' }, '当前部门暂无成员') : h('div', { className: 'hs-org-matrix-lanes' }, lanes.map((lane) => h('section', { key: lane.title, className: 'hs-org-lane' },
       h('div', { className: 'hs-org-lane-head' }, h('strong', null, lane.title), h('span', { className: 'hs-demo-count' }, lane.items.length)),
-      h('div', { className: 'hs-org-lane-items' }, lane.items.map((m) => h('button', { key: m.id, type: 'button', className: 'hs-org-tile', onClick: () => openPerson(m) }, h('div', { className: 'hs-row' }, h('strong', null, displayName(m)), h('span', { className: cls('hs-demo-tier', `is-${m.tier}`) }, ORG_TIERS[m.tier].label)), h('div', { className: 'hs-small hs-muted' }, m.title), h('div', { className: 'hs-small hs-muted' }, (m.tags || []).join(' / ') || '—'), pitch === 'internal' ? h('div', { className: 'hs-org-tile-status' }, h('i', { className: `hs-demo-dot is-${m.status}` }), ORG_STATUS[m.status][0]) : null))),
+      h('div', { className: 'hs-org-lane-items' }, lane.items.map((m) => h('button', { key: m.id, type: 'button', className: 'hs-org-tile', onClick: (event) => openPerson(m, event), onDoubleClick: () => showMemberPreview(m) }, h('div', { className: 'hs-row' }, h('strong', null, displayName(m))), h('div', { className: 'hs-small hs-muted' }, m.title), h('div', { className: 'hs-small hs-muted' }, (m.tags || []).join(' / ') || '—'), pitch === 'internal' ? h('div', { className: 'hs-org-tile-status' }, h('i', { className: `hs-demo-dot is-${m.status}` }), ORG_STATUS[m.status][0]) : null))),
     ))),
   )
 }
 
-function OrgDirectory({ nodes, members, edges, pitch, search, displayName, visibleProfiles, personMatch, openPerson, dirNode, setDirNode, dirTier, setDirTier, dirStatus, setDirStatus, dirSort, setDirSort, childrenOf, byId, ORG_TIERS, ORG_STATUS }) {
+function OrgDirectory({ nodes, members, edges, pitch, search, displayName, visibleProfiles, personMatch, openPerson, showMemberPreview, dirNode, setDirNode, dirStatus, setDirStatus, dirSort, setDirSort, childrenOf, byId, ORG_STATUS }) {
   const nodeIds = new Set(dirNode === 'all' ? nodes.map((n) => n.id) : (() => { const ids = new Set([dirNode]); let changed = true; while (changed) { changed = false; for (const n of nodes) if (n.parent_id && ids.has(n.parent_id) && !ids.has(n.id)) { ids.add(n.id); changed = true } } return [...ids] })())
-  let rows = members.filter((m) => nodeIds.has(m.node_id) && (dirTier === 'all' || m.tier === dirTier) && (dirStatus === 'all' || m.status === dirStatus) && (!search.trim() || personMatch(m)))
-  rows = [...rows].sort((a, b) => { let va = '', vb = ''; if (dirSort.key === 'tier') { va = ORG_TIERS[a.tier].order; vb = ORG_TIERS[b.tier].order } else if (dirSort.key === 'name') { va = displayName(a); vb = displayName(b) } else if (dirSort.key === 'title') { va = a.title; vb = b.title } else { va = a.status; vb = b.status } ; if (va === vb) return 0; return (va > vb ? 1 : -1) * (dirSort.asc ? 1 : -1) })
+  let rows = members.filter((m) => nodeIds.has(m.node_id) && (dirStatus === 'all' || m.status === dirStatus) && (!search.trim() || personMatch(m)))
+  rows = [...rows].sort((a, b) => { let va = '', vb = ''; if (dirSort.key === 'name') { va = displayName(a); vb = displayName(b) } else if (dirSort.key === 'title') { va = a.title; vb = b.title } else { va = a.status; vb = b.status } ; if (va === vb) return 0; return (va > vb ? 1 : -1) * (dirSort.asc ? 1 : -1) })
   const head = (key, label) => h('th', null, h('button', { type: 'button', className: 'hs-org-dir-sort', onClick: () => { if (dirSort.key === key) setDirSort({ ...dirSort, asc: !dirSort.asc }); else setDirSort({ key, asc: true }) } }, label, dirSort.key === key ? (dirSort.asc ? ' ↑' : ' ↓') : ''))
   return h('div', { className: 'hs-org-matrix-wrap' },
     h('div', { className: 'hs-row hs-wrap', style: { gap: 7, marginBottom: 10 } },
       h('div', { style: { width: 190 } }, h(Select, { value: dirNode, onChange: setDirNode, options: [{ value: 'all', label: '全部部门 / Pod' }, ...nodes.map((n) => ({ value: n.id, label: n.name }))] })),
-      h('div', { style: { width: 120 } }, h(Select, { value: dirTier, onChange: setDirTier, options: [{ value: 'all', label: '全部分层' }, ...Object.entries(ORG_TIERS).map(([id, meta]) => ({ value: id, label: meta.label }))] })),
       h('div', { style: { width: 120 } }, h(Select, { value: dirStatus, onChange: setDirStatus, options: [{ value: 'all', label: '全部状态' }, ...Object.entries(ORG_STATUS).map(([id, meta]) => ({ value: id, label: meta[0] }))] })),
       h('span', { className: 'hs-spacer' }), h('span', { className: 'hs-small hs-muted' }, `显示 ${rows.length} / ${members.length} 人`),
     ),
-    h('table', { className: 'hs-org-table' }, h('thead', null, h('tr', null, head('name', '姓名'), h('th', null, '所属部门'), head('title', '职级 / 头衔'), head('tier', '分层'), head('status', '状态'), h('th', null, '主页'), h('th', null, '标签'), h('th', null, '关系'))),
-      h('tbody', null, rows.length === 0 ? h('tr', null, h('td', { colSpan: 8, className: 'hs-org-table-empty' }, '没有匹配的成员')) : rows.map((m) => { const node = byId.get(m.node_id); const rel = edges.filter((e) => (e.from_type === 'person' && e.from_id === m.id) || (e.to_type === 'person' && e.to_id === m.id)).length; return h('tr', { key: m.id, onClick: () => openPerson(m), style: { cursor: 'pointer' } }, h('td', { className: 'hs-org-table-title' }, displayName(m)), h('td', null, node?.name || '—'), h('td', null, m.title || '—'), h('td', null, h('span', { className: cls('hs-demo-tier', `is-${m.tier}`) }, ORG_TIERS[m.tier].label)), h('td', null, h('span', { className: cls('hs-org-dir-status', `is-${m.status}`) }, ORG_STATUS[m.status][0])), h('td', null, visibleProfiles(m).length ? '主' : m.homepage_meta ? '档案' : '—'), h('td', null, (m.tags || []).join(' / ') || '—'), h('td', null, rel ? `${rel} 条` : '—')) })),
+    h('table', { className: 'hs-org-table' }, h('thead', null, h('tr', null, head('name', '姓名'), h('th', null, '所属部门'), head('title', '职级 / 头衔'), head('status', '状态'), h('th', null, '主页'), h('th', null, '标签'), h('th', null, '关系'))),
+      h('tbody', null, rows.length === 0 ? h('tr', null, h('td', { colSpan: 7, className: 'hs-org-table-empty' }, '没有匹配的成员')) : rows.map((m) => { const node = byId.get(m.node_id); const rel = edges.filter((e) => (e.from_type === 'person' && e.from_id === m.id) || (e.to_type === 'person' && e.to_id === m.id)).length; return h('tr', { key: m.id, onClick: (event) => openPerson(m, event), onDoubleClick: () => showMemberPreview(m), style: { cursor: 'pointer' } }, h('td', { className: 'hs-org-table-title' }, displayName(m)), h('td', null, node?.name || '—'), h('td', null, m.title || '—'), h('td', null, h('span', { className: cls('hs-org-dir-status', `is-${m.status}`) }, ORG_STATUS[m.status][0])), h('td', null, visibleProfiles(m).length ? '主' : m.homepage_meta ? '档案' : '—'), h('td', null, (m.tags || []).join(' / ') || '—'), h('td', null, rel ? `${rel} 条` : '—')) })),
     ),
-    h('div', { className: 'hs-small hs-muted', style: { marginTop: 8 } }, '点击成员打开概览；主页入口在成员抽屉内。'),
+    h('div', { className: 'hs-small hs-muted', style: { marginTop: 8 } }, '点击成员打开右侧检查器。'),
   )
 }
 
-function OrgMemberDrawer({ api, t, entity, member, node, nodes, members, edges, memberEdges, tab, setTab, pitch, displayName, visibleProfiles, ORG_TIERS, ORG_STATUS, ORG_EDGE_TYPES, onClose, onEdit, onDelete, onOpenTalent, onEdgeForm, onDeleteEdge }) {
+function OrgMemberDrawer({ api, t, entity, member, node, nodes, members, edges, memberEdges, pitch, displayName, visibleProfiles, ORG_STATUS, ORG_EDGE_TYPES, canGoBack, onBack, onClose, onEdit, onDelete, onOpenTalent, onOpenNode, onPreviewNode, onEdgeForm, onDeleteEdge }) {
   const meta = member.homepage_meta || null
-  return h('div', { className: 'hs-org-drawer-layer' }, h('div', { className: 'hs-org-drawer-backdrop', onClick: onClose }), h('aside', { className: 'hs-org-drawer' },
-    h('div', { className: 'hs-org-drawer-head' }, h('div', null, h('span', { className: cls('hs-demo-tier', `is-${member.tier}`) }, ORG_TIERS[member.tier].label), h('h3', { style: { margin: '6px 0 2px' } }, displayName(member)), h('div', { className: 'hs-small hs-muted' }, [member.title, node?.name].filter(Boolean).join(' · '))), h(IconBtn, { name: 'close', label: '关闭', onClick: onClose })),
-    h('div', { className: 'hs-org-drawer-tabs' }, h('button', { type: 'button', className: cls('hs-org-drawer-tab', tab === 'overview' && 'is-active'), onClick: () => setTab('overview') }, '概览与维护'), h('button', { type: 'button', className: cls('hs-org-drawer-tab', tab === 'homepage' && 'is-active'), onClick: () => setTab('homepage') }, '主页数据')),
-    h('div', { className: 'hs-org-drawer-body' },
-      tab === 'homepage' ? h('div', { className: 'hs-col', style: { gap: 10 } },
-        visibleProfiles(member).length ? visibleProfiles(member).map((pf) => h('div', { key: pf.platform + pf.handle, className: 'hs-card', style: { padding: 9 } }, h('strong', null, pf.platform || '主页'), h('div', { className: 'hs-small' }, pf.handle || ''), pf.url ? h('a', { href: pf.url, target: '_blank', rel: 'noreferrer', className: 'hs-small' }, pf.url) : null)) : h('div', { className: 'hs-empty-small' }, '暂无主页数据或当前脱敏级别不可见'),
-        meta ? h('div', { className: 'hs-card', style: { padding: 10 } }, h('strong', null, meta.summary || '主页摘要'), h('div', { className: 'hs-small hs-muted', style: { marginTop: 4 } }, [meta.location, meta.source, meta.updatedAt].filter(Boolean).join(' · ')), (meta.education || []).map((ed, i) => h('div', { key: i, className: 'hs-small' }, `${ed.school || ''} · ${ed.degree || ''} · ${ed.period || ''}`)), (meta.experience || []).map((ex, i) => h('div', { key: i, className: 'hs-small' }, `${ex.org || ''} · ${ex.role || ''} · ${ex.period || ''}`)), (meta.highlights || []).map((hl, i) => h('div', { key: i, className: 'hs-small' }, `${hl.title || ''} · ${hl.venue || ''}`))) : null,
-        h(Btn, { size: 'small', icon: 'edit', onClick: onEdit }, '编辑主页数据'),
-      ) : h('div', { className: 'hs-col', style: { gap: 10 } },
-        h('div', { className: 'hs-org-drawer-facts' }, h('div', null, h('span', null, '所属节点'), h('strong', null, node?.name || '—')), h('div', null, h('span', null, '分层 / 状态'), h('strong', null, `${ORG_TIERS[member.tier].label} · ${pitch === 'internal' ? ORG_STATUS[member.status][0] : '已脱敏'}`))),
+  const summary = String((meta && meta.summary) || '').trim()
+  const background = orgHomepageBackground(meta)
+  const links = visibleProfiles(member)
+  const hasHomepage = Boolean(summary || background || (meta && meta.location) || links.length)
+  const manager = member.manager_member_id ? (members || []).find((entry) => entry.id === member.manager_member_id) : null
+  const directReports = (members || []).filter((entry) => entry.manager_member_id === member.id)
+  const [menuAnchor, setMenuAnchor] = useState(null)
+  const closeMenu = () => setMenuAnchor(null)
+  const afterMenu = (action) => () => { closeMenu(); action() }
+  const otherEnd = (edge) => {
+    const other = edge.from_type === 'person' && edge.from_id === member.id
+      ? { type: edge.to_type, id: edge.to_id }
+      : { type: edge.from_type, id: edge.from_id }
+    if (other.type === 'node') return (nodes.find((entry) => entry.id === other.id) || {}).name || '节点'
+    const person = (members || []).find((entry) => entry.id === other.id)
+    return person ? displayName(person) : '成员'
+  }
+  return h(React.Fragment, null,
+    h('div', { className: 'hs-org-inspector-head' },
+      canGoBack ? h('button', { type: 'button', className: 'hs-org-inspector-back', onClick: onBack }, h(Icon, { name: 'chevronLeft', size: 14 }), '返回') : null,
+      h('div', { className: 'hs-org-inspector-head-main' },
+        h('h3', null, displayName(member)),
+        h('div', { className: 'hs-small hs-muted' }, [member.title, node?.name].filter(Boolean).join(' · ')),
+      ),
+      h('div', { className: 'hs-org-inspector-actions' },
+        h(IconBtn, { name: 'more', label: '成员操作', active: Boolean(menuAnchor), onClick: (event) => setMenuAnchor(menuAnchor ? null : event.currentTarget) }),
+        h(IconBtn, { name: 'close', label: '关闭', onClick: onClose }),
+      ),
+    ),
+    menuAnchor ? h(Popover, { anchor: menuAnchor, onClose: closeMenu, width: 190, align: 'right' },
+      h('button', { type: 'button', className: 'hs-menu-item', onClick: afterMenu(onEdit) }, h(Icon, { name: 'edit', size: 14 }), '编辑成员'),
+      h('button', { type: 'button', className: 'hs-menu-item is-danger', onClick: afterMenu(onDelete) }, h(Icon, { name: 'trash', size: 14 }), '移除成员'),
+    ) : null,
+    h('div', { className: 'hs-org-inspector-body' },
+      h('div', { className: 'hs-col', style: { gap: 12 } },
+        summary ? h('div', { className: 'hs-org-member-summary' }, summary) : null,
+        h('div', { className: 'hs-org-drawer-facts' },
+          h('div', null, h('span', null, '所属节点'), node ? h('button', { type: 'button', className: 'hs-org-linkbtn', onClick: (event) => onOpenNode(event), onDoubleClick: onPreviewNode }, node.name) : h('strong', null, '—')),
+          h('div', null, h('span', null, '状态'), h('strong', null, pitch === 'internal' ? ORG_STATUS[member.status][0] : '已脱敏')),
+          h('div', null, h('span', null, '直属上级'), manager ? h('strong', null, displayName(manager)) : h('strong', null, member.manager_member_id ? '成员不可用' : '—')),
+          h('div', null, h('span', null, '直属下属'), h('strong', null, `${directReports.length} 人`)),
+        ),
         (member.tags || []).length ? h('div', { className: 'hs-row hs-wrap', style: { gap: 5 } }, member.tags.map((tag) => h('span', { key: tag, className: 'hs-md-tag' }, tag))) : null,
+        links.length ? h('section', { className: 'hs-org-inspector-section' },
+          h('div', { className: 'hs-org-section-head' },
+            h('strong', null, '主页'), h('span', { className: 'hs-org-count-badge' }, links.length), h('span', { className: 'hs-spacer' }),
+            h(Btn, { size: 'small', icon: 'edit', onClick: onEdit }, '编辑'),
+          ),
+          h('div', { className: 'hs-org-homepage-links' }, links.map((pf, index) => pf.url
+            ? h('a', { key: index, href: pf.url, target: '_blank', rel: 'noreferrer', className: 'hs-org-homepage-link', title: pf.url }, h(Icon, { name: 'link', size: 12 }), h('span', null, pf.platform || pf.url))
+            : h('span', { key: index, className: 'hs-org-homepage-link' }, h(Icon, { name: 'link', size: 12 }), h('span', null, pf.platform || '主页')),
+          )),
+        ) : null,
+        background || (meta && meta.location) ? h('details', { className: 'hs-org-homepage-more' },
+          h('summary', null, '更多背景'),
+          h('div', { className: 'hs-org-homepage-more-body' },
+            meta && meta.location ? h('div', { className: 'hs-small hs-muted' }, meta.location) : null,
+            background ? h('div', { className: 'hs-small', style: { whiteSpace: 'pre-wrap' } }, background) : null,
+          ),
+        ) : null,
+        hasHomepage ? null : h('button', { type: 'button', className: 'hs-org-linkbtn', onClick: onEdit }, '补充主页档案'),
         pitch === 'internal' && member.internal_note ? h('div', { className: 'hs-org-drawer-note' }, h('div', { className: 'hs-small hs-muted' }, '内部备注'), h('div', { className: 'hs-small', style: { whiteSpace: 'pre-wrap', marginTop: 3 } }, member.internal_note)) : null,
         member.talent_id ? h(Btn, { size: 'small', icon: 'link', onClick: onOpenTalent }, '关联人才档案') : null,
-        h('div', null, h('div', { className: 'hs-small hs-muted', style: { marginBottom: 5 } }, `跨组关系 (${memberEdges.length})`), memberEdges.map((edge) => h('div', { key: edge.id, className: 'hs-row', style: { gap: 6, padding: '4px 0' } }, h('span', { className: 'hs-small' }, ORG_EDGE_TYPES[edge.type] || edge.type), h('span', { className: 'hs-small hs-muted' }, edge.label || ''), h('span', { className: 'hs-spacer' }), h(IconBtn, { name: 'trash', size: 12, label: '删除关系', onClick: () => onDeleteEdge(edge.id) }))), h(Btn, { size: 'small', icon: 'plus', onClick: () => onEdgeForm({ fromType: 'person', fromId: member.id, toType: 'node', toId: '', type: 'dotted_report', label: '' }) }, '添加虚线')),
+        h('section', { className: 'hs-org-inspector-section' },
+          h('div', { className: 'hs-org-section-head' },
+            h('strong', null, '跨组关系'), h('span', { className: 'hs-org-count-badge' }, memberEdges.length), h('span', { className: 'hs-spacer' }),
+            h(Btn, { size: 'small', icon: 'plus', onClick: () => onEdgeForm({ fromType: 'person', fromId: member.id, toType: 'node', toId: '', type: 'dotted_report', label: '' }) }, '添加关系'),
+          ),
+          memberEdges.length ? memberEdges.map((edge) => h('div', { key: edge.id, className: 'hs-org-edge-row' },
+            h('span', { className: 'hs-small' }, `${ORG_EDGE_TYPES[edge.type] || edge.type} → ${otherEnd(edge)}`),
+            edge.label ? h('span', { className: 'hs-small hs-muted' }, edge.label) : null,
+            h('span', { className: 'hs-spacer' }),
+            h(IconBtn, { name: 'trash', size: 12, label: '删除关系', onClick: () => onDeleteEdge(edge.id) }),
+          )) : h('div', { className: 'hs-org-section-empty' }, '暂无跨组关系'),
+        ),
       ),
     ),
-    h('div', { className: 'hs-org-drawer-foot' }, h(Btn, { size: 'small', icon: 'edit', onClick: onEdit }, '编辑成员'), h('span', { className: 'hs-spacer' }), h(Btn, { size: 'small', variant: 'danger', onClick: onDelete }, '移除成员')),
-  ))
+  )
 }
 
-function OrgNodeDrawer({ node, members, nodes, edges, children, pitch, displayName, openPerson, openNode, onAddMember, onAddChild, onEdit, onDelete, onEdgeForm, onCollapse, onClose }) {
+function OrgNodeDrawer({ node, members, otherMembers = [], allMembers, nodes, edges, childNodes, pitch, displayName, openPerson, showMemberPreview, openNode, showNodePreview, onAddMember, onAddChild, onEdit, onDelete, onEdgeForm, onCollapse, onPromoteLead, leadBusy, canGoBack, onBack, onClose }) {
+  const [menuAnchor, setMenuAnchor] = useState(null)
+  const closeMenu = () => setMenuAnchor(null)
+  const afterMenu = (action) => () => { closeMenu(); action() }
   const rel = edges.filter((e) => (e.from_type === 'node' && e.from_id === node.id) || (e.to_type === 'node' && e.to_id === node.id))
-  return h('div', { className: 'hs-org-drawer-layer' }, h('div', { className: 'hs-org-drawer-backdrop', onClick: onClose }), h('aside', { className: 'hs-org-drawer' },
-    h('div', { className: 'hs-org-drawer-head' }, h('div', null, h('span', { className: 'hs-demo-tier is-anchor' }, node.is_pod ? '虚拟小组 · Pod' : '组织节点'), h('h3', { style: { margin: '6px 0 2px' } }, node.name), h('div', { className: 'hs-small hs-muted' }, `${node.lead_note || '未填写负责人'} · ${members.length} 名直属成员`)), h(IconBtn, { name: 'close', label: '关闭', onClick: onClose })),
-    h('div', { className: 'hs-org-drawer-body' },
-      h('div', { className: 'hs-row hs-wrap', style: { gap: 6 } }, h(Btn, { size: 'small', icon: 'plus', onClick: onAddMember }, '新增成员'), h(Btn, { size: 'small', icon: 'plus', onClick: onAddChild }, '新增子节点'), h(Btn, { size: 'small', icon: 'link', onClick: onEdgeForm }, '新增关系')),
-      node.pitch_summary ? h('div', { className: 'hs-org-drawer-note' }, h('div', { className: 'hs-small hs-muted' }, 'Pitch 摘要'), h('div', { className: 'hs-small', style: { marginTop: 3 } }, node.pitch_summary)) : null,
-      pitch === 'internal' && node.internal_note ? h('div', { className: 'hs-org-drawer-note' }, h('div', { className: 'hs-small hs-muted' }, '内部备注'), h('div', { className: 'hs-small', style: { whiteSpace: 'pre-wrap', marginTop: 3 } }, node.internal_note)) : null,
-      h('div', null, h('div', { className: 'hs-small hs-muted', style: { marginBottom: 5 } }, `直属成员 (${members.length})`),
-        members.length ? members.map((m) => h('button', { key: m.id, type: 'button', className: 'hs-org-person-row', onClick: () => openPerson(m) }, h('i', { className: `hs-demo-dot is-${m.status}` }), h('span', { style: { flex: 1, textAlign: 'left' } }, displayName(m)), h('span', { className: 'hs-small hs-muted' }, m.title))) : h('div', { className: 'hs-empty-small' }, '暂无成员'),
+  const parentNode = node.parent_id ? nodes.find((entry) => entry.id === node.parent_id) : null
+  const leadMember = orgLeadMember(node, (allMembers && allMembers.length) ? allMembers : members)
+  const legacyLead = !leadMember && !node.lead_member_id ? String(node.lead_note || '').trim() : ''
+  const leadSummary = leadMember ? `负责人：${displayName(leadMember)}` : (node.lead_member_id ? '负责人成员暂不可用' : legacyLead ? `原负责人：${legacyLead}` : '未指定负责人')
+  const parentLead = parentNode ? orgLeadMember(parentNode, allMembers || members) : null
+  const leadManager = leadMember && leadMember.manager_member_id ? (allMembers || members || []).find((member) => member.id === leadMember.manager_member_id) : null
+  const leadMismatch = Boolean(leadMember && parentLead && leadMember.id !== parentLead.id && leadMember.manager_member_id !== parentLead.id)
+  const endpointName = (type, id) => {
+    if (type === 'node') return (nodes.find((entry) => entry.id === id) || {}).name || '节点'
+    const person = (allMembers || members || []).find((entry) => entry.id === id)
+    return person ? displayName(person) : '成员'
+  }
+  return h(React.Fragment, null,
+    h('div', { className: 'hs-org-inspector-head' },
+      canGoBack ? h('button', { type: 'button', className: 'hs-org-inspector-back', onClick: onBack }, h(Icon, { name: 'chevronLeft', size: 14 }), '返回') : null,
+      h('div', { className: 'hs-org-inspector-head-main' },
+        h('span', { className: 'hs-org-node-kind' }, !node.parent_id ? '公司' : node.is_pod ? '虚拟小组 · Pod' : '部门'),
+        h('h3', null, node.name),
+        h('div', { className: 'hs-small hs-muted' }, `${leadSummary} · ${members.length} 名直属汇报`),
+        parentNode ? h('button', { type: 'button', className: 'hs-org-parent-link', onClick: (event) => openNode(parentNode, event), onDoubleClick: () => showNodePreview(parentNode) }, `上级节点：${parentNode.name}`) : null,
       ),
-      children.length ? h('div', null, h('div', { className: 'hs-small hs-muted', style: { margin: '6px 0 5px' } }, `下级节点 (${children.length})`), children.map((c) => h('button', { key: c.id, type: 'button', className: 'hs-org-person-row', onClick: () => openNode(c) }, h(Icon, { name: 'flow', size: 13 }), h('span', { style: { flex: 1, textAlign: 'left' } }, c.name)))) : null,
-      rel.length ? h('div', null, h('div', { className: 'hs-small hs-muted', style: { margin: '6px 0 5px' } }, `关系 (${rel.length})`), rel.map((e) => h('div', { key: e.id, className: 'hs-small' }, `${e.from_type === 'node' ? '节点' : '成员'} → ${e.to_type === 'node' ? '节点' : '成员'} · ${e.type} ${e.label || ''}`))) : null,
+      h('div', { className: 'hs-org-inspector-actions' },
+        h(IconBtn, { name: 'more', label: '节点操作', active: Boolean(menuAnchor), onClick: (event) => setMenuAnchor(menuAnchor ? null : event.currentTarget) }),
+        h(IconBtn, { name: 'close', label: '关闭', onClick: onClose }),
+      ),
     ),
-    h('div', { className: 'hs-org-drawer-foot' }, h(Btn, { size: 'small', icon: 'edit', onClick: onEdit }, '编辑节点'), h('span', { className: 'hs-spacer' }), h(Btn, { size: 'small', variant: 'danger', onClick: onDelete }, '删除节点及下级')),
-  ))
+    menuAnchor ? h(Popover, { anchor: menuAnchor, onClose: closeMenu, width: 190, align: 'right' },
+      h('button', { type: 'button', className: 'hs-menu-item', onClick: afterMenu(onEdit) }, h(Icon, { name: 'edit', size: 14 }), '编辑节点'),
+      h('button', { type: 'button', className: 'hs-menu-item', onClick: afterMenu(onCollapse) }, h(Icon, { name: 'flow', size: 14 }), node.collapsed ? '展开下级' : '收起下级'),
+      h('button', { type: 'button', className: 'hs-menu-item is-danger', onClick: afterMenu(onDelete) }, h(Icon, { name: 'trash', size: 14 }), '删除节点及下级'),
+    ) : null,
+    h('div', { className: 'hs-org-inspector-body' },
+      h('section', { className: 'hs-org-inspector-section' },
+        h('div', { className: 'hs-org-section-head' },
+          h('strong', null, '负责人'), h('span', { className: 'hs-spacer' }),
+          h(Btn, { size: 'small', icon: 'edit', onClick: onEdit }, leadMember ? '更换' : '选择'),
+        ),
+        leadMember ? h('button', { type: 'button', className: 'hs-org-person-row', onClick: (event) => openPerson(leadMember, event), onDoubleClick: () => showMemberPreview(leadMember) },
+          h('i', { className: `hs-demo-dot is-${leadMember.status}` }),
+          h('span', { style: { flex: 1, textAlign: 'left' } }, displayName(leadMember)),
+          h('span', { className: 'hs-small hs-muted' }, leadMember.title || '成员'),
+        ) : node.lead_member_id ? h('div', { className: 'hs-org-section-empty' }, '负责人成员暂不可用，可重新选择')
+          : legacyLead ? h('div', { className: 'hs-org-lead-legacy' },
+            h('div', { className: 'hs-org-lead-legacy-text' },
+              h('div', { className: 'hs-small hs-muted' }, '原负责人记录'),
+              h('strong', { className: 'hs-small' }, legacyLead),
+            ),
+            h(Btn, { size: 'small', icon: 'plus', onClick: onPromoteLead, disabled: leadBusy }, leadBusy ? '处理中…' : '转为负责人成员'),
+          ) : h('div', { className: 'hs-org-section-empty' }, '未指定负责人'),
+        leadMismatch ? h('div', { className: 'hs-org-line-warning' }, leadManager ? `负责人未直接向 ${displayName(parentLead)} 汇报` : leadMember.manager_member_id ? '负责人的直属上级成员暂不可用' : `负责人尚未设置直属上级（上级负责人：${displayName(parentLead)}）`) : null,
+      ),
+      h('div', { className: 'hs-org-inspector-notes' },
+        node.pitch_summary ? h('div', { className: 'hs-org-drawer-note' }, h('div', { className: 'hs-small hs-muted' }, 'Pitch 摘要'), h('div', { className: 'hs-small', style: { marginTop: 3 } }, node.pitch_summary)) : null,
+        pitch === 'internal' && node.internal_note ? h('div', { className: 'hs-org-drawer-note' }, h('div', { className: 'hs-small hs-muted' }, '内部备注'), h('div', { className: 'hs-small', style: { whiteSpace: 'pre-wrap', marginTop: 3 } }, node.internal_note)) : null,
+      ),
+      h('section', { className: 'hs-org-inspector-section' },
+        h('div', { className: 'hs-org-section-head' },
+          h('strong', null, '直属汇报'), h('span', { className: 'hs-org-count-badge' }, members.length), h('span', { className: 'hs-spacer' }),
+          h(Btn, { size: 'small', icon: 'plus', onClick: onAddMember }, '添加成员'),
+        ),
+        members.length ? members.map((m) => h('button', { key: m.id, type: 'button', className: 'hs-org-person-row', onClick: (event) => openPerson(m, event), onDoubleClick: () => showMemberPreview(m) }, h('i', { className: `hs-demo-dot is-${m.status}` }), h('span', { style: { flex: 1, textAlign: 'left' } }, displayName(m)), h('span', { className: 'hs-small hs-muted' }, m.title))) : h('div', { className: 'hs-org-section-empty' }, '暂无直属汇报'),
+      ),
+      otherMembers.length ? h('section', { className: 'hs-org-inspector-section' },
+        h('div', { className: 'hs-org-section-head' },
+          h('strong', null, '其他归属成员'), h('span', { className: 'hs-org-count-badge' }, otherMembers.length), h('span', { className: 'hs-spacer' }),
+        ),
+        otherMembers.map((m) => h('button', { key: m.id, type: 'button', className: 'hs-org-person-row', onClick: (event) => openPerson(m, event), onDoubleClick: () => showMemberPreview(m) }, h('i', { className: `hs-demo-dot is-${m.status}` }), h('span', { style: { flex: 1, textAlign: 'left' } }, displayName(m)), h('span', { className: 'hs-small hs-muted' }, m.title || '成员'))),
+      ) : null,
+      h('section', { className: 'hs-org-inspector-section' },
+        h('div', { className: 'hs-org-section-head' },
+          h('strong', null, '下级部门'), h('span', { className: 'hs-org-count-badge' }, childNodes.length), h('span', { className: 'hs-spacer' }),
+          h(Btn, { size: 'small', icon: 'plus', onClick: onAddChild }, '添加子节点'),
+        ),
+        childNodes.length ? childNodes.map((c) => { const childLead = orgLeadMember(c, allMembers || members); return h('button', { key: c.id, type: 'button', className: 'hs-org-person-row', onClick: (event) => openNode(c, event), onDoubleClick: () => showNodePreview(c) }, h(Icon, { name: 'flow', size: 13 }), h('span', { style: { flex: 1, textAlign: 'left' } }, c.name), h('span', { className: 'hs-small hs-muted' }, childLead ? `负责人 ${displayName(childLead)}` : '未指定负责人')) }) : h('div', { className: 'hs-org-section-empty' }, '暂无下级部门'),
+      ),
+      h('section', { className: 'hs-org-inspector-section' },
+        h('div', { className: 'hs-org-section-head' },
+          h('strong', null, '关系'), h('span', { className: 'hs-org-count-badge' }, rel.length), h('span', { className: 'hs-spacer' }),
+          h(Btn, { size: 'small', icon: 'link', onClick: onEdgeForm }, '新增关系'),
+        ),
+        rel.length ? rel.map((e) => h('div', { key: e.id, className: 'hs-org-edge-row' },
+          h('span', { className: 'hs-small' }, `${endpointName(e.from_type, e.from_id)} → ${endpointName(e.to_type, e.to_id)}`),
+          h('span', { className: 'hs-small hs-muted' }, `${ORG_EDGE_TYPES[e.type] || e.type}${e.label ? ` · ${e.label}` : ''}`),
+        )) : h('div', { className: 'hs-org-section-empty' }, '暂无关系'),
+      ),
+    ),
+  )
 }
 
-function OrgForm({ form, setForm, nodes, members, entityId, api, t, saveNode, saveMember, saveEdge }) {
+function OrgForm({ form, setForm, nodes, members, entityId, api, t, saveNode, saveMember, saveEdge, byId }) {
   const data = form.data || {}
   const set = (patch) => setForm({ ...form, data: { ...data, ...patch } })
   const field = (label, control) => h('div', { className: 'hs-field' }, h('label', null, label), control)
-  if (form.kind === 'node') return h(Modal, { title: data.id ? '编辑组织节点' : '新增组织节点', onClose: () => setForm(null), footer: [h(Btn, { key: 'c', onClick: () => setForm(null) }, '取消'), h(Btn, { key: 's', variant: 'primary', onClick: () => saveNode({ id: data.id, parentId: data.parent_id ?? data.parentId ?? null, name: data.name, leadNote: data.lead_note ?? data.leadNote, pitchSummary: data.pitch_summary ?? data.pitchSummary, internalNote: data.internal_note ?? data.internalNote, isPod: data.is_pod ?? data.isPod, collapsed: data.collapsed }) }, '保存')] },
-    h('div', { className: 'hs-col', style: { gap: 9 } },
-      field('节点名称', h(Input, { value: data.name || '', onChange: (v) => set({ name: v }), autoFocus: true })),
-      field('上级节点', h(Select, { value: data.parent_id ?? data.parentId ?? '', onChange: (v) => set({ parent_id: v || null, parentId: v || null }), options: [{ value: '', label: '无（根节点）' }, ...nodes.filter((n) => n.id !== data.id).map((n) => ({ value: n.id, label: n.name }))] })),
-      field('负责人说明', h(Input, { value: data.lead_note ?? data.leadNote ?? '', onChange: (v) => set({ lead_note: v }) })),
-      field('Pitch 摘要', h(TextArea, { value: data.pitch_summary ?? data.pitchSummary ?? '', onChange: (v) => set({ pitch_summary: v }), rows: 3 })),
-      field('内部备注', h(TextArea, { value: data.internal_note ?? data.internalNote ?? '', onChange: (v) => set({ internal_note: v }), rows: 3 })),
-      h('label', { className: 'hs-row', style: { gap: 6 } }, h('input', { type: 'checkbox', checked: Boolean(data.is_pod ?? data.isPod), onChange: (e) => set({ is_pod: e.target.checked, isPod: e.target.checked }) }), h('span', { className: 'hs-small' }, '虚拟小组（Pod）')),
-    ))
-  if (form.kind === 'member') return h(Modal, { title: data.id ? '编辑成员' : '新增成员', onClose: () => setForm(null), width: 720, footer: [h(Btn, { key: 'c', onClick: () => setForm(null) }, '取消'), h(Btn, { key: 's', variant: 'primary', onClick: () => { let meta = null; if (String(data.metaText || '').trim()) { try { meta = JSON.parse(data.metaText) } catch { alert('主页数据不是有效 JSON'); return } } saveMember({ id: data.id, nodeId: data.node_id || data.nodeId, name: data.name, title: data.title, tier: data.tier, status: data.status, tags: data.tagsText ?? data.tags ?? '', isPublic: Boolean(data.is_public ?? data.isPublic), internalNote: data.internal_note ?? data.internalNote ?? '', profiles: (() => { try { return JSON.parse(data.profilesText ?? JSON.stringify(data.profiles || [])) } catch { alert('主页链接不是有效 JSON'); return [] } })(), homepageMeta: meta, talentId: data.talent_id || data.talentId || null }) } }, '保存')] },
-    h('div', { className: 'hs-col', style: { gap: 9 } },
-      h('div', { className: 'hs-row', style: { gap: 10 } }, field('姓名', h(Input, { value: data.name || '', onChange: (v) => set({ name: v }), autoFocus: true })), field('职级 / 头衔', h(Input, { value: data.title || '', onChange: (v) => set({ title: v }) }))),
-      h('div', { className: 'hs-row', style: { gap: 10 } }, field('所属节点', h(Select, { value: data.node_id || data.nodeId || '', onChange: (v) => set({ node_id: v, nodeId: v }), options: nodes.map((n) => ({ value: n.id, label: n.name })) })), field('分层', h(Select, { value: data.tier || 'core', onChange: (v) => set({ tier: v }), options: Object.entries(ORG_TIERS).map(([id, m]) => ({ value: id, label: m.label })) }))),
-      h('div', { className: 'hs-row', style: { gap: 10 } }, field('跟进状态', h(Select, { value: data.status || 'uncontacted', onChange: (v) => set({ status: v }), options: Object.entries(ORG_STATUS).map(([id, m]) => ({ value: id, label: m[0] })) })), field('领域标签', h(Input, { value: data.tagsText ?? (data.tags || []).join(', '), onChange: (v) => set({ tagsText: v }) }))),
-      field('内部备注', h(TextArea, { value: data.internal_note ?? data.internalNote ?? '', onChange: (v) => set({ internal_note: v }), rows: 3 })),
-      field('关联人才（可选，仅关联跳转）', h(EntityRefPicker, { api, type: 'talent', value: data.talent_id ? { id: data.talent_id, label: data.talent_name || data.talent_id } : null, onChange: (v) => set({ talent_id: v && v.id ? v.id : null, talent_name: v && v.label ? v.label : '' }), t })),
-      h('label', { className: 'hs-row', style: { gap: 6 } }, h('input', { type: 'checkbox', checked: Boolean(data.is_public ?? data.isPublic), onChange: (e) => set({ is_public: e.target.checked, isPublic: e.target.checked }) }), h('span', { className: 'hs-small' }, '公开人物（强脱敏保留姓名）')),
-      field('主页链接 JSON', h(TextArea, { value: data.profilesText ?? JSON.stringify(data.profiles || [], null, 2), onChange: (v) => set({ profilesText: v }), rows: 3 })),
-      field('主页结构化数据 JSON', h(TextArea, { value: data.metaText ?? (data.homepage_meta ? JSON.stringify(data.homepage_meta, null, 2) : ''), onChange: (v) => set({ metaText: v }), rows: 5, placeholder: '{"summary":"","location":"","education":[],"experience":[],"highlights":[]}' })),
-    ))
-  if (form.kind === 'edge') return h(Modal, { title: '新增关系', onClose: () => setForm(null), footer: [h(Btn, { key: 'c', onClick: () => setForm(null) }, '取消'), h(Btn, { key: 's', variant: 'primary', onClick: () => saveEdge({ id: data.id, fromType: data.from_type || data.fromType, fromId: data.from_id || data.fromId, toType: data.to_type || data.toType, toId: data.to_id || data.toId, type: data.type, label: data.label }) }, '保存')] },
-    h('div', { className: 'hs-col', style: { gap: 9 } },
-      field('起点', h('div', { className: 'hs-row', style: { gap: 6 } }, h(Select, { value: data.from_type || data.fromType || 'person', onChange: (v) => set({ from_type: v, fromType: v }), options: [{ value: 'person', label: '成员' }, { value: 'node', label: '节点' }] }), h(Select, { value: data.from_id || data.fromId || '', onChange: (v) => set({ from_id: v, fromId: v }), options: (data.from_type || data.fromType) === 'node' ? nodes.map((n) => ({ value: n.id, label: n.name })) : members.map((m) => ({ value: m.id, label: m.name })) }))),
-      field('终点', h('div', { className: 'hs-row', style: { gap: 6 } }, h(Select, { value: data.to_type || data.toType || 'node', onChange: (v) => set({ to_type: v, toType: v }), options: [{ value: 'node', label: '节点' }, { value: 'person', label: '成员' }] }), h(Select, { value: data.to_id || data.toId || '', onChange: (v) => set({ to_id: v, toId: v }), options: (data.to_type || data.toType) === 'node' ? nodes.map((n) => ({ value: n.id, label: n.name })) : members.map((m) => ({ value: m.id, label: m.name })) }))),
-      field('关系类型', h(Select, { value: data.type || 'collab', onChange: (v) => set({ type: v }), options: Object.entries(ORG_EDGE_TYPES).map(([id, label]) => ({ value: id, label })) })),
-      field('关系说明', h(Input, { value: data.label || '', onChange: (v) => set({ label: v }) })),
-    ))
-  return null
+  const creatingLead = Object.prototype.hasOwnProperty.call(data, 'newLeadName')
+  const leadValue = data.lead_member_id ?? data.leadMemberId ?? ''
+  const leadOptions = [
+    { value: '', label: '未指定' },
+    { value: '__new__', label: '＋ 新增负责人…' },
+    ...members.map((member) => ({ value: member.id, label: [member.name, member.title, byId.get(member.node_id)?.name].filter(Boolean).join(' · ') })),
+    ...(leadValue && !members.some((member) => member.id === leadValue) ? [{ value: leadValue, label: '负责人成员不可用' }] : []),
+  ]
+  const changeLead = (value) => {
+    const nextData = { ...data, lead_member_id: value === '__new__' ? null : (value || null), leadMemberId: value === '__new__' ? null : (value || null) }
+    if (value === '__new__') {
+      nextData.newLeadName = ''
+      nextData.newLeadTitle = ''
+    } else {
+      delete nextData.newLeadName
+      delete nextData.newLeadTitle
+    }
+    setForm({ ...form, data: nextData })
+  }
+  const managerValue = data.manager_member_id ?? data.managerMemberId ?? ''
+  const managerOptions = [
+    { value: '', label: '未指定' },
+    ...members.filter((member) => member.id !== data.id).map((member) => ({ value: member.id, label: [member.name, member.title, byId.get(member.node_id)?.name].filter(Boolean).join(' · ') })),
+    ...(managerValue && !members.some((member) => member.id === managerValue) ? [{ value: managerValue, label: '直属上级成员不可用' }] : []),
+  ]
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
+  const [summaryBusy, setSummaryBusy] = useState(false)
+  const homepage = data.homepage && typeof data.homepage === 'object' ? data.homepage : {}
+  const links = Array.isArray(data.links) ? data.links : []
+  const changeMemberNode = (value) => {
+    const nextLead = orgLeadMember(byId.get(value), members)?.id || ''
+    const patch = { node_id: value, nodeId: value }
+    if (!data.id && nextLead) patch.manager_member_id = nextLead
+    set(patch)
+  }
+  const updateHomepage = (patch) => set({ homepage: { ...homepage, ...patch } })
+  const updateLink = (index, patch) => set({ links: links.map((entry, i) => i === index ? { ...(entry || {}), ...patch } : entry) })
+  const addLink = () => set({ links: [...links, { platform: '', url: '' }] })
+  const removeLink = (index) => set({ links: links.filter((_, i) => i !== index) })
+  const cancel = () => { if (!busy && !summaryBusy) setForm(null) }
+  const submit = async () => {
+    if (busy || summaryBusy) return
+    if (form.kind === 'node') {
+      const newLeadName = String(data.newLeadName || '').trim()
+      if (creatingLead && !newLeadName) { toast('请先填写新负责人姓名，或把负责人改回已有成员', 'error'); return }
+      const nodePayload = {
+        id: data.id,
+        parentId: data.parent_id ?? data.parentId ?? null,
+        name: data.name,
+        leadNote: data.lead_note ?? data.leadNote,
+        leadMemberId: creatingLead ? null : (data.lead_member_id ?? data.leadMemberId ?? null),
+        pitchSummary: data.pitch_summary ?? data.pitchSummary,
+        internalNote: data.internal_note ?? data.internalNote,
+        isPod: data.is_pod ?? data.isPod,
+        collapsed: data.collapsed,
+      }
+      if (creatingLead) {
+        nodePayload.newLeadName = newLeadName
+        nodePayload.newLeadTitle = String(data.newLeadTitle || '').trim()
+      }
+      setBusy(true)
+      try { await saveNode(nodePayload) } finally { setBusy(false) }
+      return
+    }
+    if (form.kind === 'edge') {
+      setBusy(true)
+      try { await saveEdge({ id: data.id, fromType: data.from_type || data.fromType, fromId: data.from_id || data.fromId, toType: data.to_type || data.toType, toId: data.to_id || data.toId, type: data.type, label: data.label }) } finally { setBusy(false) }
+      return
+    }
+    const homepage = data.homepage && typeof data.homepage === 'object' ? data.homepage : {}
+    const summary = String(homepage.summary || '').trim()
+    const homepageMeta = {
+      ...homepage,
+      summary,
+      background: String(homepage.background || '').trim(),
+      location: String(homepage.location || '').trim(),
+    }
+    if (summary) {
+      homepageMeta.summary_source = homepage.summary_source || 'manual'
+      homepageMeta.summary_confirmed_at = new Date().toISOString()
+    } else {
+      delete homepageMeta.summary_source
+      delete homepageMeta.summary_source_url
+      delete homepageMeta.summary_talent_id
+      delete homepageMeta.summary_generated_at
+      delete homepageMeta.summary_confirmed_at
+    }
+    const homepageHasContent = Object.entries(homepageMeta).some(([key, value]) => !key.startsWith('summary_') && value !== '' && value !== null && value !== undefined && (!Array.isArray(value) || value.length > 0))
+    const homepageMetaPayload = homepageHasContent ? homepageMeta : null
+    const profiles = []
+    for (const entry of Array.isArray(data.links) ? data.links : (Array.isArray(data.profiles) ? data.profiles : [])) {
+      const platform = String((entry && entry.platform) || '').trim()
+      const rawUrl = String((entry && entry.url) || '').trim()
+      if (!platform && !rawUrl) continue
+      const url = orgNormalizeLinkUrl(rawUrl)
+      if (url && !/^https?:\/\//i.test(url)) { toast('主页链接需为 http 或 https 地址', 'error'); return }
+      profiles.push({ ...(entry || {}), platform, url })
+    }
+    setBusy(true)
+    try {
+      await saveMember({
+        id: data.id, nodeId: data.node_id || data.nodeId, name: data.name, title: data.title, status: data.status,
+        tags: data.tagsText ?? data.tags ?? '', isPublic: Boolean(data.is_public ?? data.isPublic), internalNote: data.internal_note ?? data.internalNote ?? '',
+        profiles, homepageMeta: homepageMetaPayload, talentId: data.talent_id || data.talentId || null, managerMemberId: data.manager_member_id ?? data.managerMemberId ?? null,
+      })
+    } finally { setBusy(false) }
+  }
+  const generateSummary = async () => {
+    if (summaryBusy || busy) return
+    if (!String(data.name || '').trim()) { toast('请先填写成员姓名', 'error'); return }
+    setSummaryBusy(true)
+    try {
+      const result = await api.call('org/member/summary', {
+        entityId,
+        member: {
+          name: data.name,
+          title: data.title || '',
+          nodeId: data.node_id || data.nodeId || '',
+          tags: String(data.tagsText ?? (data.tags || []).join(', ') ?? '').split(/[,，、\n]/).map((tag) => tag.trim()).filter(Boolean),
+          internalNote: data.internal_note ?? data.internalNote ?? '',
+          talentId: data.talent_id || data.talentId || null,
+          profiles: (Array.isArray(data.links) ? data.links : []).filter((entry) => entry && (entry.platform || entry.url)).map((entry) => ({ ...entry, url: orgNormalizeLinkUrl(entry.url) })),
+        },
+      })
+      const generated = String((result && result.summary) || '').trim()
+      if (!generated) throw new Error('AI 没有返回有效简介')
+      setForm((previous) => {
+        if (!previous || previous.kind !== 'member') return previous
+        const current = previous.data || {}
+        const currentHomepage = current.homepage && typeof current.homepage === 'object' ? current.homepage : {}
+        return {
+          ...previous,
+          data: {
+            ...current,
+            homepage: {
+              ...currentHomepage,
+              summary: generated,
+              summary_source: result.source || 'role',
+              summary_source_url: result.sourceUrl || '',
+              summary_talent_id: result.sourceTalentId || '',
+              summary_generated_at: result.generatedAt || new Date().toISOString(),
+              summary_confirmed_at: null,
+            },
+          },
+        }
+      })
+      toast('简介已生成，可继续修改')
+    } catch (error) {
+      toast(String((error && error.message) || error), 'error')
+    } finally { setSummaryBusy(false) }
+  }
+  const owningNode = form.kind === 'node' ? byId.get(data.parent_id ?? data.parentId) : form.kind === 'member' ? byId.get(data.node_id || data.nodeId) : null
+  const title = form.kind === 'node'
+    ? (data.id ? '编辑组织节点' : '新增子节点')
+    : form.kind === 'member'
+      ? (data.id ? '编辑成员' : '新增成员')
+      : '新增关系'
+  const subtitle = form.kind === 'node'
+    ? (owningNode ? `上级节点：${owningNode.name}` : (data.id ? '公司（无上级）' : '不设上级，将创建公司'))
+    : form.kind === 'member'
+      ? (owningNode ? `所属节点：${owningNode.name}` : '请选择所属节点')
+      : '关系保存后会显示在当前对象的关系列表中'
+  return h(React.Fragment, null,
+    h('div', { className: 'hs-org-inspector-head' },
+      h('button', { type: 'button', className: 'hs-org-inspector-back', onClick: cancel, disabled: busy || summaryBusy }, h(Icon, { name: 'chevronLeft', size: 14 }), '返回'),
+      h('div', { className: 'hs-org-inspector-head-main' }, h('h3', null, title), h('div', { className: 'hs-small hs-muted' }, subtitle)),
+    ),
+    h('div', { className: 'hs-org-inspector-body' },
+      form.kind === 'node' ? h('div', { className: 'hs-org-form' },
+        field('节点名称', h(Input, { value: data.name || '', onChange: (v) => set({ name: v }), autoFocus: true })),
+        field('负责人', h('div', { className: 'hs-org-lead-picker' },
+          h(Select, { value: creatingLead ? '__new__' : leadValue, onChange: changeLead, options: leadOptions }),
+          creatingLead ? h('div', { className: 'hs-org-new-lead' },
+            h('div', { className: 'hs-org-new-lead-fields' },
+              h(Input, { value: data.newLeadName || '', onChange: (v) => set({ newLeadName: v }), placeholder: '新负责人姓名（必填）', autoFocus: true }),
+              h(Input, { value: data.newLeadTitle || '', onChange: (v) => set({ newLeadTitle: v }), placeholder: '职务 / 头衔（可选）' }),
+            ),
+            h('div', { className: 'hs-org-new-lead-foot' },
+              h('span', { className: 'hs-tiny hs-muted' }, '保存节点时会同时创建这位成员，并设为负责人。'),
+              h('span', { className: 'hs-spacer' }),
+              h('button', { type: 'button', className: 'hs-org-linkbtn', onClick: () => changeLead('') }, '取消新增'),
+            ),
+          ) : null,
+        )),
+        field('上级节点', h(Select, { value: data.parent_id ?? data.parentId ?? '', onChange: (v) => set({ parent_id: v || null, parentId: v || null }), options: [{ value: '', label: '无（根节点）' }, ...nodes.filter((n) => n.id !== data.id).map((n) => ({ value: n.id, label: n.name }))] })),
+        h('details', { className: 'hs-org-form-advanced', open: Boolean(data.pitch_summary || data.pitchSummary || data.internal_note || data.internalNote || data.is_pod || data.isPod) },
+          h('summary', null, '补充信息（Pitch / 内部备注）'),
+          h('div', { className: 'hs-col', style: { gap: 9, marginTop: 8 } },
+            field('Pitch 摘要', h(TextArea, { value: data.pitch_summary ?? data.pitchSummary ?? '', onChange: (v) => set({ pitch_summary: v }), rows: 3 })),
+            field('内部备注', h(TextArea, { value: data.internal_note ?? data.internalNote ?? '', onChange: (v) => set({ internal_note: v }), rows: 3 })),
+            h('label', { className: 'hs-row', style: { gap: 6 } }, h('input', { type: 'checkbox', checked: Boolean(data.is_pod ?? data.isPod), onChange: (e) => set({ is_pod: e.target.checked, isPod: e.target.checked }) }), h('span', { className: 'hs-small' }, '虚拟小组（Pod）')),
+          ),
+        ),
+      ) : form.kind === 'member' ? h('div', { className: 'hs-org-form' },
+        h('div', { className: 'hs-row', style: { gap: 10 } }, field('姓名', h(Input, { value: data.name || '', onChange: (v) => set({ name: v }), autoFocus: true })), field('职级 / 头衔', h(Input, { value: data.title || '', onChange: (v) => set({ title: v }) }))),
+        field('所属节点', h(Select, { value: data.node_id || data.nodeId || '', onChange: changeMemberNode, options: nodes.map((n) => ({ value: n.id, label: n.name })) })),
+        field('直属上级', h(Select, { value: managerValue, onChange: (v) => set({ manager_member_id: v || null, managerMemberId: v || null }), options: managerOptions })),
+        h('div', { className: 'hs-row', style: { gap: 10 } }, field('跟进状态', h(Select, { value: data.status || 'uncontacted', onChange: (v) => set({ status: v }), options: Object.entries(ORG_STATUS).map(([id, m]) => ({ value: id, label: m[0] })) })), field('领域标签', h(Input, { value: data.tagsText ?? (data.tags || []).join(', '), onChange: (v) => set({ tagsText: v }) }))),
+        h('div', { className: 'hs-org-form-section' },
+          h('div', { className: 'hs-org-form-section-head' },
+            h('label', null, '一句话介绍'),
+            h('span', { className: 'hs-spacer' }),
+            h(Btn, { size: 'small', icon: 'sparkles', onClick: generateSummary, disabled: summaryBusy || busy || !String(data.name || '').trim() }, summaryBusy ? '生成中…' : (String(homepage.summary || '').trim() ? '重新生成' : 'AI 生成简介')),
+          ),
+          h(TextArea, { value: homepage.summary || '', onChange: (v) => updateHomepage({ summary: v }), rows: 3, disabled: summaryBusy, placeholder: '一句话说明他是谁、负责什么' }),
+        ),
+        h('datalist', { id: 'hs-org-profile-platforms' }, ['LinkedIn', '脉脉', 'GitHub', '公司主页', '个人主页'].map((platform) => h('option', { key: platform, value: platform }))),
+        h('div', { className: 'hs-org-form-section' },
+          h('div', { className: 'hs-org-form-section-head' },
+            h('label', null, '主页链接'),
+            h('span', { className: 'hs-spacer' }),
+            h(Btn, { size: 'small', icon: 'plus', onClick: addLink }, '添加链接'),
+          ),
+          links.length ? h('div', { className: 'hs-org-link-rows' }, links.map((entry, index) => h('div', { key: index, className: 'hs-org-link-row' },
+            h(Input, { value: entry.platform || '', onChange: (v) => updateLink(index, { platform: v }), placeholder: '平台', list: 'hs-org-profile-platforms' }),
+            h(Input, { value: entry.url || '', onChange: (v) => updateLink(index, { url: v }), placeholder: 'https://…' }),
+            h(IconBtn, { name: 'trash', size: 12, label: '删除链接', onClick: () => removeLink(index) }),
+          ))) : null,
+        ),
+        h('details', { className: 'hs-org-form-advanced', open: Boolean(homepage.location || homepage.background) },
+          h('summary', null, '更多背景'),
+          h('div', { className: 'hs-col', style: { gap: 9, marginTop: 8 } },
+            field('所在地', h(Input, { value: homepage.location || '', onChange: (v) => updateHomepage({ location: v }) })),
+            field('背景摘要', h(TextArea, { value: homepage.background || '', onChange: (v) => updateHomepage({ background: v }), rows: 4, placeholder: '教育、经历、关注亮点等' })),
+          ),
+        ),
+        field('内部备注', h(TextArea, { value: data.internal_note ?? data.internalNote ?? '', onChange: (v) => set({ internal_note: v }), rows: 3 })),
+        field('关联人才', h(EntityRefPicker, { api, type: 'talent', value: data.talent_id ? { id: data.talent_id, label: orgTalentLabel(data) } : null, onChange: (v) => set({ talent_id: v && v.id ? v.id : null, talent_name: v && v.label ? v.label : '' }), t })),
+        h('details', { className: 'hs-org-form-advanced', open: Boolean(data.is_public ?? data.isPublic) },
+          h('summary', null, '展示设置'),
+          h('label', { className: 'hs-row', style: { gap: 6, marginTop: 8 } }, h('input', { type: 'checkbox', checked: Boolean(data.is_public ?? data.isPublic), onChange: (e) => set({ is_public: e.target.checked, isPublic: e.target.checked }) }), h('span', { className: 'hs-small' }, '公开人物（强脱敏保留姓名）')),
+        ),
+      ) : h('div', { className: 'hs-org-form' },
+        field('起点', h('div', { className: 'hs-row', style: { gap: 6 } }, h(Select, { value: data.from_type || data.fromType || 'person', onChange: (v) => set({ from_type: v, fromType: v }), options: [{ value: 'person', label: '成员' }, { value: 'node', label: '节点' }] }), h(Select, { value: data.from_id || data.fromId || '', onChange: (v) => set({ from_id: v, fromId: v }), options: (data.from_type || data.fromType) === 'node' ? nodes.map((n) => ({ value: n.id, label: n.name })) : members.map((m) => ({ value: m.id, label: m.name })) }))),
+        field('终点', h('div', { className: 'hs-row', style: { gap: 6 } }, h(Select, { value: data.to_type || data.toType || 'node', onChange: (v) => set({ to_type: v, toType: v }), options: [{ value: 'node', label: '节点' }, { value: 'person', label: '成员' }] }), h(Select, { value: data.to_id || data.toId || '', onChange: (v) => set({ to_id: v, toId: v }), options: (data.to_type || data.toType) === 'node' ? nodes.map((n) => ({ value: n.id, label: n.name })) : members.map((m) => ({ value: m.id, label: m.name })) }))),
+        field('关系类型', h(Select, { value: data.type || 'collab', onChange: (v) => set({ type: v }), options: Object.entries(ORG_EDGE_TYPES).map(([id, label]) => ({ value: id, label })) })),
+        field('关系说明', h(Input, { value: data.label || '', onChange: (v) => set({ label: v }) })),
+      ),
+    ),
+    h('div', { className: 'hs-org-inspector-foot' },
+      h(Btn, { size: 'small', onClick: cancel, disabled: busy || summaryBusy }, '取消'),
+      h('span', { className: 'hs-spacer' }),
+      h(Btn, { size: 'small', variant: 'primary', onClick: submit, disabled: busy || summaryBusy }, busy ? '保存中…' : '保存'),
+    ),
+  )
 }
 
     // ---------------------------------------------------------------- 27-pipeline-dates.js
@@ -11017,11 +11989,16 @@ function useFullRules(api) {
   return { rules, setRules, error, reload: load }
 }
 
-function PromptEditor({ api, t, rules, onSaved }) {
-  const [promptId, setPromptId] = useState('parse')
+const SYSTEM_PROMPT_IDS = ['parse', 'import', 'tagging']
+
+function PromptEditor({ api, t, rules, promptMeta, promptIds = SYSTEM_PROMPT_IDS, onSaved }) {
+  const [promptId, setPromptId] = useState(promptIds[0] || '')
   const [draft, setDraft] = useState(rules.prompts[promptId] ? rules.prompts[promptId].text : '')
   const toast = useToast()
   const [saving, setSaving] = useState(false)
+  useEffect(() => {
+    if (!promptIds.includes(promptId)) setPromptId(promptIds[0] || '')
+  }, [promptId, promptIds.join('|')])
   useEffect(() => {
     setDraft(rules.prompts[promptId] ? rules.prompts[promptId].text : '')
   }, [promptId, rules])
@@ -11040,23 +12017,27 @@ function PromptEditor({ api, t, rules, onSaved }) {
       setSaving(false)
     }
   }
-  const vars = ['document', 'file_name', 'path_hint', 'today', 'dictionaries', 'entity_json', 'job_json', 'notes', 'pipelines', 'taxonomy', 'type', 'source_text']
+  const meta = (promptMeta && promptMeta[promptId]) || {}
+  const vars = Array.isArray(meta.vars) ? meta.vars : []
   return h(
     'div',
     null,
     h(
       'div',
       { className: 'hs-row', style: { marginBottom: 8 } },
-      h(Select, { value: promptId, onChange: setPromptId, options: Object.entries(rules.prompts).map(([id, prompt]) => ({ value: id, label: prompt.title || id })), className: 'is-small' }),
+      h(Select, { value: promptId, onChange: setPromptId, options: Object.entries(rules.prompts).filter(([id]) => promptIds.includes(id)).map(([id, prompt]) => ({ value: id, label: prompt.title || id })), className: 'is-small' }),
       h('span', { className: 'hs-spacer' }),
       h(Btn, { size: 'small', variant: 'primary', onClick: save, disabled: saving }, t('detail.save')),
     ),
+    meta.usage ? h('div', { className: 'hs-small hs-muted', style: { marginBottom: 8 } }, meta.usage) : null,
     h(TextArea, { value: draft, onChange: setDraft, rows: 16, style: { minHeight: 320 } }),
     h(
       'div',
       { className: 'hs-row hs-wrap', style: { marginTop: 6 } },
       h('span', { className: 'hs-tiny hs-muted' }, t('settings.promptVars')),
-      vars.map((name) => h('span', { key: name, className: 'hs-token', onClick: () => setDraft((prev) => `${prev}{{${name}}}`) }, `{{${name}}}`)),
+      vars.length
+        ? vars.map((name) => h('span', { key: name, className: 'hs-token', onClick: () => setDraft((prev) => `${prev}{{${name}}}`) }, `{{${name}}}`))
+        : h('span', { className: 'hs-small hs-muted' }, '当前提示词没有可用变量'),
     ),
   )
 }
@@ -11066,54 +12047,118 @@ const SKILL_CATEGORIES = [
   { id: 'talent', label: '人才', hint: '仅在人才详情页显示' },
   { id: 'job', label: '职位', hint: '仅在职位详情页显示' },
   { id: 'client', label: '公司', hint: '仅在公司详情页显示' },
+  { id: 'pipeline', label: '流程', hint: '仅在流程/寻访匹配中显示，可使用 job_json' },
 ]
 
-function newSkillTemplate() {
+function newSkillTemplate(category = 'common') {
+  const prompt = category === 'pipeline'
+    ? '对比给定的人才资料与职位资料完成分析，并输出 Markdown 正文。\n\n<talent>\n{{entity_json}}\n</talent>\n\n<job>\n{{job_json}}\n</job>\n\n<notes>\n{{notes}}\n</notes>\n\n今天：{{today}}'
+    : '根据以下资料完成处理，并输出 Markdown 正文。\n\n<entity>\n{{entity_json}}\n</entity>\n\n<notes>\n{{notes}}\n</notes>\n\n<source>\n{{source_text}}\n</source>\n\n<pipelines>\n{{pipelines}}\n</pipelines>\n\n<files>\n{{files}}\n</files>\n\n今天：{{today}}'
   return {
     id: `skill_${Date.now().toString(36)}`,
     title: '',
-    category: 'common',
+    category,
     description: '',
     destination: 'auto',
-    prompt: '根据以下资料完成处理，并输出 Markdown 正文。\n\n<entity>\n{{entity_json}}\n</entity>\n\n<notes>\n{{notes}}\n</notes>\n\n<source>\n{{source_text}}\n</source>\n\n<pipelines>\n{{pipelines}}\n</pipelines>\n\n<files>\n{{files}}\n</files>\n\n今天：{{today}}',
+    prompt,
   }
 }
 
-function SkillEditModal({ t, skill, busy, onSave, onDelete, onClose }) {
+function SkillEditModal({ api, t, skill, isNew, busy, onSave, onDelete, onClose, skillVars }) {
   const [draft, setDraft] = useState(() => ({ ...skill }))
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [confirmGenerate, setConfirmGenerate] = useState(false)
+  const [request, setRequest] = useState('')
+  const [generating, setGenerating] = useState(false)
+  const [generateError, setGenerateError] = useState('')
+  const [generated, setGenerated] = useState(false)
   const update = (patch) => setDraft((previous) => ({ ...previous, ...patch }))
-  const isNew = !skill.title
+  const category = ['common', 'talent', 'job', 'client', 'pipeline'].includes(draft.category) ? draft.category : 'common'
+  const vars = skillVars && Array.isArray(skillVars[category]) ? skillVars[category] : []
+  const close = () => { if (!busy && !generating) onClose() }
+  const changeCategory = (value) => {
+    const previousTemplate = newSkillTemplate(category).prompt
+    const previousPrompt = String(draft.prompt || '')
+    const patch = { category: value }
+    if (!previousPrompt.trim() || previousPrompt === previousTemplate) patch.prompt = newSkillTemplate(value).prompt
+    update(patch)
+  }
+  const defaultPrompt = newSkillTemplate(category).prompt
+  const hasEditableContent = Boolean(String(draft.title || '').trim() || String(draft.description || '').trim() || (String(draft.prompt || '').trim() && String(draft.prompt || '') !== defaultPrompt) || category !== 'common')
+  const requestGenerate = () => {
+    if (!request.trim() || generating) return
+    if (hasEditableContent) setConfirmGenerate(true)
+    else void generateDraft()
+  }
+  const generateDraft = async () => {
+    const text = request.trim()
+    if (!text || generating) return
+    setGenerating(true)
+    setGenerateError('')
+    try {
+      const result = await api.call('skills/draft', { description: text })
+      const next = result && result.skill
+      if (!next) throw new Error('AI 没有返回快捷技能草稿，请重试')
+      setDraft((previous) => ({ ...previous, ...next, id: previous.id || next.id, destination: previous.destination || next.destination || 'auto' }))
+      setGenerated(true)
+    } catch (error) {
+      setGenerateError(String(error.message || error))
+    } finally {
+      setGenerating(false)
+    }
+  }
   const modal = h(Modal, {
-    title: isNew ? '新建快捷技能' : '快捷技能详情', onClose, width: 700,
+    title: isNew ? '新建快捷技能' : '快捷技能详情', onClose: close, width: 700,
     footer: [
-      !isNew && onDelete ? h(Btn, { key: 'd', variant: 'danger', onClick: () => setConfirmDelete(true), disabled: busy }, '删除') : null,
-      h(Btn, { key: 'c', onClick: onClose, disabled: busy }, t('common.cancel')),
-      h(Btn, { key: 's', variant: 'primary', onClick: () => onSave(draft), disabled: busy || !String(draft.title || '').trim() }, busy ? '保存中…' : '保存更改'),
+      !isNew && onDelete ? h(Btn, { key: 'd', variant: 'danger', onClick: () => setConfirmDelete(true), disabled: busy || generating }, '删除') : null,
+      h(Btn, { key: 'c', onClick: close, disabled: busy || generating }, t('common.cancel')),
+      h(Btn, { key: 's', variant: 'primary', onClick: () => onSave(draft), disabled: busy || generating || !String(draft.title || '').trim() }, busy ? '保存中…' : '保存更改'),
     ].filter(Boolean),
   }, h('div', { className: 'hs-skill-editor' },
-    h('div', { className: 'hs-field' }, h('label', null, '名称'), h(Input, { value: draft.title || '', onChange: (value) => update({ title: value }), placeholder: '例如：推荐评语', autoFocus: true })),
-    h('div', { className: 'hs-field' }, h('label', null, '说明'), h(TextArea, { value: draft.description || '', onChange: (value) => update({ description: value }), rows: 2, placeholder: '这个快捷技能用来做什么' })),
+    isNew ? h('div', { className: 'hs-skill-draft' },
+      h('div', { className: 'hs-skill-draft-title' }, h(Icon, { name: 'sparkles', size: 14 }), h('strong', null, '描述需求，让 AI 生成快捷技能草稿')),
+      h(TextArea, {
+        value: request,
+        onChange: (value) => { setRequest(value); setGenerateError('') },
+        rows: 4,
+        maxLength: 4000,
+        disabled: generating,
+        placeholder: '例如：根据候选人的项目经历，提炼 3 个最有说服力的推荐亮点，每点附原文依据，并给出可追问的面试问题。',
+      }),
+      h('div', { className: 'hs-skill-draft-actions' },
+        generateError
+          ? h('span', { className: 'hs-small hs-error', title: generateError }, generateError)
+          : h('span', { className: 'hs-skill-draft-note' }, generated ? '草稿已生成，请在下方检查并微调；重新生成前会确认是否覆盖当前字段。' : '生成后仍可修改；如果已填写字段，重新生成前会确认。'),
+        h('span', { className: 'hs-spacer' }),
+        h(Btn, { size: 'small', variant: 'primary', icon: 'sparkles', onClick: requestGenerate, disabled: generating || !request.trim() }, generating ? '生成中…' : generated ? '重新生成' : 'AI 生成草稿'),
+      ),
+    ) : null,
+    h('div', { className: 'hs-field' }, h('label', null, '名称'), h(Input, { value: draft.title || '', onChange: (value) => update({ title: value }), placeholder: '例如：推荐评语', autoFocus: !isNew, disabled: generating })),
+    h('div', { className: 'hs-field' }, h('label', null, '说明'), h(TextArea, { value: draft.description || '', onChange: (value) => update({ description: value }), rows: 2, placeholder: '这个快捷技能用来做什么', disabled: generating })),
     h('div', { className: 'hs-grid', style: { gridTemplateColumns: '1fr 1fr' } },
-      h('div', { className: 'hs-field' }, h('label', null, '分类'), h(Select, { value: ['common', 'talent', 'job', 'client'].includes(draft.category) ? draft.category : 'common', onChange: (value) => update({ category: value }), options: SKILL_CATEGORIES.map((entry) => ({ value: entry.id, label: entry.label })) })),
-      h('div', { className: 'hs-field' }, h('label', null, '输出到'), h(Select, { value: draft.destination || 'auto', onChange: (value) => update({ destination: value }), options: [{ value: 'auto', label: '自动（按记录类型）' }, { value: 'record', label: '保存为 Skill 记录' }, { value: 'wiki', label: '写入公司档案' }] })),
+      h('div', { className: 'hs-field' }, h('label', null, '分类'), h(Select, { value: category, onChange: changeCategory, disabled: generating, options: SKILL_CATEGORIES.map((entry) => ({ value: entry.id, label: entry.label })) })),
+      h('div', { className: 'hs-field' }, h('label', null, '输出到'), h(Select, { value: draft.destination || 'auto', onChange: (value) => update({ destination: value }), disabled: generating, options: [{ value: 'auto', label: '自动（按记录类型）' }, { value: 'record', label: '保存为 Skill 记录' }, { value: 'wiki', label: '写入公司档案' }] })),
     ),
     h('details', { className: 'hs-skill-advanced' },
       h('summary', null, '高级设置'),
       h('div', { className: 'hs-col', style: { gap: 10, marginTop: 8 } },
-        h('div', { className: 'hs-field' }, h('label', null, '内部 ID'), h(Input, { value: draft.id || '', onChange: (value) => update({ id: value }), placeholder: t('settings.skillId') })),
-        h('div', { className: 'hs-field' }, h('label', null, '提示词'), h(TextArea, { value: draft.prompt || '', onChange: (value) => update({ prompt: value }), rows: 12, placeholder: t('settings.skillPrompt') })),
-        h('div', { className: 'hs-small hs-muted' }, t('settings.skillVars')),
+        h('div', { className: 'hs-field' }, h('label', null, '内部 ID'), h(Input, { value: draft.id || '', onChange: (value) => update({ id: value }), placeholder: t('settings.skillId'), disabled: generating })),
+        h('div', { className: 'hs-field' }, h('label', null, '提示词'), h(TextArea, { value: draft.prompt || '', onChange: (value) => update({ prompt: value }), rows: 12, placeholder: t('settings.skillPrompt'), disabled: generating })),
+        vars.length ? h('div', { className: 'hs-small hs-muted' }, `${t('settings.skillVars')}${vars.map((name) => `{{${name}}}`).join('、')}`) : null,
       ),
     ),
   ))
   return h('div', null, modal, confirmDelete ? h(Confirm, {
     title: '删除快捷技能', danger: true, t,
     onCancel: () => setConfirmDelete(false), onConfirm: () => onDelete(),
-  }, `确定删除「${draft.title || draft.id}」吗？`) : null)
+  }, `确定删除「${draft.title || draft.id}」吗？`) : null, confirmGenerate ? h(Confirm, {
+    title: 'AI 生成将覆盖当前字段', t,
+    onCancel: () => setConfirmGenerate(false),
+    onConfirm: () => { setConfirmGenerate(false); void generateDraft() },
+  }, '继续后，AI 会覆盖当前填写的名称、说明、分类和提示词。确定继续吗？') : null)
 }
 
-function SkillsEditor({ api, t, rules, onSaved }) {
+function SkillsEditor({ api, t, rules, onSaved, skillVars }) {
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(null)
   const toast = useToast()
@@ -11167,7 +12212,7 @@ function SkillsEditor({ api, t, rules, onSaved }) {
           : h('div', { className: 'hs-skill-empty' }, '暂无'),
       )
     }),
-    editing ? h(SkillEditModal, { t, skill: editing.skill, busy, onSave: saveSkill, onDelete: deleteSkill, onClose: () => setEditing(null) }) : null,
+    editing ? h(SkillEditModal, { api, t, skill: editing.skill, isNew: editing.index < 0, busy, skillVars, onSave: saveSkill, onDelete: deleteSkill, onClose: () => setEditing(null) }) : null,
   )
 }
 
@@ -11923,30 +12968,6 @@ function SettingsPanel({ api, t, bootstrap, onChanged, pickDirectory, section, o
               h(Btn, { size: 'small', variant: 'primary', onClick: () => saveSettings({ display: settings.display || {} }), disabled: busy }, t('detail.save')),
             ),
           ),
-          h(
-            'div',
-            { className: 'hs-card', style: { marginTop: 12 } },
-            h('h3', null, t('settings.aiGreetingTitle')),
-            h(
-              'div',
-              { className: 'hs-field' },
-              h('label', null, t('settings.aiGreeting')),
-              h(Input, {
-                value: display.aiGreeting || '',
-                onChange: (value) => setSettings((prev) => ({ ...prev, display: { ...(prev.display || {}), aiGreeting: value.slice(0, 80) } })),
-                placeholder: t('top.aiEmptyTitle'),
-                maxLength: 80,
-              }),
-              h('div', { className: 'hs-small hs-muted', style: { marginTop: 4 } }, t('settings.aiGreetingHint')),
-            ),
-            h(
-              'div',
-              { className: 'hs-row', style: { marginTop: 10 } },
-              h(Btn, { size: 'small', onClick: () => setSettings((prev) => ({ ...prev, display: { ...(prev.display || {}), aiGreeting: '' } })), disabled: busy || !display.aiGreeting }, t('settings.aiGreetingReset')),
-              h('span', { className: 'hs-spacer' }),
-              h(Btn, { size: 'small', variant: 'primary', onClick: () => saveSettings({ display: settings.display || {} }), disabled: busy }, t('detail.save')),
-            ),
-          ),
         )
       : null,
     (section === 'nav' || section === 'interface')
@@ -12052,8 +13073,9 @@ function SettingsPanel({ api, t, bootstrap, onChanged, pickDirectory, section, o
       : null,
     section === 'parseRules' ? h(SettingsSection, { title: '解析规则', sub: '解析规则由当前数据结构、字段说明、档案模板和标签目录共同决定。' }, h(ParseRulesPanel, { rules, onOpenSection })) : null,
     section === 'globalSkills' ? h(SettingsSection, { title: '全局 Skill', sub: '由 DeepSeek Harness 安装和管理，HireSynapse 只读取并展示当前可用的全局 Skill。' }, h(GlobalSkillsPanel, { api, t })) : null,
-    section === 'skills' ? h(SettingsSection, { title: t('settings.skills'), sub: t('settings.skillsHint') }, h(SkillsEditor, { api, t, rules, onSaved: afterRulesSaved })) : null,
-    section === 'prompts' ? h(SettingsSection, { title: '内置提示词', sub: '高级用户可调整解析、摘要、推荐等系统功能的内置提示词。' }, h('div', { className: 'hs-card' }, h(PromptEditor, { api, t, rules, onSaved: afterRulesSaved }))) : null,
+    section === 'skills' ? h(SettingsSection, { title: t('settings.skills'), sub: t('settings.skillsHint') }, h(SkillsEditor, { api, t, rules, onSaved: afterRulesSaved, skillVars: bootstrap.rules && bootstrap.rules.skillVars })) : null,
+    section === 'prompts' ? h(SettingsSection, { title: '内置提示词', sub: '高级用户可调整系统处理实际使用的提示词；下方会显示每个提示词的用途和可用变量。' }, h('div', { className: 'hs-card' }, h(PromptEditor, { api, t, rules, promptMeta: bootstrap.rules && bootstrap.rules.prompts, onSaved: afterRulesSaved }))) : null,
+    section === 'talentProfile' ? h(SettingsSection, { title: '人才档案排版', sub: '用于人才详情中重新排版简历；章节结构来自「档案内容模板 → 人才」。' }, h('div', { className: 'hs-card' }, h(PromptEditor, { api, t, rules, promptMeta: bootstrap.rules && bootstrap.rules.prompts, promptIds: ['profile_talent'], onSaved: afterRulesSaved }))) : null,
     section === 'fields' ? h(SettingsSection, { title: '字段与结构化数据', sub: '字段决定系统保存哪些核心信息；字段 ID 和类型可在高级字段选项中调整。' }, h(FieldsEditor, { api, t, rules, onSaved: afterRulesSaved })) : null,
     section === 'templates' ? h(SettingsSection, { title: '档案内容模板', sub: '配置人才、职位、公司的详情档案章节、目录分组和解析说明。' }, h(ContentTemplatesEditor, { api, t, rules, onSaved: afterRulesSaved })) : null,
     section === 'reports' ? h(SettingsSection, { title: '推荐报告' }, h(ReportsEditor, { api, t, rules, onSaved: afterRulesSaved })) : null,
@@ -12084,7 +13106,7 @@ function SettingsPanel({ api, t, bootstrap, onChanged, pickDirectory, section, o
 const SETTINGS_GROUPS = [
   { title: '工作台', items: ['source', 'manage', 'interface'] },
   { title: 'AI', items: ['ai', 'parseRules'] },
-  { title: '生成与输出', items: ['skills', 'globalSkills', 'reports'] },
+  { title: '生成与输出', items: ['skills', 'talentProfile', 'globalSkills', 'reports'] },
   { title: '数据结构', items: ['fields', 'templates', 'stages'] },
   { title: '字典', items: ['dicts'] },
   { title: '高级设置', items: ['prompts', 'identity', 'paths'] },
@@ -12100,6 +13122,7 @@ const SETTINGS_SECTION_LABELS = {
   fields: '字段与结构化数据',
   templates: '档案内容模板',
   skills: '快捷技能',
+  talentProfile: '人才档案排版',
   globalSkills: '全局 Skill',
   reports: '推荐报告',
   stages: '招聘流程',
@@ -12811,7 +13834,7 @@ function createChatBridge(ctx) {
   let dispose = null
   if (ctx && typeof ctx.inject === 'function') {
     try {
-      dispose = ctx.inject(['sessions', 'uiSession', 'uiWorkspace'], (child) => {
+      dispose = ctx.inject(['sessions', 'uiSession', 'uiWorkspace', 'workspaces'], (child) => {
         scope = child
         return () => {
           scope = undefined
@@ -12819,6 +13842,16 @@ function createChatBridge(ctx) {
       })
     } catch {
       dispose = null
+    }
+  }
+  const workspaceItems = () => {
+    try {
+      const source = (scope && scope.workspaces && scope.workspaces.list)
+        || (scope && scope.uiWorkspace && scope.uiWorkspace.workspaces && scope.uiWorkspace.workspaces.list)
+      const snapshot = source && typeof source.getSnapshot === 'function' ? source.getSnapshot() : null
+      return snapshot && Array.isArray(snapshot.items) ? snapshot.items : []
+    } catch {
+      return []
     }
   }
   return {
@@ -12834,12 +13867,34 @@ function createChatBridge(ctx) {
     },
     defaultChatWorkspace() {
       try {
-        const items = scope.uiWorkspace.workspaces.list.getSnapshot().items || []
-        const currentSessionId = scope.uiWorkspace.mainReference && scope.uiWorkspace.mainReference.sessionId
-        const current = currentSessionId && items.find((workspace) => Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(currentSessionId))
+        const items = workspaceItems()
+        const byId = (scope.sessions.list.getSnapshot() || {}).byId || {}
+        const mainSessionId = (scope.uiWorkspace && scope.uiWorkspace.mainReference && scope.uiWorkspace.mainReference.sessionId)
+          || Object.keys(byId).find((sessionId) => Boolean(byId[sessionId] && byId[sessionId].retainedBy && byId[sessionId].retainedBy.mainView))
+        const current = mainSessionId && items.find((workspace) => Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(mainSessionId))
         if (current) return current.workspaceId
         const preferred = items.find((workspace) => workspace.title === 'default-workspace' || /(?:^|\/)default-workspace$/.test(workspace.path || ''))
         return (preferred || items[0] || {}).workspaceId
+      } catch {
+        return ''
+      }
+    },
+    listWorkspaces() {
+      try {
+        return workspaceItems().map((workspace) => ({
+          id: workspace.workspaceId,
+          title: workspace.title || String(workspace.path || '').split('/').filter(Boolean).pop() || workspace.workspaceId,
+          path: workspace.path || '',
+        }))
+      } catch {
+        return []
+      }
+    },
+    workspaceOf(sessionId) {
+      try {
+        const items = workspaceItems()
+        const found = items.find((workspace) => Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(sessionId))
+        return found ? found.workspaceId : ''
       } catch {
         return ''
       }
@@ -12852,13 +13907,21 @@ function createChatBridge(ctx) {
         return ''
       }
     },
+    sessionHasMessages(sessionId) {
+      try {
+        const row = scope && scope.sessions.list.getSnapshot().byId[sessionId]
+        return row && typeof row.blank === 'boolean' ? row.blank === false : null
+      } catch {
+        return null
+      }
+    },
     async openChat({ workspaceId, sessionId, agentPreset }) {
       if (!scope) throw new Error('对话服务尚未就绪')
       if (!workspaceId && !sessionId) throw new Error('请先打开一个工作区')
-      const workspaces = scope.uiWorkspace.workspaces.list.getSnapshot().items
+      const workspaces = workspaceItems()
       if (workspaceId && !workspaces.some((workspace) => workspace.workspaceId === workspaceId)) throw new Error('请先打开一个工作区')
       const id = sessionId || (await scope.sessions.create({ workspaceId, ...(agentPreset ? { agentPreset } : {}) }))
-      const reference = scope.sessions.retain(id, { source: 'hiresynapse' })
+      const reference = scope.sessions.retain(id, { source: 'hiresynapse', facets: { conversation: true } })
       const ask = async (text) => {
         const binding = reference.binding || (reference.ready ? await reference.ready : null)
         const target = binding && binding.session
@@ -12978,11 +14041,14 @@ function writePinnedSkills(list) { try { localStorage.setItem(AGENT_QUICK_SKILLS
 function readChatHistory() {
   try { const value = JSON.parse(localStorage.getItem(CHAT_HISTORY) || '[]'); return Array.isArray(value) ? value : [] } catch { return [] }
 }
+function writeChatHistory(list) {
+  try { localStorage.setItem(CHAT_HISTORY, JSON.stringify(list.slice(0, 16))) } catch {}
+}
 function pushChatHistory(entry) {
   try {
     const list = readChatHistory().filter((item) => item.sessionId !== entry.sessionId)
     list.unshift(entry)
-    localStorage.setItem(CHAT_HISTORY, JSON.stringify(list.slice(0, 16)))
+    writeChatHistory(list)
   } catch {}
 }
 function isCompanyResearchSkill(skill) {
@@ -13089,7 +14155,97 @@ function GlobalSkillDialog({ t, busy, onClose, onSubmit }) {
   )
 }
 
-function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings }) {
+const CONTEXT_SECTION_LABEL_KEYS = {
+  fields: 'top.aiContextFields',
+  talentFields: 'top.aiContextTalentFields',
+  jobFields: 'top.aiContextJobFields',
+  pipelines: 'top.aiContextPipelines',
+  notes: 'top.aiContextNotes',
+  files: 'top.aiContextFiles',
+}
+
+function contextSectionLabel(t, key) {
+  const label = CONTEXT_SECTION_LABEL_KEYS[key]
+  return label ? t(label) : key
+}
+
+function contextSummaryLine(t, info) {
+  const parts = (info.sections || []).map((section) => `${contextSectionLabel(t, section.key)} ${section.count}`)
+  const base = parts.length ? parts.join(' · ') : t('top.aiContextBasicOnly')
+  return info.truncated ? `${base} · ${t('top.aiContextTruncatedShort')}` : base
+}
+
+function ContextDialog({ t, info, text, contextLabel, onClose }) {
+  const sections = info.sections || []
+  return h(Modal, {
+    title: t('top.aiContextDetailsTitle'),
+    onClose,
+    width: 640,
+    footer: [h(Btn, { key: 'close', onClick: onClose }, t('detail.cancel'))],
+  },
+    h('div', { className: 'hs-col', style: { gap: 12 } },
+      h('div', { className: 'hs-ai-context-dialog-head' },
+        h('div', { className: 'hs-ai-context-dialog-title' },
+          h('span', { className: 'hs-ai-context-label' }, contextLabel || info.pageType),
+          h('strong', null, info.title || ''),
+        ),
+        h('span', { className: 'hs-small hs-muted' }, [info.meta, t('top.aiContextChars', { n: info.chars })].filter(Boolean).join(' · ')),
+      ),
+      h('div', { className: 'hs-small hs-muted' }, t('top.aiContextDetailsHint')),
+      sections.length ? h('div', { className: 'hs-ai-context-sections' }, sections.map((section) => {
+        const inline = ['fields', 'talentFields', 'jobFields'].includes(section.key)
+        return h('section', { key: section.key, className: 'hs-ai-context-section' },
+          h('div', { className: 'hs-ai-context-section-head' },
+            h('strong', null, contextSectionLabel(t, section.key)),
+            h('span', { className: 'hs-ai-context-section-count' }, section.count),
+          ),
+          h('div', { className: 'hs-ai-context-section-items' },
+            inline
+              ? h('div', null, (section.items || []).join('、'))
+              : (section.items || []).map((item, index) => h('div', { key: index }, item)),
+          ),
+        )
+      })) : h('div', { className: 'hs-small hs-muted' }, t('top.aiContextBasicOnly')),
+      info.truncated ? h('div', { className: 'hs-ai-context-warn' }, t('top.aiContextTruncated')) : null,
+      text ? h('details', { className: 'hs-ai-context-raw' },
+        h('summary', null, t('top.aiContextShowRaw')),
+        h('pre', null, text),
+      ) : null,
+    ),
+  )
+}
+
+const CompanionSlotContext = React.createContext(null)
+
+function CompanionInputDock() {
+  const slot = React.useContext(CompanionSlotContext)
+  if (!slot) return null
+  const { t, contextInfo, contextNotice, contextTitle, contextSummary, openContext, quickSkills, skillsBusy, skillsError, skillBusy, openSkill } = slot
+  const showContext = Boolean(contextInfo || contextNotice)
+  const showSkills = skillsBusy || Boolean(skillsError) || quickSkills.length > 0
+  if (!showContext && !showSkills) return null
+  return h('div', { className: 'hs-ai-dock' },
+    showSkills ? h('div', { className: 'hs-ai-dock-skills' },
+      skillsBusy ? h('span', { className: 'hs-ai-dock-skill-note' }, t('top.aiSkillsLoading')) :
+        skillsError ? h('span', { className: 'hs-ai-dock-skill-note', title: skillsError }, t('top.aiSkillsError')) :
+          quickSkills.map((skill) => h('button', {
+            key: skill.name,
+            type: 'button',
+            className: 'hs-ai-dock-skill',
+            title: skill.description || skill.whenToUse || skill.name,
+            disabled: skillBusy,
+            onClick: () => openSkill(skill),
+          }, skill.name)),
+    ) : null,
+    showContext ? h('div', { className: 'hs-ai-dock-context' },
+      h('span', { className: 'hs-ai-context-label', title: contextTitle }, contextTitle),
+      h('span', { className: 'hs-ai-dock-summary', title: contextSummary }, contextSummary),
+      contextInfo ? h('button', { type: 'button', className: 'hs-ai-context-view', onClick: openContext }, t('top.aiContextView')) : null,
+    ) : null,
+  )
+}
+
+function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
   const pageKey = pageKeyOf(route)
   const [session, setSession] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -13105,39 +14261,92 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings 
   const [skillsError, setSkillsError] = useState('')
   const [pinnedSkills, setPinnedSkills] = useState(() => readPinnedSkills())
   const [skillPickerOpen, setSkillPickerOpen] = useState(false)
-  const [hasMessages, setHasMessages] = useState(false)
   const [skillDialog, setSkillDialog] = useState(null)
   const [skillBusy, setSkillBusy] = useState(false)
   const [agentPreset, setAgentPreset] = useState(readAgentPreset)
   const agentPresetRef = useRef(agentPreset)
   agentPresetRef.current = agentPreset
+  const [workspaceId, setWorkspaceId] = useState('')
   const [skillsRefresh, setSkillsRefresh] = useState(0)
   const [globalSkillDialog, setGlobalSkillDialog] = useState(false)
   const [globalSkillBusy, setGlobalSkillBusy] = useState(false)
-  const [historyOpen, setHistoryOpen] = useState(false)
+  const [menuAnchor, setMenuAnchor] = useState(null)
+  const [menuScreen, setMenuScreen] = useState('root')
   const [history, setHistory] = useState(() => readChatHistory())
   const [notice, setNotice] = useState('')
   const sessionRef = useRef(null)
   const pageRef = useRef(pageKey)
   const generationRef = useRef(0)
+  const contextRequestRef = useRef(0)
 
   const contextLabel = pagePayloadOf(route) ? (route.name === 'pipeline' ? t('nav.pipeline') : `${t(`nav.${route.type}`)}`) : ''
 
   const release = useCallback(() => {
+    contextRequestRef.current += 1
     const active = sessionRef.current
     sessionRef.current = null
     if (active) active.release()
   }, [])
 
   const [contextNotice, setContextNotice] = useState('')
+  const [contextInfo, setContextInfo] = useState(null)
+  const [contextText, setContextText] = useState('')
+  const [contextOpen, setContextOpen] = useState(false)
   const reportContext = useCallback(async (sessionId) => {
-    if (!sessionId) return
+    const page = pagePayloadOf(route)
+    const requestId = ++contextRequestRef.current
+    if (!sessionId) {
+      setContextInfo(null)
+      setContextText('')
+      return
+    }
     try {
-      const result = await api.call('ai/context', { sessionId, page: pagePayloadOf(route) })
-      setContextNotice(result && result.ok === false ? t('top.aiNoContext') : '')
-    } catch { setContextNotice(t('top.aiNoContext')) }
+      const result = await api.call('ai/context', { sessionId, page })
+      if (requestId !== contextRequestRef.current) return
+      if (result && result.ok !== false && result.summary) {
+        setContextNotice('')
+        setContextInfo(result.summary)
+        setContextText(String(result.text || ''))
+      } else if (result && result.ok !== false && !page) {
+        setContextNotice('')
+        setContextInfo(null)
+        setContextText('')
+      } else {
+        setContextNotice(t('top.aiNoContext'))
+        setContextInfo(null)
+        setContextText('')
+      }
+      setContextOpen(false)
+    } catch {
+      if (requestId !== contextRequestRef.current) return
+      setContextNotice(t('top.aiNoContext'))
+      setContextInfo(null)
+      setContextText('')
+      setContextOpen(false)
+    }
   }, [api, route, t])
   const refreshSkills = useCallback(() => setSkillsRefresh((value) => value + 1), [])
+  const rememberTask = useCallback((sessionId, titleOverride = '') => {
+    if (!sessionId) return
+    const existing = readChatHistory().find((item) => item.sessionId === sessionId)
+    const title = titleOverride || existing?.title || contextLabel || t('top.aiNew')
+    pushChatHistory({ sessionId, title, contextLabel, at: Date.now() })
+    setHistory(readChatHistory())
+  }, [contextLabel, t])
+  const pruneHistory = useCallback(() => {
+    const list = readChatHistory()
+    const kept = list.filter((entry) => {
+      if (!chat || typeof chat.sessionHasMessages !== 'function') return true
+      return chat.sessionHasMessages(entry.sessionId) !== false
+    })
+    if (kept.length !== list.length) {
+      writeChatHistory(kept)
+      setHistory(kept)
+    }
+  }, [chat])
+  const handleActivity = useCallback((active) => {
+    if (active && session && session.sessionId) rememberTask(session.sessionId)
+  }, [session, rememberTask])
 
   const start = useCallback(async (fresh = false, options = {}) => {
     if (!SessionProvider || typeof renderSlot !== 'function') { setError(t('top.aiUnsupported')); return null }
@@ -13151,16 +14360,13 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings 
       const saved = readChatSessions()
       const existing = options.sessionId || (fresh ? '' : saved[pageKey] || '')
       const requestedPreset = options.agentPreset || agentPresetRef.current || 'standard'
-      const workspaceId = chat.defaultChatWorkspace()
-      const opened = await chat.openChat({ workspaceId, sessionId: existing || undefined, agentPreset: existing ? undefined : requestedPreset })
+      const targetWorkspaceId = options.workspaceId || chat.defaultChatWorkspace()
+      const opened = await chat.openChat({ workspaceId: targetWorkspaceId, sessionId: existing || undefined, agentPreset: existing ? undefined : requestedPreset })
       if (generation !== generationRef.current) { opened.release(); return null }
       sessionRef.current = opened
       const sessions = readChatSessions(); sessions[pageKey] = opened.sessionId; writeChatSessions(sessions)
       setSession({ reference: opened.reference, sessionId: opened.sessionId, ask: opened.ask })
-      setHasMessages(false)
-      const title = options.title || contextLabel || t('top.aiNew')
-      pushChatHistory({ sessionId: opened.sessionId, title, contextLabel, at: Date.now() })
-      setHistory(readChatHistory())
+      setWorkspaceId(((existing && chat.workspaceOf && chat.workspaceOf(opened.sessionId)) || targetWorkspaceId))
       const nextPreset = existing ? (chat.presetOf ? chat.presetOf(opened.sessionId) : '') : requestedPreset
       if (AGENT_PRESETS.includes(nextPreset)) { setAgentPreset(nextPreset); writeAgentPreset(nextPreset) }
       await reportContext(opened.sessionId)
@@ -13171,6 +14377,11 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings 
   useEffect(() => {
     if (pageRef.current === pageKey) return
     pageRef.current = pageKey
+    contextRequestRef.current += 1
+    setContextInfo(null)
+    setContextText('')
+    setContextOpen(false)
+    setContextNotice('')
     // Each page has its own conversation. Do not carry the previous page's
     // transcript (and its DSH task list) into another page's Agent panel.
     void start(false)
@@ -13180,6 +14391,7 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings 
     void start(false)
     return () => {
       generationRef.current += 1
+      contextRequestRef.current += 1
       const active = sessionRef.current; sessionRef.current = null
       if (active) { try { api.call('ai/context/clear', { sessionId: active.sessionId }).catch(() => {}) } catch {} active.release() }
     }
@@ -13198,8 +14410,16 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings 
     return () => { cancelled = true }
   }, [api, session, skillsRefresh])
 
+  useEffect(() => {
+    if (!session) return undefined
+    pruneHistory()
+    const timer = setTimeout(pruneHistory, 1200)
+    return () => clearTimeout(timer)
+  }, [session, pruneHistory])
+
   const close = () => {
     generationRef.current += 1
+    contextRequestRef.current += 1
     const active = sessionRef.current; sessionRef.current = null
     if (active) { try { api.call('ai/context/clear', { sessionId: active.sessionId }).catch(() => {}) } catch {} active.release() }
     setSession(null)
@@ -13224,94 +14444,182 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings 
     if (!skill || skillBusy) return
     setSkillBusy(true); setError(''); setNotice('')
     try {
-      const opened = await start(true, { title: skill.name })
+      const opened = await start(true, { title: skill.name, workspaceId: workspaceId || undefined })
       if (!opened) return
       const prompt = buildSkillPrompt(skill, form, contextLabel, form.includeContext)
       await opened.ask(prompt)
       setSkillDialog(null)
-      setHasMessages(true)
+      rememberTask(opened.sessionId, skill.name)
       setNotice(t('top.aiTaskSent'))
     } catch (err) { setError(String(err.message || err)) } finally { setSkillBusy(false) }
   }
 
   const changeAgentPreset = (next) => {
     if (!AGENT_PRESETS.includes(next) || next === agentPreset || busy || skillBusy) return
-    void start(true, { title: t('top.aiNew'), agentPreset: next })
+    void start(true, { title: t('top.aiNew'), agentPreset: next, workspaceId: workspaceId || undefined })
   }
 
   const runCreateGlobalSkill = async (request) => {
     if (globalSkillBusy) return
     setGlobalSkillBusy(true); setError(''); setNotice('')
     try {
-      const opened = await start(true, { title: t('top.aiCreateGlobalSkill'), agentPreset: 'cordis' })
+      const opened = await start(true, { title: t('top.aiCreateGlobalSkill'), agentPreset: 'cordis', workspaceId: workspaceId || undefined })
       if (!opened) return
       await opened.ask(t('top.aiCreateGlobalSkillPrompt', { request }))
       setGlobalSkillDialog(false)
-      setHasMessages(true)
+      rememberTask(opened.sessionId, t('top.aiCreateGlobalSkill'))
       setNotice(t('top.aiCreateGlobalSkillStarted'))
     } catch (err) { setError(String(err.message || err)) } finally { setGlobalSkillBusy(false) }
   }
 
   const quickSkills = pinnedSkills.map((name) => skills.find((skill) => skill.name === name)).filter(Boolean).slice(0, 6)
-  const recent = history.slice(0, 8)
-  const greeting = String((settings && settings.display && settings.display.aiGreeting) || '').trim() || t('top.aiEmptyTitle')
+  const visibleHistory = chat && typeof chat.sessionHasMessages === 'function'
+    ? history.filter((entry) => chat.sessionHasMessages(entry.sessionId) !== false)
+    : history
+  const recent = visibleHistory.slice(0, 8)
+  const contextTitle = contextLabel ? `${contextLabel}${contextInfo && contextInfo.title ? ` · ${contextInfo.title}` : ''}` : t('app.title')
+  const contextSummary = contextNotice || (contextInfo ? contextSummaryLine(t, contextInfo) : (contextLabel ? t('top.aiContextLoading') : t('top.aiNoPageContext')))
   const togglePinned = (name) => { const next = pinnedSkills.includes(name) ? pinnedSkills.filter((item) => item !== name) : [...pinnedSkills, name]; setPinnedSkills(next); writePinnedSkills(next) }
+  const workspaces = chat && typeof chat.listWorkspaces === 'function' ? chat.listWorkspaces() : []
+  const closeMenu = useCallback(() => { setMenuAnchor(null); setMenuScreen('root') }, [])
+  const openMenu = (event) => {
+    if (menuAnchor) closeMenu()
+    else {
+      setMenuAnchor(event.currentTarget)
+      setMenuScreen('root')
+    }
+  }
+  const openNewTask = () => {
+    closeMenu()
+    void start(true, { title: t('top.aiNew'), workspaceId: workspaceId || undefined })
+  }
+  const selectWorkspace = (id) => {
+    if (!id || id === workspaceId) {
+      closeMenu()
+      return
+    }
+    closeMenu()
+    void start(true, { title: t('top.aiNew'), workspaceId: id })
+  }
+  const selectHistory = (id) => {
+    closeMenu()
+    void start(false, { sessionId: id })
+  }
+  const menuHeader = (title) => h('div', { className: 'hs-ai-menu-head' },
+    h('button', { type: 'button', className: 'hs-ai-menu-back', 'aria-label': t('top.aiMenuBack'), onClick: () => setMenuScreen('root') }, h(Icon, { name: 'chevronLeft', size: 14 })),
+    h('strong', null, title),
+  )
+  let menuBody = null
+  if (menuAnchor) {
+    if (menuScreen === 'root') {
+      menuBody = [
+        h('button', { key: 'new', type: 'button', className: 'hs-ai-menu-item', disabled: busy, onClick: openNewTask },
+          h(Icon, { name: 'plus', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiNew'))),
+        h('button', { key: 'history', type: 'button', className: 'hs-ai-menu-item', onClick: () => setMenuScreen('history') },
+          h(Icon, { name: 'clock', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiHistory')), h(Icon, { name: 'chevronRight', size: 13 })),
+        h('button', { key: 'skills', type: 'button', className: 'hs-ai-menu-item', onClick: () => setMenuScreen('skills') },
+          h(Icon, { name: 'sparkles', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiMenuSkills')), h(Icon, { name: 'chevronRight', size: 13 })),
+        h('button', { key: 'mode', type: 'button', className: 'hs-ai-menu-item', onClick: () => setMenuScreen('mode') },
+          h(Icon, { name: 'settings', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiMenuMode')), h(Icon, { name: 'chevronRight', size: 13 })),
+        h('button', { key: 'workspace', type: 'button', className: 'hs-ai-menu-item', onClick: () => setMenuScreen('workspace') },
+          h(Icon, { name: 'folder', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiMenuWorkspace')), h(Icon, { name: 'chevronRight', size: 13 })),
+      ]
+    } else if (menuScreen === 'history') {
+      menuBody = [
+        menuHeader(t('top.aiHistory')),
+        ...(visibleHistory.length
+          ? visibleHistory.slice(0, 16).map((item) => h('button', {
+            key: item.sessionId,
+            type: 'button',
+            className: cls('hs-ai-menu-item', session && session.sessionId === item.sessionId && 'is-active'),
+            onClick: () => selectHistory(item.sessionId),
+          }, h(Icon, { name: 'clock', size: 14 }), h('span', { className: 'hs-ai-menu-label' }, item.title || item.contextLabel || t('top.aiNew'))))
+          : [h('div', { key: 'empty', className: 'hs-ai-menu-empty' }, t('top.aiNoHistory'))]),
+      ]
+    } else if (menuScreen === 'skills') {
+      menuBody = [
+        menuHeader(t('top.aiMenuSkills')),
+        h('button', { type: 'button', className: 'hs-ai-menu-item', onClick: () => { closeMenu(); setSkillPickerOpen(true) } },
+          h(Icon, { name: 'sparkles', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiSkillsPick'))),
+        h('button', { type: 'button', className: 'hs-ai-menu-item', onClick: () => { closeMenu(); setGlobalSkillDialog(true) } },
+          h(Icon, { name: 'plus', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiSkillsCreateGlobal'))),
+        h('button', { type: 'button', className: 'hs-ai-menu-item', onClick: () => { closeMenu(); refreshSkills() } },
+          h(Icon, { name: 'refresh', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiSkillsRefresh'))),
+      ]
+    } else if (menuScreen === 'mode') {
+      menuBody = [
+        menuHeader(t('top.aiMenuMode')),
+        ...AGENT_PRESETS.map((preset) => h('button', {
+          key: preset,
+          type: 'button',
+          className: cls('hs-ai-menu-item', agentPreset === preset && 'is-active'),
+          disabled: busy || skillBusy,
+          title: preset === 'cordis' ? t('top.aiModeCreatorHint') : t('top.aiModeStandardHint'),
+          onClick: () => { closeMenu(); if (agentPreset !== preset) changeAgentPreset(preset) },
+        }, h(Icon, { name: preset === 'cordis' ? 'sparkles' : 'agent', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t(preset === 'cordis' ? 'top.aiModeCreator' : 'top.aiModeStandard')), agentPreset === preset ? h(Icon, { name: 'check', size: 14 }) : null)),
+      ]
+    } else if (menuScreen === 'workspace') {
+      menuBody = [
+        menuHeader(t('top.aiMenuWorkspace')),
+        h('div', { className: 'hs-ai-menu-note' }, t('top.aiMenuWorkspaceNote')),
+        ...(workspaces.length
+          ? workspaces.map((workspace) => h('button', {
+            key: workspace.id,
+            type: 'button',
+            className: cls('hs-ai-menu-item', workspaceId === workspace.id && 'is-active'),
+            title: workspace.path,
+            disabled: busy,
+            onClick: () => selectWorkspace(workspace.id),
+          }, h(Icon, { name: 'folder', size: 14 }), h('span', { className: 'hs-ai-menu-label' }, workspace.title), workspaceId === workspace.id ? h(Icon, { name: 'check', size: 14 }) : null))
+          : [h('div', { key: 'empty', className: 'hs-ai-menu-empty' }, t('top.aiMenuWorkspaceEmpty'))]),
+      ]
+    }
+  }
+
+  const dockContext = {
+    t,
+    contextInfo,
+    contextNotice,
+    contextTitle,
+    contextSummary,
+    openContext: () => setContextOpen(true),
+    quickSkills,
+    skillsBusy,
+    skillsError,
+    skillBusy,
+    openSkill: (skill) => setSkillDialog({ skill }),
+  }
 
   return h(
     'aside', { className: 'hs-aside hs-ai-shell', style: { '--hs-aside-width': `${width}px` } },
     h('div', { className: 'hs-resize', onPointerDown: onSplitDown, role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t('top.ai') }),
     h('div', { className: 'hs-ai-head' },
-      h('div', { className: 'hs-ai-brand' }, h('span', { className: 'hs-ai-brand-mark' }, h(AgentMark, { size: 18 })), h('div', null, h('strong', null, t('top.ai')), h('span', null, `${t('top.aiPowered')}${agentPreset === 'cordis' ? ` · ${t('top.aiModeCreator')}` : ''}`))),
+      h('div', { className: 'hs-ai-brand' },
+        h('span', { className: 'hs-ai-brand-mark' }, h(DeepSeekMark, { size: 22 })),
+        h('div', null, h('strong', null, t('top.ai')), h('span', null, agentPreset === 'cordis' ? t('top.aiModeCreator') : t('top.aiModeStandard'))),
+      ),
       h('span', { className: 'hs-spacer' }),
-      h(IconBtn, { name: 'clock', label: t('top.aiHistory'), onClick: () => setHistoryOpen((value) => !value), disabled: busy }),
-      h(IconBtn, { name: 'plus', label: t('top.aiNew'), onClick: () => start(true, { title: t('top.aiNew') }), disabled: busy }),
+      h(IconBtn, { name: 'moreVertical', label: t('top.aiMenu'), active: Boolean(menuAnchor), onClick: openMenu }),
       h(IconBtn, { name: 'close', label: t('top.aiClose'), onClick: close }),
     ),
-    historyOpen ? h('div', { className: 'hs-ai-history' }, h('div', { className: 'hs-ai-history-title' }, t('top.aiHistory')), recent.length ? recent.map((item) => h('button', { key: item.sessionId, type: 'button', className: cls('hs-ai-history-item', session && session.sessionId === item.sessionId && 'is-active'), onClick: () => { setHistoryOpen(false); void start(false, { sessionId: item.sessionId }) } }, h(Icon, { name: 'clock', size: 12 }), h('span', null, item.title || item.contextLabel || t('top.aiNew')))) : h('div', { className: 'hs-small hs-muted' }, t('top.aiNoHistory'))) : null,
-    h('div', { className: 'hs-ai-context' }, h('span', { className: 'hs-ai-context-label' }, contextLabel || t('app.title')), h('span', null, contextNotice || t('top.aiHint'))),
-    !hasMessages ? h('div', { className: 'hs-ai-hero' },
-      h('div', { className: 'hs-ai-hero-copy' }, h('strong', null, greeting), h('span', null, t('top.aiEmptyHint'))),
-      h('div', { className: 'hs-ai-modebar' },
-        h('span', { className: 'hs-ai-mode-label' }, t('top.aiMode')),
-        h('div', { className: 'hs-ai-mode-tabs', role: 'group', 'aria-label': t('top.aiMode') },
-          h('button', { type: 'button', className: cls('hs-ai-mode-tab', agentPreset === 'standard' && 'is-active'), 'aria-pressed': agentPreset === 'standard', disabled: busy || skillBusy, onClick: () => changeAgentPreset('standard') }, t('top.aiModeStandard')),
-          h('button', { type: 'button', className: cls('hs-ai-mode-tab', agentPreset === 'cordis' && 'is-active'), 'aria-pressed': agentPreset === 'cordis', disabled: busy || skillBusy, onClick: () => changeAgentPreset('cordis') }, t('top.aiModeCreator')),
-        ),
-        h('span', { className: 'hs-ai-mode-hint' }, agentPreset === 'cordis' ? t('top.aiModeCreatorHint') : t('top.aiModeStandardHint')),
-      ),
-      h('div', { className: 'hs-ai-skills-head' },
-        h('span', null, t('top.aiSkills')),
-        quickSkills.length ? h('span', { className: 'hs-ai-skill-count' }, quickSkills.length) : null,
-        h('span', { className: 'hs-spacer' }),
-        skills.length ? h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setSkillPickerOpen(true) }, t('top.aiSkillsManage')) : null,
-      ),
-      skillsError ? h('div', { className: 'hs-small hs-muted' }, `${t('top.aiSkillsError')} · ${skillsError}`) : null,
-      skillsBusy ? h('div', { className: 'hs-ai-skills-loading' }, h(Spinner, { size: 14 }), h('span', null, t('top.aiSkillsLoading'))) : null,
-      !skillsBusy && skills.length === 0 ? h('div', { className: 'hs-ai-skills-empty' }, h('span', null, t('top.aiSkillsEmpty')), h('span', { className: 'hs-small hs-muted' }, t('top.aiSkillsHint'))) : null,
-      !skillsBusy && skills.length > 0 && quickSkills.length === 0 ? h('div', { className: 'hs-ai-skills-empty hs-ai-skills-empty-rich' },
-        h('span', { className: 'hs-ai-skills-empty-mark' }, h(AgentMark, { size: 18 })),
-        h('div', { className: 'hs-ai-skills-empty-copy' }, h('strong', null, t('top.aiSkillsEmptyTitle')), h('span', null, t('top.aiSkillsEmptyHint', { n: skills.length }))),
-        h(Btn, { size: 'small', icon: 'plus', onClick: () => setSkillPickerOpen(true) }, t('top.aiSkillsAdd')),
-      ) : null,
-      h('div', { className: 'hs-ai-skill-grid' }, quickSkills.map((skill) => h('button', { key: skill.name, type: 'button', className: 'hs-ai-skill-card', onClick: () => setSkillDialog({ skill }), disabled: skillBusy }, h('span', { className: 'hs-ai-skill-icon' }, h(Icon, { name: 'sparkles', size: 13 })), h('span', { className: 'hs-ai-skill-copy' }, h('strong', null, skill.name), h('span', null, skill.description || skill.whenToUse || 'DSH 技能')), h('span', { className: 'hs-ai-skill-badge' }, 'DSH')))),
-      !skillsBusy && skills.length ? h('div', { className: 'hs-ai-skills-foot' },
-        h('span', null, t('top.aiSkillsFooter', { n: skills.length })),
-        h('span', { className: 'hs-spacer' }),
-        h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setGlobalSkillDialog(true) }, t('top.aiSkillsCreateGlobal')),
-      ) : null,
-      h('div', { className: 'hs-ai-hero-line' }),
-    ) : h('div', { className: 'hs-ai-active-skills' }, h('span', { className: 'hs-ai-active-label' }, t('top.aiSkills')), quickSkills.slice(0, 3).map((skill) => h('button', { key: skill.name, type: 'button', className: 'hs-ai-mini-skill', onClick: () => setSkillDialog({ skill }), disabled: skillBusy }, skill.name)), h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setSkillPickerOpen(true) }, skills.length ? t('top.aiSkillsPick') : ''), null),
     notice ? h('div', { className: 'hs-ai-notice' }, notice) : null,
     h('div', { className: 'hs-ai-chat-body' },
       error
         ? h('div', { className: 'hs-empty' }, h('div', { className: 'hs-error' }, error), h(Btn, { size: 'small', onClick: () => start(false) }, t('app.retry')))
         : busy || !session || !SessionProvider || typeof renderSlot !== 'function'
           ? h('div', { className: 'hs-empty' }, h(Spinner, { size: 18 }), h('span', { className: 'hs-muted hs-small' }, t('top.aiLoading')))
-          : h('div', { className: 'hs-aside-slot' }, h(SessionProvider, { session: session.reference, key: session.sessionId }, renderSlot('hiresynapse.chat', { onActivity: setHasMessages }))),
+          : h('div', { className: 'hs-aside-slot' },
+            h(SessionProvider, { session: session.reference, key: session.sessionId },
+              h(CompanionSlotContext.Provider, { value: dockContext },
+                renderSlot('hiresynapse.chat', { onActivity: handleActivity }),
+              ),
+            )),
     ),
+    menuAnchor ? h(Popover, { anchor: menuAnchor, onClose: closeMenu, width: 260, align: 'right' }, h('div', { className: 'hs-ai-menu' }, menuBody)) : null,
     skillPickerOpen ? h(SkillPickerDialog, { skills, pinned: pinnedSkills, t, onClose: () => setSkillPickerOpen(false), onTogglePin: togglePinned, onRefresh: refreshSkills, refreshing: skillsBusy, onCreateGlobalSkill: () => { setSkillPickerOpen(false); setGlobalSkillDialog(true) }, onPick: (skill) => { setSkillPickerOpen(false); setSkillDialog({ skill }) } }) : null,
     skillDialog ? h(SkillTaskDialog, { skill: skillDialog.skill, t, contextLabel, busy: skillBusy, onCancel: () => { if (!skillBusy) setSkillDialog(null) }, onSubmit: runSkill }) : null,
     globalSkillDialog ? h(GlobalSkillDialog, { t, busy: globalSkillBusy, onClose: () => { if (!globalSkillBusy) setGlobalSkillDialog(false) }, onSubmit: runCreateGlobalSkill }) : null,
+    contextOpen && contextInfo ? h(ContextDialog, { t, info: contextInfo, text: contextText, contextLabel, onClose: () => setContextOpen(false) }) : null,
   )
 }
 
@@ -13615,7 +14923,7 @@ function PanelShell(props) {
           : null,
         h('div', { className: 'hs-main' }, h('div', { className: 'hs-content' }, content)),
         companionOpen && connected
-          ? h(Companion, { api, t, chat, SessionProvider, renderSlot, route, settings: data.settings })
+          ? h(Companion, { api, t, chat, SessionProvider, renderSlot, route })
           : null,
       ),
       h(Toasts, { toasts }),
@@ -13698,7 +15006,11 @@ function apply(ctx) {
       ),
     )
     const offChat = ctx.slots.inject('hiresynapse.chat', () => ctx.slots.register({ name: 'hiresynapse.chat' }, NativeConversation))
+    const offInputDock = ctx.slots.inject('conversation.input.dock', () =>
+      ctx.slots.register({ name: 'conversation.input.dock', id: 'hiresynapse-context', order: 40 }, CompanionInputDock),
+    )
     return () => {
+      offInputDock()
       offChat()
       offMain()
       offSidebar()
