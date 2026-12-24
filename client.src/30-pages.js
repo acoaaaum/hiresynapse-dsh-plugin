@@ -1165,11 +1165,16 @@ function useFullRules(api) {
   return { rules, setRules, error, reload: load }
 }
 
-function PromptEditor({ api, t, rules, onSaved }) {
-  const [promptId, setPromptId] = useState('parse')
+const SYSTEM_PROMPT_IDS = ['parse', 'import', 'tagging']
+
+function PromptEditor({ api, t, rules, promptMeta, promptIds = SYSTEM_PROMPT_IDS, onSaved }) {
+  const [promptId, setPromptId] = useState(promptIds[0] || '')
   const [draft, setDraft] = useState(rules.prompts[promptId] ? rules.prompts[promptId].text : '')
   const toast = useToast()
   const [saving, setSaving] = useState(false)
+  useEffect(() => {
+    if (!promptIds.includes(promptId)) setPromptId(promptIds[0] || '')
+  }, [promptId, promptIds.join('|')])
   useEffect(() => {
     setDraft(rules.prompts[promptId] ? rules.prompts[promptId].text : '')
   }, [promptId, rules])
@@ -1188,23 +1193,27 @@ function PromptEditor({ api, t, rules, onSaved }) {
       setSaving(false)
     }
   }
-  const vars = ['document', 'file_name', 'path_hint', 'today', 'dictionaries', 'entity_json', 'job_json', 'notes', 'pipelines', 'taxonomy', 'type', 'source_text']
+  const meta = (promptMeta && promptMeta[promptId]) || {}
+  const vars = Array.isArray(meta.vars) ? meta.vars : []
   return h(
     'div',
     null,
     h(
       'div',
       { className: 'hs-row', style: { marginBottom: 8 } },
-      h(Select, { value: promptId, onChange: setPromptId, options: Object.entries(rules.prompts).map(([id, prompt]) => ({ value: id, label: prompt.title || id })), className: 'is-small' }),
+      h(Select, { value: promptId, onChange: setPromptId, options: Object.entries(rules.prompts).filter(([id]) => promptIds.includes(id)).map(([id, prompt]) => ({ value: id, label: prompt.title || id })), className: 'is-small' }),
       h('span', { className: 'hs-spacer' }),
       h(Btn, { size: 'small', variant: 'primary', onClick: save, disabled: saving }, t('detail.save')),
     ),
+    meta.usage ? h('div', { className: 'hs-small hs-muted', style: { marginBottom: 8 } }, meta.usage) : null,
     h(TextArea, { value: draft, onChange: setDraft, rows: 16, style: { minHeight: 320 } }),
     h(
       'div',
       { className: 'hs-row hs-wrap', style: { marginTop: 6 } },
       h('span', { className: 'hs-tiny hs-muted' }, t('settings.promptVars')),
-      vars.map((name) => h('span', { key: name, className: 'hs-token', onClick: () => setDraft((prev) => `${prev}{{${name}}}`) }, `{{${name}}}`)),
+      vars.length
+        ? vars.map((name) => h('span', { key: name, className: 'hs-token', onClick: () => setDraft((prev) => `${prev}{{${name}}}`) }, `{{${name}}}`))
+        : h('span', { className: 'hs-small hs-muted' }, '当前提示词没有可用变量'),
     ),
   )
 }
@@ -1214,54 +1223,118 @@ const SKILL_CATEGORIES = [
   { id: 'talent', label: '人才', hint: '仅在人才详情页显示' },
   { id: 'job', label: '职位', hint: '仅在职位详情页显示' },
   { id: 'client', label: '公司', hint: '仅在公司详情页显示' },
+  { id: 'pipeline', label: '流程', hint: '仅在流程/寻访匹配中显示，可使用 job_json' },
 ]
 
-function newSkillTemplate() {
+function newSkillTemplate(category = 'common') {
+  const prompt = category === 'pipeline'
+    ? '对比给定的人才资料与职位资料完成分析，并输出 Markdown 正文。\n\n<talent>\n{{entity_json}}\n</talent>\n\n<job>\n{{job_json}}\n</job>\n\n<notes>\n{{notes}}\n</notes>\n\n今天：{{today}}'
+    : '根据以下资料完成处理，并输出 Markdown 正文。\n\n<entity>\n{{entity_json}}\n</entity>\n\n<notes>\n{{notes}}\n</notes>\n\n<source>\n{{source_text}}\n</source>\n\n<pipelines>\n{{pipelines}}\n</pipelines>\n\n<files>\n{{files}}\n</files>\n\n今天：{{today}}'
   return {
     id: `skill_${Date.now().toString(36)}`,
     title: '',
-    category: 'common',
+    category,
     description: '',
     destination: 'auto',
-    prompt: '根据以下资料完成处理，并输出 Markdown 正文。\n\n<entity>\n{{entity_json}}\n</entity>\n\n<notes>\n{{notes}}\n</notes>\n\n<source>\n{{source_text}}\n</source>\n\n<pipelines>\n{{pipelines}}\n</pipelines>\n\n<files>\n{{files}}\n</files>\n\n今天：{{today}}',
+    prompt,
   }
 }
 
-function SkillEditModal({ t, skill, busy, onSave, onDelete, onClose }) {
+function SkillEditModal({ api, t, skill, isNew, busy, onSave, onDelete, onClose, skillVars }) {
   const [draft, setDraft] = useState(() => ({ ...skill }))
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [confirmGenerate, setConfirmGenerate] = useState(false)
+  const [request, setRequest] = useState('')
+  const [generating, setGenerating] = useState(false)
+  const [generateError, setGenerateError] = useState('')
+  const [generated, setGenerated] = useState(false)
   const update = (patch) => setDraft((previous) => ({ ...previous, ...patch }))
-  const isNew = !skill.title
+  const category = ['common', 'talent', 'job', 'client', 'pipeline'].includes(draft.category) ? draft.category : 'common'
+  const vars = skillVars && Array.isArray(skillVars[category]) ? skillVars[category] : []
+  const close = () => { if (!busy && !generating) onClose() }
+  const changeCategory = (value) => {
+    const previousTemplate = newSkillTemplate(category).prompt
+    const previousPrompt = String(draft.prompt || '')
+    const patch = { category: value }
+    if (!previousPrompt.trim() || previousPrompt === previousTemplate) patch.prompt = newSkillTemplate(value).prompt
+    update(patch)
+  }
+  const defaultPrompt = newSkillTemplate(category).prompt
+  const hasEditableContent = Boolean(String(draft.title || '').trim() || String(draft.description || '').trim() || (String(draft.prompt || '').trim() && String(draft.prompt || '') !== defaultPrompt) || category !== 'common')
+  const requestGenerate = () => {
+    if (!request.trim() || generating) return
+    if (hasEditableContent) setConfirmGenerate(true)
+    else void generateDraft()
+  }
+  const generateDraft = async () => {
+    const text = request.trim()
+    if (!text || generating) return
+    setGenerating(true)
+    setGenerateError('')
+    try {
+      const result = await api.call('skills/draft', { description: text })
+      const next = result && result.skill
+      if (!next) throw new Error('AI 没有返回快捷技能草稿，请重试')
+      setDraft((previous) => ({ ...previous, ...next, id: previous.id || next.id, destination: previous.destination || next.destination || 'auto' }))
+      setGenerated(true)
+    } catch (error) {
+      setGenerateError(String(error.message || error))
+    } finally {
+      setGenerating(false)
+    }
+  }
   const modal = h(Modal, {
-    title: isNew ? '新建快捷技能' : '快捷技能详情', onClose, width: 700,
+    title: isNew ? '新建快捷技能' : '快捷技能详情', onClose: close, width: 700,
     footer: [
-      !isNew && onDelete ? h(Btn, { key: 'd', variant: 'danger', onClick: () => setConfirmDelete(true), disabled: busy }, '删除') : null,
-      h(Btn, { key: 'c', onClick: onClose, disabled: busy }, t('common.cancel')),
-      h(Btn, { key: 's', variant: 'primary', onClick: () => onSave(draft), disabled: busy || !String(draft.title || '').trim() }, busy ? '保存中…' : '保存更改'),
+      !isNew && onDelete ? h(Btn, { key: 'd', variant: 'danger', onClick: () => setConfirmDelete(true), disabled: busy || generating }, '删除') : null,
+      h(Btn, { key: 'c', onClick: close, disabled: busy || generating }, t('common.cancel')),
+      h(Btn, { key: 's', variant: 'primary', onClick: () => onSave(draft), disabled: busy || generating || !String(draft.title || '').trim() }, busy ? '保存中…' : '保存更改'),
     ].filter(Boolean),
   }, h('div', { className: 'hs-skill-editor' },
-    h('div', { className: 'hs-field' }, h('label', null, '名称'), h(Input, { value: draft.title || '', onChange: (value) => update({ title: value }), placeholder: '例如：推荐评语', autoFocus: true })),
-    h('div', { className: 'hs-field' }, h('label', null, '说明'), h(TextArea, { value: draft.description || '', onChange: (value) => update({ description: value }), rows: 2, placeholder: '这个快捷技能用来做什么' })),
+    isNew ? h('div', { className: 'hs-skill-draft' },
+      h('div', { className: 'hs-skill-draft-title' }, h(Icon, { name: 'sparkles', size: 14 }), h('strong', null, '描述需求，让 AI 生成快捷技能草稿')),
+      h(TextArea, {
+        value: request,
+        onChange: (value) => { setRequest(value); setGenerateError('') },
+        rows: 4,
+        maxLength: 4000,
+        disabled: generating,
+        placeholder: '例如：根据候选人的项目经历，提炼 3 个最有说服力的推荐亮点，每点附原文依据，并给出可追问的面试问题。',
+      }),
+      h('div', { className: 'hs-skill-draft-actions' },
+        generateError
+          ? h('span', { className: 'hs-small hs-error', title: generateError }, generateError)
+          : h('span', { className: 'hs-skill-draft-note' }, generated ? '草稿已生成，请在下方检查并微调；重新生成前会确认是否覆盖当前字段。' : '生成后仍可修改；如果已填写字段，重新生成前会确认。'),
+        h('span', { className: 'hs-spacer' }),
+        h(Btn, { size: 'small', variant: 'primary', icon: 'sparkles', onClick: requestGenerate, disabled: generating || !request.trim() }, generating ? '生成中…' : generated ? '重新生成' : 'AI 生成草稿'),
+      ),
+    ) : null,
+    h('div', { className: 'hs-field' }, h('label', null, '名称'), h(Input, { value: draft.title || '', onChange: (value) => update({ title: value }), placeholder: '例如：推荐评语', autoFocus: !isNew, disabled: generating })),
+    h('div', { className: 'hs-field' }, h('label', null, '说明'), h(TextArea, { value: draft.description || '', onChange: (value) => update({ description: value }), rows: 2, placeholder: '这个快捷技能用来做什么', disabled: generating })),
     h('div', { className: 'hs-grid', style: { gridTemplateColumns: '1fr 1fr' } },
-      h('div', { className: 'hs-field' }, h('label', null, '分类'), h(Select, { value: ['common', 'talent', 'job', 'client'].includes(draft.category) ? draft.category : 'common', onChange: (value) => update({ category: value }), options: SKILL_CATEGORIES.map((entry) => ({ value: entry.id, label: entry.label })) })),
-      h('div', { className: 'hs-field' }, h('label', null, '输出到'), h(Select, { value: draft.destination || 'auto', onChange: (value) => update({ destination: value }), options: [{ value: 'auto', label: '自动（按记录类型）' }, { value: 'record', label: '保存为 Skill 记录' }, { value: 'wiki', label: '写入公司档案' }] })),
+      h('div', { className: 'hs-field' }, h('label', null, '分类'), h(Select, { value: category, onChange: changeCategory, disabled: generating, options: SKILL_CATEGORIES.map((entry) => ({ value: entry.id, label: entry.label })) })),
+      h('div', { className: 'hs-field' }, h('label', null, '输出到'), h(Select, { value: draft.destination || 'auto', onChange: (value) => update({ destination: value }), disabled: generating, options: [{ value: 'auto', label: '自动（按记录类型）' }, { value: 'record', label: '保存为 Skill 记录' }, { value: 'wiki', label: '写入公司档案' }] })),
     ),
     h('details', { className: 'hs-skill-advanced' },
       h('summary', null, '高级设置'),
       h('div', { className: 'hs-col', style: { gap: 10, marginTop: 8 } },
-        h('div', { className: 'hs-field' }, h('label', null, '内部 ID'), h(Input, { value: draft.id || '', onChange: (value) => update({ id: value }), placeholder: t('settings.skillId') })),
-        h('div', { className: 'hs-field' }, h('label', null, '提示词'), h(TextArea, { value: draft.prompt || '', onChange: (value) => update({ prompt: value }), rows: 12, placeholder: t('settings.skillPrompt') })),
-        h('div', { className: 'hs-small hs-muted' }, t('settings.skillVars')),
+        h('div', { className: 'hs-field' }, h('label', null, '内部 ID'), h(Input, { value: draft.id || '', onChange: (value) => update({ id: value }), placeholder: t('settings.skillId'), disabled: generating })),
+        h('div', { className: 'hs-field' }, h('label', null, '提示词'), h(TextArea, { value: draft.prompt || '', onChange: (value) => update({ prompt: value }), rows: 12, placeholder: t('settings.skillPrompt'), disabled: generating })),
+        vars.length ? h('div', { className: 'hs-small hs-muted' }, `${t('settings.skillVars')}${vars.map((name) => `{{${name}}}`).join('、')}`) : null,
       ),
     ),
   ))
   return h('div', null, modal, confirmDelete ? h(Confirm, {
     title: '删除快捷技能', danger: true, t,
     onCancel: () => setConfirmDelete(false), onConfirm: () => onDelete(),
-  }, `确定删除「${draft.title || draft.id}」吗？`) : null)
+  }, `确定删除「${draft.title || draft.id}」吗？`) : null, confirmGenerate ? h(Confirm, {
+    title: 'AI 生成将覆盖当前字段', t,
+    onCancel: () => setConfirmGenerate(false),
+    onConfirm: () => { setConfirmGenerate(false); void generateDraft() },
+  }, '继续后，AI 会覆盖当前填写的名称、说明、分类和提示词。确定继续吗？') : null)
 }
 
-function SkillsEditor({ api, t, rules, onSaved }) {
+function SkillsEditor({ api, t, rules, onSaved, skillVars }) {
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(null)
   const toast = useToast()
@@ -1315,7 +1388,7 @@ function SkillsEditor({ api, t, rules, onSaved }) {
           : h('div', { className: 'hs-skill-empty' }, '暂无'),
       )
     }),
-    editing ? h(SkillEditModal, { t, skill: editing.skill, busy, onSave: saveSkill, onDelete: deleteSkill, onClose: () => setEditing(null) }) : null,
+    editing ? h(SkillEditModal, { api, t, skill: editing.skill, isNew: editing.index < 0, busy, skillVars, onSave: saveSkill, onDelete: deleteSkill, onClose: () => setEditing(null) }) : null,
   )
 }
 
@@ -2071,30 +2144,6 @@ function SettingsPanel({ api, t, bootstrap, onChanged, pickDirectory, section, o
               h(Btn, { size: 'small', variant: 'primary', onClick: () => saveSettings({ display: settings.display || {} }), disabled: busy }, t('detail.save')),
             ),
           ),
-          h(
-            'div',
-            { className: 'hs-card', style: { marginTop: 12 } },
-            h('h3', null, t('settings.aiGreetingTitle')),
-            h(
-              'div',
-              { className: 'hs-field' },
-              h('label', null, t('settings.aiGreeting')),
-              h(Input, {
-                value: display.aiGreeting || '',
-                onChange: (value) => setSettings((prev) => ({ ...prev, display: { ...(prev.display || {}), aiGreeting: value.slice(0, 80) } })),
-                placeholder: t('top.aiEmptyTitle'),
-                maxLength: 80,
-              }),
-              h('div', { className: 'hs-small hs-muted', style: { marginTop: 4 } }, t('settings.aiGreetingHint')),
-            ),
-            h(
-              'div',
-              { className: 'hs-row', style: { marginTop: 10 } },
-              h(Btn, { size: 'small', onClick: () => setSettings((prev) => ({ ...prev, display: { ...(prev.display || {}), aiGreeting: '' } })), disabled: busy || !display.aiGreeting }, t('settings.aiGreetingReset')),
-              h('span', { className: 'hs-spacer' }),
-              h(Btn, { size: 'small', variant: 'primary', onClick: () => saveSettings({ display: settings.display || {} }), disabled: busy }, t('detail.save')),
-            ),
-          ),
         )
       : null,
     (section === 'nav' || section === 'interface')
@@ -2200,8 +2249,9 @@ function SettingsPanel({ api, t, bootstrap, onChanged, pickDirectory, section, o
       : null,
     section === 'parseRules' ? h(SettingsSection, { title: '解析规则', sub: '解析规则由当前数据结构、字段说明、档案模板和标签目录共同决定。' }, h(ParseRulesPanel, { rules, onOpenSection })) : null,
     section === 'globalSkills' ? h(SettingsSection, { title: '全局 Skill', sub: '由 DeepSeek Harness 安装和管理，HireSynapse 只读取并展示当前可用的全局 Skill。' }, h(GlobalSkillsPanel, { api, t })) : null,
-    section === 'skills' ? h(SettingsSection, { title: t('settings.skills'), sub: t('settings.skillsHint') }, h(SkillsEditor, { api, t, rules, onSaved: afterRulesSaved })) : null,
-    section === 'prompts' ? h(SettingsSection, { title: '内置提示词', sub: '高级用户可调整解析、摘要、推荐等系统功能的内置提示词。' }, h('div', { className: 'hs-card' }, h(PromptEditor, { api, t, rules, onSaved: afterRulesSaved }))) : null,
+    section === 'skills' ? h(SettingsSection, { title: t('settings.skills'), sub: t('settings.skillsHint') }, h(SkillsEditor, { api, t, rules, onSaved: afterRulesSaved, skillVars: bootstrap.rules && bootstrap.rules.skillVars })) : null,
+    section === 'prompts' ? h(SettingsSection, { title: '内置提示词', sub: '高级用户可调整系统处理实际使用的提示词；下方会显示每个提示词的用途和可用变量。' }, h('div', { className: 'hs-card' }, h(PromptEditor, { api, t, rules, promptMeta: bootstrap.rules && bootstrap.rules.prompts, onSaved: afterRulesSaved }))) : null,
+    section === 'talentProfile' ? h(SettingsSection, { title: '人才档案排版', sub: '用于人才详情中重新排版简历；章节结构来自「档案内容模板 → 人才」。' }, h('div', { className: 'hs-card' }, h(PromptEditor, { api, t, rules, promptMeta: bootstrap.rules && bootstrap.rules.prompts, promptIds: ['profile_talent'], onSaved: afterRulesSaved }))) : null,
     section === 'fields' ? h(SettingsSection, { title: '字段与结构化数据', sub: '字段决定系统保存哪些核心信息；字段 ID 和类型可在高级字段选项中调整。' }, h(FieldsEditor, { api, t, rules, onSaved: afterRulesSaved })) : null,
     section === 'templates' ? h(SettingsSection, { title: '档案内容模板', sub: '配置人才、职位、公司的详情档案章节、目录分组和解析说明。' }, h(ContentTemplatesEditor, { api, t, rules, onSaved: afterRulesSaved })) : null,
     section === 'reports' ? h(SettingsSection, { title: '推荐报告' }, h(ReportsEditor, { api, t, rules, onSaved: afterRulesSaved })) : null,
@@ -2232,7 +2282,7 @@ function SettingsPanel({ api, t, bootstrap, onChanged, pickDirectory, section, o
 const SETTINGS_GROUPS = [
   { title: '工作台', items: ['source', 'manage', 'interface'] },
   { title: 'AI', items: ['ai', 'parseRules'] },
-  { title: '生成与输出', items: ['skills', 'globalSkills', 'reports'] },
+  { title: '生成与输出', items: ['skills', 'talentProfile', 'globalSkills', 'reports'] },
   { title: '数据结构', items: ['fields', 'templates', 'stages'] },
   { title: '字典', items: ['dicts'] },
   { title: '高级设置', items: ['prompts', 'identity', 'paths'] },
@@ -2248,6 +2298,7 @@ const SETTINGS_SECTION_LABELS = {
   fields: '字段与结构化数据',
   templates: '档案内容模板',
   skills: '快捷技能',
+  talentProfile: '人才档案排版',
   globalSkills: '全局 Skill',
   reports: '推荐报告',
   stages: '招聘流程',

@@ -388,17 +388,28 @@ function NotesPanel({ api, t, scopeType, scopeId, notes, onChanged, hideTitle = 
   )
 }
 
-function AiPanel({ api, t, scopeType, scopeId, kinds, outputs, onChanged }) {
-  const [kind, setKind] = useState(kinds[0])
+function AiPanel({ api, t, scopeType, scopeId, skills, outputs, onChanged }) {
+  const [skillId, setSkillId] = useState(skills[0] ? skills[0].id : '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [confirmOutput, setConfirmOutput] = useState(null)
   const toast = useToast()
+  const skill = skills.find((entry) => entry.id === skillId) || null
+  useEffect(() => {
+    if (skills.some((entry) => entry.id === skillId)) return
+    setSkillId(skills[0] ? skills[0].id : '')
+  }, [skills, skillId])
+  const skillLabel = (id) => {
+    const found = skills.find((entry) => entry.id === id)
+    if (found) return found.title || found.id
+    return UI.aiLabels[id] ? t(UI.aiLabels[id]) : id
+  }
   const generate = async () => {
+    if (!skillId) return
     setBusy(true)
     setError('')
     try {
-      await api.call('ai/generate', { scopeType, scopeId, kind })
+      await api.call('ai/generate', { scopeType, scopeId, kind: skillId })
       await onChanged()
     } catch (err) {
       setError(String(err.message || err))
@@ -418,16 +429,23 @@ function AiPanel({ api, t, scopeType, scopeId, kinds, outputs, onChanged }) {
     void copyText(output.content)
     toast(t('detail.copied'))
   }
+  if (!skills.length) {
+    return h('div', { className: 'hs-card' },
+      h('h3', null, t('detail.skill')),
+      h('div', { className: 'hs-empty-small' }, '还没有流程快捷技能。请到「设置 → 快捷技能」新建，并把分类选为「流程」。'),
+    )
+  }
   return h(
     'div',
     { className: 'hs-card' },
-    h('h3', null, t('detail.ai')),
+    h('h3', null, t('detail.skill')),
     h(
       'div',
       { className: 'hs-row', style: { marginBottom: 10 } },
-      h(Select, { value: kind, onChange: setKind, options: kinds.map((entry) => ({ value: entry, label: t(UI.aiLabels[entry] || entry) })), className: 'is-small' }),
-      h(Btn, { size: 'small', variant: 'primary', icon: 'sparkles', onClick: generate, disabled: busy }, busy ? t('detail.generating') : t('detail.generate')),
+      h(Select, { value: skillId, onChange: setSkillId, options: skills.map((entry) => ({ value: entry.id, label: entry.title || entry.id })), className: 'is-small' }),
+      h(Btn, { size: 'small', variant: 'primary', icon: 'sparkles', onClick: generate, disabled: busy || !skillId }, busy ? t('detail.generating') : t('detail.generate')),
     ),
+    skill && skill.description ? h('div', { className: 'hs-small hs-muted', style: { marginBottom: 10 } }, skill.description) : null,
     error ? h('div', { className: 'hs-error', style: { marginBottom: 8 } }, error) : null,
     outputs && outputs.length
       ? outputs.map((output) =>
@@ -437,7 +455,7 @@ function AiPanel({ api, t, scopeType, scopeId, kinds, outputs, onChanged }) {
             h(
               'div',
               { className: 'hs-ai-meta' },
-              h(Chip, { tone: 'accent' }, t(UI.aiLabels[output.kind] || output.kind)),
+              h(Chip, { tone: 'accent' }, skillLabel(output.kind)),
               h('span', null, formatDate(output.created_at)),
               output.model ? h('span', { className: 'hs-faint hs-ellipsis' }, output.model) : null,
               h('span', { className: 'hs-spacer' }),
@@ -858,12 +876,17 @@ function useDetail(api, kind, id) {
     setState((prev) => ({ ...prev, loading: !prev.data, error: '' }))
     try {
       const data = kind === 'pipeline' ? await api.call('pipelines/get', { id }) : await api.call('entities/get', { id })
-      if (requestId !== requestRef.current) return
-      if (!data) setState({ loading: false, error: '记录不存在或已被删除', data: null })
-      else setState({ loading: false, error: '', data })
+      if (requestId !== requestRef.current) return false
+      if (!data) {
+        setState({ loading: false, error: '记录不存在或已被删除', data: null })
+        return false
+      }
+      setState({ loading: false, error: '', data })
+      return true
     } catch (error) {
-      if (requestId !== requestRef.current) return
+      if (requestId !== requestRef.current) return false
       setState((prev) => ({ loading: false, error: String(error.message || error), data: prev.data }))
+      return false
     }
   }, [api, kind, id])
   useEffect(() => {
@@ -876,30 +899,36 @@ function useDetail(api, kind, id) {
   return { ...state, reload: load }
 }
 
-function EditFieldsModal({ api, t, entity, fields, rules, onClose, onSaved }) {
+function EditFieldsModal({ api, t, entity, fields, rules, onClose, onSaved, createType }) {
+  const creating = Boolean(createType)
   const [draft, setDraft] = useState(() => {
     const initial = {}
-    for (const field of fields) initial[field.id] = entity.data ? entity.data[field.id] : undefined
+    for (const field of fields) initial[field.id] = entity && entity.data ? entity.data[field.id] : undefined
     return initial
   })
   const [busy, setBusy] = useState(false)
   const toast = useToast()
   const save = async () => {
-    const missing = fields.filter((field) => {
-      if (field.hidden || !field.required) return false
+    const visibleFields = fields.filter((field) => !field.hidden)
+    const missing = visibleFields.filter((field) => {
+      if (!field.required) return false
       const value = draft[field.id]
-      return value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)
+      return value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || (Array.isArray(value) && value.length === 0)
     })
-    if (missing.length) { toast(`请填写必填字段：${missing.map((field) => field.label).join('、')}`, 'error'); return }
+    if (missing.length) { toast(t('list.requiredMissing', { fields: missing.map((field) => field.label).join('、') }), 'error'); return }
     setBusy(true)
     try {
       const payload = {}
-      for (const field of fields) {
-        if (field.hidden) continue
+      for (const field of visibleFields) {
         payload[field.id] = draft[field.id] === undefined ? null : draft[field.id]
       }
-      await api.call('entities/update', { id: entity.id, data: payload })
-      onSaved()
+      if (creating) {
+        const created = await api.call('entities/create', { type: createType, data: payload })
+        onSaved(created)
+      } else {
+        await api.call('entities/update', { id: entity.id, data: payload })
+        onSaved()
+      }
       onClose()
     } catch (error) {
       toast(String(error.message || error), 'error')
@@ -910,11 +939,15 @@ function EditFieldsModal({ api, t, entity, fields, rules, onClose, onSaved }) {
   return h(
     Modal,
     {
-      title: t('detail.editFields'),
+      title: creating ? t('list.createTitle', { type: t(`nav.${createType}`) }) : t('detail.editFields'),
       onClose,
-      width: 640,
-      footer: [h(Btn, { key: 'c', onClick: onClose }, t('detail.cancel')), h(Btn, { key: 's', variant: 'primary', onClick: save, disabled: busy }, t('detail.save'))],
+      width: creating ? 720 : 640,
+      footer: [
+        h(Btn, { key: 'c', onClick: onClose }, t('detail.cancel')),
+        h(Btn, { key: 's', variant: 'primary', onClick: save, disabled: busy }, busy ? t('detail.saving') : creating ? t('list.createSave') : t('detail.save')),
+      ],
     },
+    creating ? h('div', { className: 'hs-small hs-muted', style: { marginBottom: 12 } }, t('list.createHint')) : null,
     h(
       'div',
       { className: 'hs-grid', style: { gridTemplateColumns: '1fr 1fr' } },
@@ -1741,11 +1774,15 @@ function ProfileCards({ api, t, type, entity, fields, data, outputs, profileMark
 const RESUME_EXTS = new Set(['pdf', 'doc', 'docx', 'odt', 'rtf'])
 
 function isResumeDocument(document) {
-  return RESUME_EXTS.has(String((document && document.ext) || '').toLowerCase())
+  return Boolean(document) && document.role !== 'report' && RESUME_EXTS.has(String(document.ext || '').toLowerCase())
+}
+
+function isResumeSourceDocument(document) {
+  return Boolean(document) && document.role !== 'report'
 }
 
 function defaultResumeFor(documents, data) {
-  const list = Array.isArray(documents) ? documents : []
+  const list = (Array.isArray(documents) ? documents : []).filter(isResumeSourceDocument)
   const saved = data && data.default_resume ? list.find((document) => document.id === data.default_resume) : null
   if (saved) return saved
   const resumes = list.filter(isResumeDocument)
@@ -1753,7 +1790,7 @@ function defaultResumeFor(documents, data) {
 }
 
 function TalentResumeTab({ api, t, detail, data, onChanged }) {
-  const documents = detail.documents || []
+  const documents = (detail.documents || []).filter(isResumeSourceDocument)
   const preferred = defaultResumeFor(documents, data)
   const [selectedId, setSelectedId] = useState(preferred ? preferred.id : '')
   useEffect(() => {
@@ -1812,6 +1849,7 @@ function TalentAttachmentsTab({ api, t, entity, detail, onChanged }) {
     documents.map((document) => {
       const path = document.primary_path || document.rel_path
       const isDefault = current && current.id === document.id
+      const isReport = document.role === 'report'
       return h(
         'div',
         { key: document.id, className: 'hs-file-card' },
@@ -1830,7 +1868,7 @@ function TalentAttachmentsTab({ api, t, entity, detail, onChanged }) {
         h(
           'div',
           { className: 'hs-row', style: { gap: 2 } },
-          !isDefault
+          !isDefault && !isReport
             ? h(Btn, { size: 'small', icon: 'check', onClick: () => void setDefault(document), disabled: busyId === document.id }, t('detail.setDefaultResume'))
             : null,
           h(IconBtn, { name: 'external', label: t('detail.open'), onClick: () => act('documents/open', { id: document.id }) }),
@@ -3038,6 +3076,90 @@ const SOURCING_STATUSES = [
 ]
 const SOURCING_STATUS_MAP = Object.fromEntries(SOURCING_STATUSES.map((entry) => [entry.value, entry]))
 
+function SourcingMatchDialog({ api, t, row, job, onClose }) {
+  const toast = useToast()
+  const [outputs, setOutputs] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [confirmOutput, setConfirmOutput] = useState(null)
+  const load = useCallback(async () => {
+    setLoading(true)
+    try {
+      const value = await api.call('ai/outputs', { scopeType: 'sourcing', scopeId: row.id })
+      setOutputs(Array.isArray(value) ? value : [])
+      setError('')
+    } catch (err) {
+      setError(String(err.message || err))
+    } finally {
+      setLoading(false)
+    }
+  }, [api, row.id])
+  useEffect(() => { void load() }, [load])
+  const generate = async () => {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await api.call('ai/generate', { scopeType: 'sourcing', scopeId: row.id, kind: 'match' })
+      await load()
+      toast('寻访匹配已生成')
+    } catch (err) {
+      setError(String(err.message || err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const remove = async (output) => {
+    try {
+      await api.call('ai/output/delete', { id: output.id })
+      setConfirmOutput(null)
+      await load()
+    } catch (err) {
+      toast(String(err.message || err), 'error')
+    }
+  }
+  const copy = (output) => {
+    void copyText(output.content)
+    toast(t('detail.copied'))
+  }
+  const shown = outputs.slice(0, 5)
+  return h(Modal, {
+    title: `寻访匹配 · ${row.talentTitle || '人才'}`,
+    onClose,
+    width: 760,
+    footer: [
+      h(Btn, { key: 'c', onClick: onClose }, '关闭'),
+      h(Btn, { key: 'g', variant: 'primary', icon: 'sparkles', onClick: generate, disabled: busy || loading }, busy ? '生成中…' : outputs.length ? '重新匹配' : '生成匹配分析'),
+    ],
+  }, h('div', { className: 'hs-col', style: { gap: 10 } },
+    h('div', { className: 'hs-small hs-muted' }, `基于「${row.talentTitle || '该人才'}」×「${job.title || '当前职位'}」的寻访资料生成，不要求先加入流程。`),
+    loading
+      ? h('div', { className: 'hs-empty-small' }, h(Spinner, { size: 16 }))
+      : error
+        ? h('div', { className: 'hs-error' }, error)
+        : shown.length
+          ? shown.map((output) => h('div', { key: output.id, className: 'hs-ai-output' },
+              h('div', { className: 'hs-ai-meta' },
+                h(Chip, { tone: 'accent' }, '寻访匹配'),
+                h('span', null, formatDate(output.created_at)),
+                output.model ? h('span', { className: 'hs-faint hs-ellipsis' }, output.model) : null,
+                h('span', { className: 'hs-spacer' }),
+                h(IconBtn, { name: 'copy', size: 13, label: t('detail.copy'), onClick: () => copy(output) }),
+                h(IconBtn, { name: 'trash', size: 13, label: t('common.delete'), onClick: () => setConfirmOutput(output) }),
+              ),
+              h('div', { className: 'hs-prose' }, renderMarkdown(output.content)),
+            ))
+          : h('div', { className: 'hs-empty-small' }, '还没有寻访匹配结果，点击下方「生成匹配分析」。'),
+    outputs.length > shown.length ? h('div', { className: 'hs-small hs-muted' }, `仅显示最近 ${shown.length} 条结果。`) : null,
+    confirmOutput ? h(Confirm, {
+      title: t('common.delete'), danger: true, t,
+      onCancel: () => setConfirmOutput(null),
+      onConfirm: () => { void remove(confirmOutput) },
+    }, t('detail.deleteOutputConfirm')) : null,
+  ))
+}
+
 function JobSourcingTab({ api, t, rules, job, onOpen }) {
   const toast = useToast()
   const [rows, setRows] = useState([])
@@ -3045,6 +3167,7 @@ function JobSourcingTab({ api, t, rules, job, onOpen }) {
   const [error, setError] = useState('')
   const [addOpen, setAddOpen] = useState(false)
   const [removeTarget, setRemoveTarget] = useState(null)
+  const [matchTarget, setMatchTarget] = useState(null)
   const [filter, setFilter] = useState('all')
   const [updatingId, setUpdatingId] = useState('')
   const [joiningId, setJoiningId] = useState('')
@@ -3113,6 +3236,7 @@ function JobSourcingTab({ api, t, rules, job, onOpen }) {
                   row.pipeline ? h('button', { type: 'button', className: 'hs-sourcing-linkbtn', onClick: () => onOpen({ name: 'pipeline', id: row.pipeline.id }) }, `已在流程 · ${stageLabel(row)}`) : null,
                 ),
                 h('div', { className: 'hs-sourcing-actions' },
+                  h(Btn, { size: 'small', icon: 'sparkles', onClick: () => setMatchTarget(row) }, '寻访匹配'),
                   row.pipeline
                     ? h(Btn, { size: 'small', onClick: () => onOpen({ name: 'pipeline', id: row.pipeline.id }) }, '查看流程')
                     : h(Btn, { size: 'small', onClick: () => void joinPipeline(row), disabled: joiningId === row.id }, joiningId === row.id ? '处理中…' : '加入流程'),
@@ -3121,6 +3245,7 @@ function JobSourcingTab({ api, t, rules, job, onOpen }) {
               )
             })),
     addOpen ? h(SourcingModal, { api, t, job, onClose: () => setAddOpen(false), onDone: load }) : null,
+    matchTarget ? h(SourcingMatchDialog, { key: matchTarget.id, api, t, row: matchTarget, job, onClose: () => setMatchTarget(null) }) : null,
     removeTarget ? h(Confirm, { title: '移出寻访列表', danger: true, t, onCancel: () => setRemoveTarget(null), onConfirm: () => remove(removeTarget) },
       `确定将「${removeTarget.talentTitle || ''}」移出该职位的寻访列表吗？已有流程不受影响。`) : null,
   )
@@ -4749,7 +4874,7 @@ function PipelineDetail({ api, t, rules, settings, route, onBack, onOpen, onChan
             h('span', { className: 'hs-spacer' }),
             h(IconBtn, { name: 'panelLeft', label: t('detail.collapseAside'), onClick: () => setAsideOpen(false) }),
           ),
-          asideTab === 'notes' ? h(NotesPanel, { api, t, hideTitle: true, unified: true, scopeType: 'pipeline', scopeId: pipeline.id, notes, onChanged: detail.reload }) : h(AiPanel, { api, t, scopeType: 'pipeline', scopeId: pipeline.id, kinds: UI.aiKinds.pipeline, outputs, onChanged: detail.reload }),
+          asideTab === 'notes' ? h(NotesPanel, { api, t, hideTitle: true, unified: true, scopeType: 'pipeline', scopeId: pipeline.id, notes, onChanged: detail.reload }) : h(AiPanel, { api, t, scopeType: 'pipeline', scopeId: pipeline.id, skills: (rules.skills || []).filter((entry) => entry.category === 'pipeline'), outputs, onChanged: detail.reload }),
         ) : h('div', { className: 'hs-detail-rail' }, h(IconBtn, { name: 'panelLeft', label: t('detail.expandAside'), onClick: () => setAsideOpen(true) })),
       ),
     ),

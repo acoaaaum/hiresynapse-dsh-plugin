@@ -7,7 +7,7 @@ function createChatBridge(ctx) {
   let dispose = null
   if (ctx && typeof ctx.inject === 'function') {
     try {
-      dispose = ctx.inject(['sessions', 'uiSession', 'uiWorkspace'], (child) => {
+      dispose = ctx.inject(['sessions', 'uiSession', 'uiWorkspace', 'workspaces'], (child) => {
         scope = child
         return () => {
           scope = undefined
@@ -15,6 +15,16 @@ function createChatBridge(ctx) {
       })
     } catch {
       dispose = null
+    }
+  }
+  const workspaceItems = () => {
+    try {
+      const source = (scope && scope.workspaces && scope.workspaces.list)
+        || (scope && scope.uiWorkspace && scope.uiWorkspace.workspaces && scope.uiWorkspace.workspaces.list)
+      const snapshot = source && typeof source.getSnapshot === 'function' ? source.getSnapshot() : null
+      return snapshot && Array.isArray(snapshot.items) ? snapshot.items : []
+    } catch {
+      return []
     }
   }
   return {
@@ -30,12 +40,34 @@ function createChatBridge(ctx) {
     },
     defaultChatWorkspace() {
       try {
-        const items = scope.uiWorkspace.workspaces.list.getSnapshot().items || []
-        const currentSessionId = scope.uiWorkspace.mainReference && scope.uiWorkspace.mainReference.sessionId
-        const current = currentSessionId && items.find((workspace) => Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(currentSessionId))
+        const items = workspaceItems()
+        const byId = (scope.sessions.list.getSnapshot() || {}).byId || {}
+        const mainSessionId = (scope.uiWorkspace && scope.uiWorkspace.mainReference && scope.uiWorkspace.mainReference.sessionId)
+          || Object.keys(byId).find((sessionId) => Boolean(byId[sessionId] && byId[sessionId].retainedBy && byId[sessionId].retainedBy.mainView))
+        const current = mainSessionId && items.find((workspace) => Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(mainSessionId))
         if (current) return current.workspaceId
         const preferred = items.find((workspace) => workspace.title === 'default-workspace' || /(?:^|\/)default-workspace$/.test(workspace.path || ''))
         return (preferred || items[0] || {}).workspaceId
+      } catch {
+        return ''
+      }
+    },
+    listWorkspaces() {
+      try {
+        return workspaceItems().map((workspace) => ({
+          id: workspace.workspaceId,
+          title: workspace.title || String(workspace.path || '').split('/').filter(Boolean).pop() || workspace.workspaceId,
+          path: workspace.path || '',
+        }))
+      } catch {
+        return []
+      }
+    },
+    workspaceOf(sessionId) {
+      try {
+        const items = workspaceItems()
+        const found = items.find((workspace) => Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(sessionId))
+        return found ? found.workspaceId : ''
       } catch {
         return ''
       }
@@ -48,13 +80,21 @@ function createChatBridge(ctx) {
         return ''
       }
     },
+    sessionHasMessages(sessionId) {
+      try {
+        const row = scope && scope.sessions.list.getSnapshot().byId[sessionId]
+        return row && typeof row.blank === 'boolean' ? row.blank === false : null
+      } catch {
+        return null
+      }
+    },
     async openChat({ workspaceId, sessionId, agentPreset }) {
       if (!scope) throw new Error('对话服务尚未就绪')
       if (!workspaceId && !sessionId) throw new Error('请先打开一个工作区')
-      const workspaces = scope.uiWorkspace.workspaces.list.getSnapshot().items
+      const workspaces = workspaceItems()
       if (workspaceId && !workspaces.some((workspace) => workspace.workspaceId === workspaceId)) throw new Error('请先打开一个工作区')
       const id = sessionId || (await scope.sessions.create({ workspaceId, ...(agentPreset ? { agentPreset } : {}) }))
-      const reference = scope.sessions.retain(id, { source: 'hiresynapse' })
+      const reference = scope.sessions.retain(id, { source: 'hiresynapse', facets: { conversation: true } })
       const ask = async (text) => {
         const binding = reference.binding || (reference.ready ? await reference.ready : null)
         const target = binding && binding.session
@@ -174,11 +214,14 @@ function writePinnedSkills(list) { try { localStorage.setItem(AGENT_QUICK_SKILLS
 function readChatHistory() {
   try { const value = JSON.parse(localStorage.getItem(CHAT_HISTORY) || '[]'); return Array.isArray(value) ? value : [] } catch { return [] }
 }
+function writeChatHistory(list) {
+  try { localStorage.setItem(CHAT_HISTORY, JSON.stringify(list.slice(0, 16))) } catch {}
+}
 function pushChatHistory(entry) {
   try {
     const list = readChatHistory().filter((item) => item.sessionId !== entry.sessionId)
     list.unshift(entry)
-    localStorage.setItem(CHAT_HISTORY, JSON.stringify(list.slice(0, 16)))
+    writeChatHistory(list)
   } catch {}
 }
 function isCompanyResearchSkill(skill) {
@@ -285,7 +328,97 @@ function GlobalSkillDialog({ t, busy, onClose, onSubmit }) {
   )
 }
 
-function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings }) {
+const CONTEXT_SECTION_LABEL_KEYS = {
+  fields: 'top.aiContextFields',
+  talentFields: 'top.aiContextTalentFields',
+  jobFields: 'top.aiContextJobFields',
+  pipelines: 'top.aiContextPipelines',
+  notes: 'top.aiContextNotes',
+  files: 'top.aiContextFiles',
+}
+
+function contextSectionLabel(t, key) {
+  const label = CONTEXT_SECTION_LABEL_KEYS[key]
+  return label ? t(label) : key
+}
+
+function contextSummaryLine(t, info) {
+  const parts = (info.sections || []).map((section) => `${contextSectionLabel(t, section.key)} ${section.count}`)
+  const base = parts.length ? parts.join(' · ') : t('top.aiContextBasicOnly')
+  return info.truncated ? `${base} · ${t('top.aiContextTruncatedShort')}` : base
+}
+
+function ContextDialog({ t, info, text, contextLabel, onClose }) {
+  const sections = info.sections || []
+  return h(Modal, {
+    title: t('top.aiContextDetailsTitle'),
+    onClose,
+    width: 640,
+    footer: [h(Btn, { key: 'close', onClick: onClose }, t('detail.cancel'))],
+  },
+    h('div', { className: 'hs-col', style: { gap: 12 } },
+      h('div', { className: 'hs-ai-context-dialog-head' },
+        h('div', { className: 'hs-ai-context-dialog-title' },
+          h('span', { className: 'hs-ai-context-label' }, contextLabel || info.pageType),
+          h('strong', null, info.title || ''),
+        ),
+        h('span', { className: 'hs-small hs-muted' }, [info.meta, t('top.aiContextChars', { n: info.chars })].filter(Boolean).join(' · ')),
+      ),
+      h('div', { className: 'hs-small hs-muted' }, t('top.aiContextDetailsHint')),
+      sections.length ? h('div', { className: 'hs-ai-context-sections' }, sections.map((section) => {
+        const inline = ['fields', 'talentFields', 'jobFields'].includes(section.key)
+        return h('section', { key: section.key, className: 'hs-ai-context-section' },
+          h('div', { className: 'hs-ai-context-section-head' },
+            h('strong', null, contextSectionLabel(t, section.key)),
+            h('span', { className: 'hs-ai-context-section-count' }, section.count),
+          ),
+          h('div', { className: 'hs-ai-context-section-items' },
+            inline
+              ? h('div', null, (section.items || []).join('、'))
+              : (section.items || []).map((item, index) => h('div', { key: index }, item)),
+          ),
+        )
+      })) : h('div', { className: 'hs-small hs-muted' }, t('top.aiContextBasicOnly')),
+      info.truncated ? h('div', { className: 'hs-ai-context-warn' }, t('top.aiContextTruncated')) : null,
+      text ? h('details', { className: 'hs-ai-context-raw' },
+        h('summary', null, t('top.aiContextShowRaw')),
+        h('pre', null, text),
+      ) : null,
+    ),
+  )
+}
+
+const CompanionSlotContext = React.createContext(null)
+
+function CompanionInputDock() {
+  const slot = React.useContext(CompanionSlotContext)
+  if (!slot) return null
+  const { t, contextInfo, contextNotice, contextTitle, contextSummary, openContext, quickSkills, skillsBusy, skillsError, skillBusy, openSkill } = slot
+  const showContext = Boolean(contextInfo || contextNotice)
+  const showSkills = skillsBusy || Boolean(skillsError) || quickSkills.length > 0
+  if (!showContext && !showSkills) return null
+  return h('div', { className: 'hs-ai-dock' },
+    showSkills ? h('div', { className: 'hs-ai-dock-skills' },
+      skillsBusy ? h('span', { className: 'hs-ai-dock-skill-note' }, t('top.aiSkillsLoading')) :
+        skillsError ? h('span', { className: 'hs-ai-dock-skill-note', title: skillsError }, t('top.aiSkillsError')) :
+          quickSkills.map((skill) => h('button', {
+            key: skill.name,
+            type: 'button',
+            className: 'hs-ai-dock-skill',
+            title: skill.description || skill.whenToUse || skill.name,
+            disabled: skillBusy,
+            onClick: () => openSkill(skill),
+          }, skill.name)),
+    ) : null,
+    showContext ? h('div', { className: 'hs-ai-dock-context' },
+      h('span', { className: 'hs-ai-context-label', title: contextTitle }, contextTitle),
+      h('span', { className: 'hs-ai-dock-summary', title: contextSummary }, contextSummary),
+      contextInfo ? h('button', { type: 'button', className: 'hs-ai-context-view', onClick: openContext }, t('top.aiContextView')) : null,
+    ) : null,
+  )
+}
+
+function Companion({ api, t, chat, SessionProvider, renderSlot, route }) {
   const pageKey = pageKeyOf(route)
   const [session, setSession] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -301,39 +434,92 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings 
   const [skillsError, setSkillsError] = useState('')
   const [pinnedSkills, setPinnedSkills] = useState(() => readPinnedSkills())
   const [skillPickerOpen, setSkillPickerOpen] = useState(false)
-  const [hasMessages, setHasMessages] = useState(false)
   const [skillDialog, setSkillDialog] = useState(null)
   const [skillBusy, setSkillBusy] = useState(false)
   const [agentPreset, setAgentPreset] = useState(readAgentPreset)
   const agentPresetRef = useRef(agentPreset)
   agentPresetRef.current = agentPreset
+  const [workspaceId, setWorkspaceId] = useState('')
   const [skillsRefresh, setSkillsRefresh] = useState(0)
   const [globalSkillDialog, setGlobalSkillDialog] = useState(false)
   const [globalSkillBusy, setGlobalSkillBusy] = useState(false)
-  const [historyOpen, setHistoryOpen] = useState(false)
+  const [menuAnchor, setMenuAnchor] = useState(null)
+  const [menuScreen, setMenuScreen] = useState('root')
   const [history, setHistory] = useState(() => readChatHistory())
   const [notice, setNotice] = useState('')
   const sessionRef = useRef(null)
   const pageRef = useRef(pageKey)
   const generationRef = useRef(0)
+  const contextRequestRef = useRef(0)
 
   const contextLabel = pagePayloadOf(route) ? (route.name === 'pipeline' ? t('nav.pipeline') : `${t(`nav.${route.type}`)}`) : ''
 
   const release = useCallback(() => {
+    contextRequestRef.current += 1
     const active = sessionRef.current
     sessionRef.current = null
     if (active) active.release()
   }, [])
 
   const [contextNotice, setContextNotice] = useState('')
+  const [contextInfo, setContextInfo] = useState(null)
+  const [contextText, setContextText] = useState('')
+  const [contextOpen, setContextOpen] = useState(false)
   const reportContext = useCallback(async (sessionId) => {
-    if (!sessionId) return
+    const page = pagePayloadOf(route)
+    const requestId = ++contextRequestRef.current
+    if (!sessionId) {
+      setContextInfo(null)
+      setContextText('')
+      return
+    }
     try {
-      const result = await api.call('ai/context', { sessionId, page: pagePayloadOf(route) })
-      setContextNotice(result && result.ok === false ? t('top.aiNoContext') : '')
-    } catch { setContextNotice(t('top.aiNoContext')) }
+      const result = await api.call('ai/context', { sessionId, page })
+      if (requestId !== contextRequestRef.current) return
+      if (result && result.ok !== false && result.summary) {
+        setContextNotice('')
+        setContextInfo(result.summary)
+        setContextText(String(result.text || ''))
+      } else if (result && result.ok !== false && !page) {
+        setContextNotice('')
+        setContextInfo(null)
+        setContextText('')
+      } else {
+        setContextNotice(t('top.aiNoContext'))
+        setContextInfo(null)
+        setContextText('')
+      }
+      setContextOpen(false)
+    } catch {
+      if (requestId !== contextRequestRef.current) return
+      setContextNotice(t('top.aiNoContext'))
+      setContextInfo(null)
+      setContextText('')
+      setContextOpen(false)
+    }
   }, [api, route, t])
   const refreshSkills = useCallback(() => setSkillsRefresh((value) => value + 1), [])
+  const rememberTask = useCallback((sessionId, titleOverride = '') => {
+    if (!sessionId) return
+    const existing = readChatHistory().find((item) => item.sessionId === sessionId)
+    const title = titleOverride || existing?.title || contextLabel || t('top.aiNew')
+    pushChatHistory({ sessionId, title, contextLabel, at: Date.now() })
+    setHistory(readChatHistory())
+  }, [contextLabel, t])
+  const pruneHistory = useCallback(() => {
+    const list = readChatHistory()
+    const kept = list.filter((entry) => {
+      if (!chat || typeof chat.sessionHasMessages !== 'function') return true
+      return chat.sessionHasMessages(entry.sessionId) !== false
+    })
+    if (kept.length !== list.length) {
+      writeChatHistory(kept)
+      setHistory(kept)
+    }
+  }, [chat])
+  const handleActivity = useCallback((active) => {
+    if (active && session && session.sessionId) rememberTask(session.sessionId)
+  }, [session, rememberTask])
 
   const start = useCallback(async (fresh = false, options = {}) => {
     if (!SessionProvider || typeof renderSlot !== 'function') { setError(t('top.aiUnsupported')); return null }
@@ -347,16 +533,13 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings 
       const saved = readChatSessions()
       const existing = options.sessionId || (fresh ? '' : saved[pageKey] || '')
       const requestedPreset = options.agentPreset || agentPresetRef.current || 'standard'
-      const workspaceId = chat.defaultChatWorkspace()
-      const opened = await chat.openChat({ workspaceId, sessionId: existing || undefined, agentPreset: existing ? undefined : requestedPreset })
+      const targetWorkspaceId = options.workspaceId || chat.defaultChatWorkspace()
+      const opened = await chat.openChat({ workspaceId: targetWorkspaceId, sessionId: existing || undefined, agentPreset: existing ? undefined : requestedPreset })
       if (generation !== generationRef.current) { opened.release(); return null }
       sessionRef.current = opened
       const sessions = readChatSessions(); sessions[pageKey] = opened.sessionId; writeChatSessions(sessions)
       setSession({ reference: opened.reference, sessionId: opened.sessionId, ask: opened.ask })
-      setHasMessages(false)
-      const title = options.title || contextLabel || t('top.aiNew')
-      pushChatHistory({ sessionId: opened.sessionId, title, contextLabel, at: Date.now() })
-      setHistory(readChatHistory())
+      setWorkspaceId(((existing && chat.workspaceOf && chat.workspaceOf(opened.sessionId)) || targetWorkspaceId))
       const nextPreset = existing ? (chat.presetOf ? chat.presetOf(opened.sessionId) : '') : requestedPreset
       if (AGENT_PRESETS.includes(nextPreset)) { setAgentPreset(nextPreset); writeAgentPreset(nextPreset) }
       await reportContext(opened.sessionId)
@@ -367,6 +550,11 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings 
   useEffect(() => {
     if (pageRef.current === pageKey) return
     pageRef.current = pageKey
+    contextRequestRef.current += 1
+    setContextInfo(null)
+    setContextText('')
+    setContextOpen(false)
+    setContextNotice('')
     // Each page has its own conversation. Do not carry the previous page's
     // transcript (and its DSH task list) into another page's Agent panel.
     void start(false)
@@ -376,6 +564,7 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings 
     void start(false)
     return () => {
       generationRef.current += 1
+      contextRequestRef.current += 1
       const active = sessionRef.current; sessionRef.current = null
       if (active) { try { api.call('ai/context/clear', { sessionId: active.sessionId }).catch(() => {}) } catch {} active.release() }
     }
@@ -394,8 +583,16 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings 
     return () => { cancelled = true }
   }, [api, session, skillsRefresh])
 
+  useEffect(() => {
+    if (!session) return undefined
+    pruneHistory()
+    const timer = setTimeout(pruneHistory, 1200)
+    return () => clearTimeout(timer)
+  }, [session, pruneHistory])
+
   const close = () => {
     generationRef.current += 1
+    contextRequestRef.current += 1
     const active = sessionRef.current; sessionRef.current = null
     if (active) { try { api.call('ai/context/clear', { sessionId: active.sessionId }).catch(() => {}) } catch {} active.release() }
     setSession(null)
@@ -420,94 +617,182 @@ function Companion({ api, t, chat, SessionProvider, renderSlot, route, settings 
     if (!skill || skillBusy) return
     setSkillBusy(true); setError(''); setNotice('')
     try {
-      const opened = await start(true, { title: skill.name })
+      const opened = await start(true, { title: skill.name, workspaceId: workspaceId || undefined })
       if (!opened) return
       const prompt = buildSkillPrompt(skill, form, contextLabel, form.includeContext)
       await opened.ask(prompt)
       setSkillDialog(null)
-      setHasMessages(true)
+      rememberTask(opened.sessionId, skill.name)
       setNotice(t('top.aiTaskSent'))
     } catch (err) { setError(String(err.message || err)) } finally { setSkillBusy(false) }
   }
 
   const changeAgentPreset = (next) => {
     if (!AGENT_PRESETS.includes(next) || next === agentPreset || busy || skillBusy) return
-    void start(true, { title: t('top.aiNew'), agentPreset: next })
+    void start(true, { title: t('top.aiNew'), agentPreset: next, workspaceId: workspaceId || undefined })
   }
 
   const runCreateGlobalSkill = async (request) => {
     if (globalSkillBusy) return
     setGlobalSkillBusy(true); setError(''); setNotice('')
     try {
-      const opened = await start(true, { title: t('top.aiCreateGlobalSkill'), agentPreset: 'cordis' })
+      const opened = await start(true, { title: t('top.aiCreateGlobalSkill'), agentPreset: 'cordis', workspaceId: workspaceId || undefined })
       if (!opened) return
       await opened.ask(t('top.aiCreateGlobalSkillPrompt', { request }))
       setGlobalSkillDialog(false)
-      setHasMessages(true)
+      rememberTask(opened.sessionId, t('top.aiCreateGlobalSkill'))
       setNotice(t('top.aiCreateGlobalSkillStarted'))
     } catch (err) { setError(String(err.message || err)) } finally { setGlobalSkillBusy(false) }
   }
 
   const quickSkills = pinnedSkills.map((name) => skills.find((skill) => skill.name === name)).filter(Boolean).slice(0, 6)
-  const recent = history.slice(0, 8)
-  const greeting = String((settings && settings.display && settings.display.aiGreeting) || '').trim() || t('top.aiEmptyTitle')
+  const visibleHistory = chat && typeof chat.sessionHasMessages === 'function'
+    ? history.filter((entry) => chat.sessionHasMessages(entry.sessionId) !== false)
+    : history
+  const recent = visibleHistory.slice(0, 8)
+  const contextTitle = contextLabel ? `${contextLabel}${contextInfo && contextInfo.title ? ` · ${contextInfo.title}` : ''}` : t('app.title')
+  const contextSummary = contextNotice || (contextInfo ? contextSummaryLine(t, contextInfo) : (contextLabel ? t('top.aiContextLoading') : t('top.aiNoPageContext')))
   const togglePinned = (name) => { const next = pinnedSkills.includes(name) ? pinnedSkills.filter((item) => item !== name) : [...pinnedSkills, name]; setPinnedSkills(next); writePinnedSkills(next) }
+  const workspaces = chat && typeof chat.listWorkspaces === 'function' ? chat.listWorkspaces() : []
+  const closeMenu = useCallback(() => { setMenuAnchor(null); setMenuScreen('root') }, [])
+  const openMenu = (event) => {
+    if (menuAnchor) closeMenu()
+    else {
+      setMenuAnchor(event.currentTarget)
+      setMenuScreen('root')
+    }
+  }
+  const openNewTask = () => {
+    closeMenu()
+    void start(true, { title: t('top.aiNew'), workspaceId: workspaceId || undefined })
+  }
+  const selectWorkspace = (id) => {
+    if (!id || id === workspaceId) {
+      closeMenu()
+      return
+    }
+    closeMenu()
+    void start(true, { title: t('top.aiNew'), workspaceId: id })
+  }
+  const selectHistory = (id) => {
+    closeMenu()
+    void start(false, { sessionId: id })
+  }
+  const menuHeader = (title) => h('div', { className: 'hs-ai-menu-head' },
+    h('button', { type: 'button', className: 'hs-ai-menu-back', 'aria-label': t('top.aiMenuBack'), onClick: () => setMenuScreen('root') }, h(Icon, { name: 'chevronLeft', size: 14 })),
+    h('strong', null, title),
+  )
+  let menuBody = null
+  if (menuAnchor) {
+    if (menuScreen === 'root') {
+      menuBody = [
+        h('button', { key: 'new', type: 'button', className: 'hs-ai-menu-item', disabled: busy, onClick: openNewTask },
+          h(Icon, { name: 'plus', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiNew'))),
+        h('button', { key: 'history', type: 'button', className: 'hs-ai-menu-item', onClick: () => setMenuScreen('history') },
+          h(Icon, { name: 'clock', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiHistory')), h(Icon, { name: 'chevronRight', size: 13 })),
+        h('button', { key: 'skills', type: 'button', className: 'hs-ai-menu-item', onClick: () => setMenuScreen('skills') },
+          h(Icon, { name: 'sparkles', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiMenuSkills')), h(Icon, { name: 'chevronRight', size: 13 })),
+        h('button', { key: 'mode', type: 'button', className: 'hs-ai-menu-item', onClick: () => setMenuScreen('mode') },
+          h(Icon, { name: 'settings', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiMenuMode')), h(Icon, { name: 'chevronRight', size: 13 })),
+        h('button', { key: 'workspace', type: 'button', className: 'hs-ai-menu-item', onClick: () => setMenuScreen('workspace') },
+          h(Icon, { name: 'folder', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiMenuWorkspace')), h(Icon, { name: 'chevronRight', size: 13 })),
+      ]
+    } else if (menuScreen === 'history') {
+      menuBody = [
+        menuHeader(t('top.aiHistory')),
+        ...(visibleHistory.length
+          ? visibleHistory.slice(0, 16).map((item) => h('button', {
+            key: item.sessionId,
+            type: 'button',
+            className: cls('hs-ai-menu-item', session && session.sessionId === item.sessionId && 'is-active'),
+            onClick: () => selectHistory(item.sessionId),
+          }, h(Icon, { name: 'clock', size: 14 }), h('span', { className: 'hs-ai-menu-label' }, item.title || item.contextLabel || t('top.aiNew'))))
+          : [h('div', { key: 'empty', className: 'hs-ai-menu-empty' }, t('top.aiNoHistory'))]),
+      ]
+    } else if (menuScreen === 'skills') {
+      menuBody = [
+        menuHeader(t('top.aiMenuSkills')),
+        h('button', { type: 'button', className: 'hs-ai-menu-item', onClick: () => { closeMenu(); setSkillPickerOpen(true) } },
+          h(Icon, { name: 'sparkles', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiSkillsPick'))),
+        h('button', { type: 'button', className: 'hs-ai-menu-item', onClick: () => { closeMenu(); setGlobalSkillDialog(true) } },
+          h(Icon, { name: 'plus', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiSkillsCreateGlobal'))),
+        h('button', { type: 'button', className: 'hs-ai-menu-item', onClick: () => { closeMenu(); refreshSkills() } },
+          h(Icon, { name: 'refresh', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t('top.aiSkillsRefresh'))),
+      ]
+    } else if (menuScreen === 'mode') {
+      menuBody = [
+        menuHeader(t('top.aiMenuMode')),
+        ...AGENT_PRESETS.map((preset) => h('button', {
+          key: preset,
+          type: 'button',
+          className: cls('hs-ai-menu-item', agentPreset === preset && 'is-active'),
+          disabled: busy || skillBusy,
+          title: preset === 'cordis' ? t('top.aiModeCreatorHint') : t('top.aiModeStandardHint'),
+          onClick: () => { closeMenu(); if (agentPreset !== preset) changeAgentPreset(preset) },
+        }, h(Icon, { name: preset === 'cordis' ? 'sparkles' : 'agent', size: 15 }), h('span', { className: 'hs-ai-menu-label' }, t(preset === 'cordis' ? 'top.aiModeCreator' : 'top.aiModeStandard')), agentPreset === preset ? h(Icon, { name: 'check', size: 14 }) : null)),
+      ]
+    } else if (menuScreen === 'workspace') {
+      menuBody = [
+        menuHeader(t('top.aiMenuWorkspace')),
+        h('div', { className: 'hs-ai-menu-note' }, t('top.aiMenuWorkspaceNote')),
+        ...(workspaces.length
+          ? workspaces.map((workspace) => h('button', {
+            key: workspace.id,
+            type: 'button',
+            className: cls('hs-ai-menu-item', workspaceId === workspace.id && 'is-active'),
+            title: workspace.path,
+            disabled: busy,
+            onClick: () => selectWorkspace(workspace.id),
+          }, h(Icon, { name: 'folder', size: 14 }), h('span', { className: 'hs-ai-menu-label' }, workspace.title), workspaceId === workspace.id ? h(Icon, { name: 'check', size: 14 }) : null))
+          : [h('div', { key: 'empty', className: 'hs-ai-menu-empty' }, t('top.aiMenuWorkspaceEmpty'))]),
+      ]
+    }
+  }
+
+  const dockContext = {
+    t,
+    contextInfo,
+    contextNotice,
+    contextTitle,
+    contextSummary,
+    openContext: () => setContextOpen(true),
+    quickSkills,
+    skillsBusy,
+    skillsError,
+    skillBusy,
+    openSkill: (skill) => setSkillDialog({ skill }),
+  }
 
   return h(
     'aside', { className: 'hs-aside hs-ai-shell', style: { '--hs-aside-width': `${width}px` } },
     h('div', { className: 'hs-resize', onPointerDown: onSplitDown, role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t('top.ai') }),
     h('div', { className: 'hs-ai-head' },
-      h('div', { className: 'hs-ai-brand' }, h('span', { className: 'hs-ai-brand-mark' }, h(AgentMark, { size: 18 })), h('div', null, h('strong', null, t('top.ai')), h('span', null, `${t('top.aiPowered')}${agentPreset === 'cordis' ? ` · ${t('top.aiModeCreator')}` : ''}`))),
+      h('div', { className: 'hs-ai-brand' },
+        h('span', { className: 'hs-ai-brand-mark' }, h(DeepSeekMark, { size: 22 })),
+        h('div', null, h('strong', null, t('top.ai')), h('span', null, agentPreset === 'cordis' ? t('top.aiModeCreator') : t('top.aiModeStandard'))),
+      ),
       h('span', { className: 'hs-spacer' }),
-      h(IconBtn, { name: 'clock', label: t('top.aiHistory'), onClick: () => setHistoryOpen((value) => !value), disabled: busy }),
-      h(IconBtn, { name: 'plus', label: t('top.aiNew'), onClick: () => start(true, { title: t('top.aiNew') }), disabled: busy }),
+      h(IconBtn, { name: 'moreVertical', label: t('top.aiMenu'), active: Boolean(menuAnchor), onClick: openMenu }),
       h(IconBtn, { name: 'close', label: t('top.aiClose'), onClick: close }),
     ),
-    historyOpen ? h('div', { className: 'hs-ai-history' }, h('div', { className: 'hs-ai-history-title' }, t('top.aiHistory')), recent.length ? recent.map((item) => h('button', { key: item.sessionId, type: 'button', className: cls('hs-ai-history-item', session && session.sessionId === item.sessionId && 'is-active'), onClick: () => { setHistoryOpen(false); void start(false, { sessionId: item.sessionId }) } }, h(Icon, { name: 'clock', size: 12 }), h('span', null, item.title || item.contextLabel || t('top.aiNew')))) : h('div', { className: 'hs-small hs-muted' }, t('top.aiNoHistory'))) : null,
-    h('div', { className: 'hs-ai-context' }, h('span', { className: 'hs-ai-context-label' }, contextLabel || t('app.title')), h('span', null, contextNotice || t('top.aiHint'))),
-    !hasMessages ? h('div', { className: 'hs-ai-hero' },
-      h('div', { className: 'hs-ai-hero-copy' }, h('strong', null, greeting), h('span', null, t('top.aiEmptyHint'))),
-      h('div', { className: 'hs-ai-modebar' },
-        h('span', { className: 'hs-ai-mode-label' }, t('top.aiMode')),
-        h('div', { className: 'hs-ai-mode-tabs', role: 'group', 'aria-label': t('top.aiMode') },
-          h('button', { type: 'button', className: cls('hs-ai-mode-tab', agentPreset === 'standard' && 'is-active'), 'aria-pressed': agentPreset === 'standard', disabled: busy || skillBusy, onClick: () => changeAgentPreset('standard') }, t('top.aiModeStandard')),
-          h('button', { type: 'button', className: cls('hs-ai-mode-tab', agentPreset === 'cordis' && 'is-active'), 'aria-pressed': agentPreset === 'cordis', disabled: busy || skillBusy, onClick: () => changeAgentPreset('cordis') }, t('top.aiModeCreator')),
-        ),
-        h('span', { className: 'hs-ai-mode-hint' }, agentPreset === 'cordis' ? t('top.aiModeCreatorHint') : t('top.aiModeStandardHint')),
-      ),
-      h('div', { className: 'hs-ai-skills-head' },
-        h('span', null, t('top.aiSkills')),
-        quickSkills.length ? h('span', { className: 'hs-ai-skill-count' }, quickSkills.length) : null,
-        h('span', { className: 'hs-spacer' }),
-        skills.length ? h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setSkillPickerOpen(true) }, t('top.aiSkillsManage')) : null,
-      ),
-      skillsError ? h('div', { className: 'hs-small hs-muted' }, `${t('top.aiSkillsError')} · ${skillsError}`) : null,
-      skillsBusy ? h('div', { className: 'hs-ai-skills-loading' }, h(Spinner, { size: 14 }), h('span', null, t('top.aiSkillsLoading'))) : null,
-      !skillsBusy && skills.length === 0 ? h('div', { className: 'hs-ai-skills-empty' }, h('span', null, t('top.aiSkillsEmpty')), h('span', { className: 'hs-small hs-muted' }, t('top.aiSkillsHint'))) : null,
-      !skillsBusy && skills.length > 0 && quickSkills.length === 0 ? h('div', { className: 'hs-ai-skills-empty hs-ai-skills-empty-rich' },
-        h('span', { className: 'hs-ai-skills-empty-mark' }, h(AgentMark, { size: 18 })),
-        h('div', { className: 'hs-ai-skills-empty-copy' }, h('strong', null, t('top.aiSkillsEmptyTitle')), h('span', null, t('top.aiSkillsEmptyHint', { n: skills.length }))),
-        h(Btn, { size: 'small', icon: 'plus', onClick: () => setSkillPickerOpen(true) }, t('top.aiSkillsAdd')),
-      ) : null,
-      h('div', { className: 'hs-ai-skill-grid' }, quickSkills.map((skill) => h('button', { key: skill.name, type: 'button', className: 'hs-ai-skill-card', onClick: () => setSkillDialog({ skill }), disabled: skillBusy }, h('span', { className: 'hs-ai-skill-icon' }, h(Icon, { name: 'sparkles', size: 13 })), h('span', { className: 'hs-ai-skill-copy' }, h('strong', null, skill.name), h('span', null, skill.description || skill.whenToUse || 'DSH 技能')), h('span', { className: 'hs-ai-skill-badge' }, 'DSH')))),
-      !skillsBusy && skills.length ? h('div', { className: 'hs-ai-skills-foot' },
-        h('span', null, t('top.aiSkillsFooter', { n: skills.length })),
-        h('span', { className: 'hs-spacer' }),
-        h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setGlobalSkillDialog(true) }, t('top.aiSkillsCreateGlobal')),
-      ) : null,
-      h('div', { className: 'hs-ai-hero-line' }),
-    ) : h('div', { className: 'hs-ai-active-skills' }, h('span', { className: 'hs-ai-active-label' }, t('top.aiSkills')), quickSkills.slice(0, 3).map((skill) => h('button', { key: skill.name, type: 'button', className: 'hs-ai-mini-skill', onClick: () => setSkillDialog({ skill }), disabled: skillBusy }, skill.name)), h('button', { type: 'button', className: 'hs-ai-link', onClick: () => setSkillPickerOpen(true) }, skills.length ? t('top.aiSkillsPick') : ''), null),
     notice ? h('div', { className: 'hs-ai-notice' }, notice) : null,
     h('div', { className: 'hs-ai-chat-body' },
       error
         ? h('div', { className: 'hs-empty' }, h('div', { className: 'hs-error' }, error), h(Btn, { size: 'small', onClick: () => start(false) }, t('app.retry')))
         : busy || !session || !SessionProvider || typeof renderSlot !== 'function'
           ? h('div', { className: 'hs-empty' }, h(Spinner, { size: 18 }), h('span', { className: 'hs-muted hs-small' }, t('top.aiLoading')))
-          : h('div', { className: 'hs-aside-slot' }, h(SessionProvider, { session: session.reference, key: session.sessionId }, renderSlot('hiresynapse.chat', { onActivity: setHasMessages }))),
+          : h('div', { className: 'hs-aside-slot' },
+            h(SessionProvider, { session: session.reference, key: session.sessionId },
+              h(CompanionSlotContext.Provider, { value: dockContext },
+                renderSlot('hiresynapse.chat', { onActivity: handleActivity }),
+              ),
+            )),
     ),
+    menuAnchor ? h(Popover, { anchor: menuAnchor, onClose: closeMenu, width: 260, align: 'right' }, h('div', { className: 'hs-ai-menu' }, menuBody)) : null,
     skillPickerOpen ? h(SkillPickerDialog, { skills, pinned: pinnedSkills, t, onClose: () => setSkillPickerOpen(false), onTogglePin: togglePinned, onRefresh: refreshSkills, refreshing: skillsBusy, onCreateGlobalSkill: () => { setSkillPickerOpen(false); setGlobalSkillDialog(true) }, onPick: (skill) => { setSkillPickerOpen(false); setSkillDialog({ skill }) } }) : null,
     skillDialog ? h(SkillTaskDialog, { skill: skillDialog.skill, t, contextLabel, busy: skillBusy, onCancel: () => { if (!skillBusy) setSkillDialog(null) }, onSubmit: runSkill }) : null,
     globalSkillDialog ? h(GlobalSkillDialog, { t, busy: globalSkillBusy, onClose: () => { if (!globalSkillBusy) setGlobalSkillDialog(false) }, onSubmit: runCreateGlobalSkill }) : null,
+    contextOpen && contextInfo ? h(ContextDialog, { t, info: contextInfo, text: contextText, contextLabel, onClose: () => setContextOpen(false) }) : null,
   )
 }
 
@@ -811,7 +1096,7 @@ function PanelShell(props) {
           : null,
         h('div', { className: 'hs-main' }, h('div', { className: 'hs-content' }, content)),
         companionOpen && connected
-          ? h(Companion, { api, t, chat, SessionProvider, renderSlot, route, settings: data.settings })
+          ? h(Companion, { api, t, chat, SessionProvider, renderSlot, route })
           : null,
       ),
       h(Toasts, { toasts }),
@@ -894,7 +1179,11 @@ function apply(ctx) {
       ),
     )
     const offChat = ctx.slots.inject('hiresynapse.chat', () => ctx.slots.register({ name: 'hiresynapse.chat' }, NativeConversation))
+    const offInputDock = ctx.slots.inject('conversation.input.dock', () =>
+      ctx.slots.register({ name: 'conversation.input.dock', id: 'hiresynapse-context', order: 40 }, CompanionInputDock),
+    )
     return () => {
+      offInputDock()
       offChat()
       offMain()
       offSidebar()

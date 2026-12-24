@@ -5,13 +5,13 @@ import test from 'node:test'
 
 import { analysisContract, looksTruncated, normalizeAnalysis, parseModelJson, slimInstruction } from '../lib/ai-json.js'
 import { createBridgeRoute } from '../lib/bridge.js'
-import { buildCompanionContext } from '../lib/context.js'
-import { fieldsFor } from '../lib/defaults.js'
+import { buildCompanionContext, buildCompanionContextDetails } from '../lib/context.js'
+import { PROMPT_USAGE, PROMPT_VARS, skillVariablesFor, fieldsFor } from '../lib/defaults.js'
 import { createEntity } from '../lib/entities.js'
 import { extractDocument } from '../lib/extract.js'
 import { addNote } from '../lib/notes.js'
 import { createPipeline, getPipeline, pipelineEvents, movePipeline } from '../lib/pipelines.js'
-import { loadRules, mergeRules, renderPrompt, resolvePathHint, saveRules, validateRules } from '../lib/rules.js'
+import { loadRules, mergeRules, normalizeRules, renderPrompt, renderTemplate, resolvePathHint, saveRules, validateRules } from '../lib/rules.js'
 import { defaultSettings, normalizeSettings } from '../lib/settings.js'
 import { matchGlob, parseJsonLoose, sanitizeSegment, truncate } from '../lib/util.js'
 import { cleanup, freshDb, rules, tempDir } from './helpers.mjs'
@@ -57,6 +57,102 @@ test('default dictionaries contain the new four dictionaries and no channels', (
   assert.ok(base.dictionaries.cities.seed.includes('四川'))
   assert.ok(base.dictionaries.schools.seed.includes('麻省理工学院'))
   assert.ok(base.dictionaries.companies.seed.includes('Google'))
+})
+
+test('prompt catalog keeps system prompts and migrates legacy pipeline prompts into quick skills', () => {
+  const base = rules()
+  const ids = Object.keys(base.prompts).sort()
+  assert.deepEqual(ids, ['import', 'parse', 'profile_talent', 'tagging'])
+  assert.equal(base.prompts.summary_job, undefined)
+  assert.equal(base.prompts.summary_client, undefined)
+  assert.deepEqual(base.skills.filter((skill) => skill.category === 'pipeline').map((skill) => skill.id).sort(), ['interview', 'match', 'outreach', 'recommend'])
+  assert.ok(base.prompts.profile_talent)
+  assert.deepEqual(Object.keys(PROMPT_USAGE).sort(), ids)
+  assert.equal(PROMPT_VARS.parse.includes('schema'), false)
+  for (const [id, prompt] of Object.entries(base.prompts)) {
+    const used = [...new Set([...prompt.text.matchAll(/\{\{([a-z_]+)\}\}/g)].map((match) => match[1]))]
+    for (const name of used) assert.ok((PROMPT_VARS[id] || []).includes(name), `${id} uses undeclared variable ${name}`)
+  }
+  const legacy = JSON.parse(JSON.stringify(base))
+  legacy.schemaVersion = 5
+  legacy.skills = legacy.skills.filter((skill) => skill.category !== 'pipeline')
+  legacy.prompts.summary_job = { title: '职位概况', kind: 'text', text: '旧提示词' }
+  legacy.prompts.summary_client = { title: '公司概况', kind: 'text', text: '旧提示词' }
+  legacy.prompts.match = { title: '自定义匹配分析', kind: 'text', text: '自定义 {{entity_json}} {{job_json}}' }
+  legacy.prompts.recommend = { title: '推荐语', kind: 'text', text: '旧推荐语' }
+  legacy.prompts.outreach = { title: '沟通话术', kind: 'text', text: '旧沟通话术' }
+  legacy.prompts.interview = { title: '面试问题', kind: 'text', text: '旧面试问题' }
+  const migrated = mergeRules(legacy)
+  assert.equal(migrated.schemaVersion, 7)
+  assert.equal(migrated.prompts.summary_job, undefined)
+  assert.equal(migrated.prompts.summary_client, undefined)
+  assert.equal(migrated.prompts.match, undefined)
+  assert.equal(migrated.skills.find((skill) => skill.id === 'match').prompt, '自定义 {{entity_json}} {{job_json}}')
+  assert.equal(migrated.skills.find((skill) => skill.id === 'match').title, '自定义匹配分析')
+  assert.equal(migrated.skills.find((skill) => skill.id === 'match').category, 'pipeline')
+  assert.ok(migrated.prompts.parse)
+  assert.ok(migrated.prompts.profile_talent)
+})
+
+test('schema 7 migration keeps custom pipeline prompts when old rules had no skills', () => {
+  const legacy = JSON.parse(JSON.stringify(rules()))
+  legacy.schemaVersion = 5
+  delete legacy.skills
+  legacy.prompts.match = { title: '我的匹配标准', text: '旧版自定义匹配：{{ entity_json }} {{job_json}}' }
+  const migrated = mergeRules(legacy)
+  assert.equal(migrated.prompts.match, undefined)
+  assert.equal(migrated.skills.find((skill) => skill.id === 'match').prompt, '旧版自定义匹配：{{ entity_json }} {{job_json}}')
+  assert.equal(migrated.skills.find((skill) => skill.id === 'match').title, '我的匹配标准')
+  assert.equal(migrated.skills.find((skill) => skill.id === 'match').category, 'pipeline')
+  assert.ok(renderTemplate(migrated.skills.find((skill) => skill.id === 'match').prompt, { entity_json: '人才', job_json: '职位' }).includes('人才 职位'))
+  assert.equal(normalizeRules(legacy).skills.find((skill) => skill.id === 'match').prompt, '旧版自定义匹配：{{entity_json}} {{job_json}}')
+})
+
+test('schema 7 migration preserves colliding custom prompts under a unique pipeline skill id', () => {
+  const legacy = JSON.parse(JSON.stringify(rules()))
+  legacy.schemaVersion = 6
+  legacy.skills = [
+    { id: 'match', title: '我的普通技能', category: 'common', destination: 'auto', prompt: '普通技能正文 {{entity_json}}' },
+    { id: 'match_legacy', title: '占位技能', category: 'common', destination: 'auto', prompt: '占位 {{today}}' },
+  ]
+  legacy.prompts.match = { title: '我的旧匹配', text: '旧版匹配正文 {{job_json}}' }
+  const migrated = mergeRules(legacy)
+  assert.equal(migrated.prompts.match, undefined)
+  assert.equal(migrated.skills.find((skill) => skill.id === 'match').prompt, '普通技能正文 {{entity_json}}')
+  assert.equal(migrated.skills.find((skill) => skill.id === 'match').category, 'common')
+  const preserved = migrated.skills.find((skill) => skill.id === 'match_legacy_2')
+  assert.ok(preserved, 'the legacy prompt gets a unique id when the preferred id is also taken')
+  assert.equal(preserved.title, '我的旧匹配')
+  assert.equal(preserved.prompt, '旧版匹配正文 {{job_json}}')
+  assert.equal(preserved.category, 'pipeline')
+})
+
+test('schema 7 loading does not delete legacy pipeline prompt keys again', () => {
+  const current = JSON.parse(JSON.stringify(rules()))
+  current.prompts.match = { title: '手工保留', text: '不应在加载时删除 {{entity_json}}' }
+  const loaded = mergeRules(current)
+  assert.equal(loaded.prompts.match.text, '不应在加载时删除 {{entity_json}}')
+})
+
+test('quick skill validation uses the category variable contract and normalizes whitespace', () => {
+  assert.deepEqual(skillVariablesFor('pipeline'), ['entity_json', 'job_json', 'notes', 'today'])
+  assert.ok(skillVariablesFor('common').includes('source_text'))
+  const valid = rules()
+  valid.skills.push({ id: 'spaced_skill', title: '带空格变量', category: 'common', destination: 'auto', prompt: '{{ entity_json }} {{today}}' })
+  assert.equal(validateRules(valid).ok, true)
+  assert.equal(normalizeRules(valid).skills.find((skill) => skill.id === 'spaced_skill').prompt, '{{entity_json}} {{today}}')
+
+  const unknown = rules()
+  unknown.skills.push({ id: 'bad_skill', title: '未知变量', category: 'common', destination: 'auto', prompt: '{{candidate_name}}' })
+  const unknownResult = validateRules(unknown)
+  assert.equal(unknownResult.ok, false)
+  assert.ok(unknownResult.errors.some((error) => error.includes('candidate_name')))
+
+  const pipelineSource = rules()
+  pipelineSource.skills.find((skill) => skill.id === 'match').prompt += '\n{{source_text}}'
+  const pipelineResult = validateRules(pipelineSource)
+  assert.equal(pipelineResult.ok, false)
+  assert.ok(pipelineResult.errors.some((error) => error.includes('pipeline') && error.includes('source_text')))
 })
 
 test('profile cards are hidden system fields', () => {
@@ -219,8 +315,40 @@ test('companion context includes the page and is bounded', async () => {
     assert.ok(text.includes('张三'))
     assert.ok(text.includes('候选人'))
     assert.ok(text.includes('不是用户消息'))
+    const details = buildCompanionContextDetails({ db, rules: r, page: { type: 'talent', id: talent.id } })
+    assert.equal(details.text, text)
+    assert.equal(details.summary.pageType, 'talent')
+    assert.equal(details.summary.title, '张三')
+    assert.equal(details.summary.truncated, false)
+    assert.ok(details.summary.chars > 0)
+    const fields = details.summary.sections.find((section) => section.key === 'fields')
+    assert.ok(fields && fields.count >= 2)
+    assert.ok(fields.items.includes('姓名'))
+    const notes = details.summary.sections.find((section) => section.key === 'notes')
+    assert.equal(notes.count, 1)
+    assert.ok(notes.items[0].includes('深圳'))
     const bounded = buildCompanionContext({ db, rules: r, page: { type: 'talent', id: talent.id }, maxChars: 120 })
     assert.ok(bounded.length <= 140)
+    const boundedDetails = buildCompanionContextDetails({ db, rules: r, page: { type: 'talent', id: talent.id }, maxChars: 120 })
+    assert.equal(boundedDetails.text, bounded)
+    assert.ok(bounded.length <= 120, 'the truncation marker is included in the character budget')
+    assert.equal(boundedDetails.summary.truncated, true)
+    assert.ok(boundedDetails.summary.limit === 120)
+    assert.deepEqual(boundedDetails.summary.sections, [], 'the summary only lists sections fully present in the truncated context')
+    const mixed = buildCompanionContextDetails({ db, rules: r, page: { type: 'talent', id: talent.id }, maxChars: 180 })
+    assert.ok(mixed.text.length <= 180)
+    assert.ok(mixed.summary.sections.length > 0, 'earlier sections that fit are still listed')
+    assert.ok(mixed.summary.sections.length < details.summary.sections.length, 'later sections cut off by truncation are omitted')
+    assert.equal(mixed.summary.sections.some((section) => section.key === 'notes'), false)
+    const client = createEntity(db, r, { type: 'client', data: { name: '测试客户' } })
+    const job = createEntity(db, r, { type: 'job', data: { title: '算法工程师', client: { id: client.id, label: client.title } } })
+    const { pipeline } = createPipeline(db, r, { talentId: talent.id, jobId: job.id })
+    const pipelineDetails = buildCompanionContextDetails({ db, rules: r, page: { type: 'pipeline', id: pipeline.id } })
+    assert.equal(pipelineDetails.summary.pageType, 'pipeline')
+    assert.ok(pipelineDetails.summary.title.includes('张三'))
+    assert.ok(pipelineDetails.summary.meta.includes('待推荐'))
+    assert.ok(pipelineDetails.summary.sections.some((section) => section.key === 'talentFields'))
+    assert.ok(pipelineDetails.summary.sections.some((section) => section.key === 'jobFields'))
   } finally {
     db.close()
     await cleanup(dir)
@@ -278,14 +406,11 @@ test('sidebar count settings keep per-module toggles', () => {
   const base = defaultSettings()
   assert.equal(base.sidebar.counts.talent, true)
   assert.equal(base.display.showRecordTimes, true)
-  assert.equal(base.display.aiGreeting, '')
   const merged = normalizeSettings({ sidebar: { counts: { job: false, queue: false } } })
   assert.equal(merged.sidebar.counts.job, false)
   assert.equal(merged.sidebar.counts.queue, false)
   assert.equal(merged.sidebar.counts.talent, true)
   assert.equal(normalizeSettings({}).sidebar.counts.files, true)
   assert.equal(normalizeSettings({ display: { showRecordTimes: false } }).display.showRecordTimes, false)
-  assert.equal(normalizeSettings({ display: { showRecordTimes: false, aiGreeting: '  今日也要加油  ' } }).display.aiGreeting, '今日也要加油')
-  assert.equal(normalizeSettings({ display: { showRecordTimes: false, aiGreeting: 'x'.repeat(200) } }).display.aiGreeting.length, 80)
-  assert.equal(normalizeSettings({ display: { aiGreeting: null } }).display.aiGreeting, '')
+  assert.equal('aiGreeting' in normalizeSettings({ display: { aiGreeting: '旧设置' } }).display, false)
 })
