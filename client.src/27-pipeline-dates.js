@@ -95,20 +95,39 @@ function PipelineProgressDialog({ api, pipeline, mode = 'event', targetStage = '
 
 function RemindersBell({ api, t, onOpen }) {
   const [list, setList] = useState([])
+  const [queueItems, setQueueItems] = useState([])
   const [anchor, setAnchor] = useState(null)
   const [busy, setBusy] = useState(false)
-  const load = useCallback(async () => { try { const rows = await api.call('reminders/list', { status: 'pending', limit: 100 }); setList(Array.isArray(rows) ? rows : []) } catch {} }, [api])
+  const load = useCallback(async () => {
+    const [reminders, queue] = await Promise.all([
+      api.call('reminders/list', { status: 'pending', limit: 100 }).catch(() => []),
+      api.call('queue/list', { status: 'open' }).catch(() => []),
+    ])
+    setList(Array.isArray(reminders) ? reminders : [])
+    setQueueItems(Array.isArray(queue) ? queue : [])
+  }, [api])
   useEffect(() => {
     void load()
     const timer = setInterval(load, 30000)
     const listener = () => { void load() }
     window.addEventListener('hiresynapse:reminders-changed', listener)
-    return () => { clearInterval(timer); window.removeEventListener('hiresynapse:reminders-changed', listener) }
+    window.addEventListener('hiresynapse:queue-changed', listener)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('hiresynapse:reminders-changed', listener)
+      window.removeEventListener('hiresynapse:queue-changed', listener)
+    }
   }, [load])
   const now = Date.now()
   const notifyAt = (item) => new Date(item.remind_at || item.due_at).getTime()
   const ordered = [...list].sort((a, b) => notifyAt(a) - notifyAt(b))
   const due = list.filter((item) => notifyAt(item) <= now)
+  const total = list.length + queueItems.length
+  const toggle = (event) => {
+    if (anchor) { setAnchor(null); return }
+    setAnchor(event.currentTarget)
+    void load()
+  }
   const act = async (action, item) => {
     if (busy) return
     setBusy(true)
@@ -119,16 +138,38 @@ function RemindersBell({ api, t, onOpen }) {
     } catch (error) { try { console.warn(error) } catch {} } finally { setBusy(false) }
   }
   return h('span', { className: 'hs-reminder-bell-wrap' },
-    h('button', { type: 'button', className: cls('hs-reminder-bell', anchor && 'is-open', due.length && 'has-due'), title: '提醒', onClick: (event) => setAnchor((value) => value ? null : event.currentTarget) }, h(Icon, { name: 'bell', size: 16 }), due.length ? h('span', { className: 'hs-reminder-badge' }, due.length > 99 ? '99+' : due.length) : null),
-    anchor ? h(Popover, { anchor, onClose: () => setAnchor(null), width: 390, align: 'right' },
-      h('div', { className: 'hs-reminder-pop-head' }, h('strong', null, '提醒'), h('span', { className: 'hs-small hs-muted' }, `${list.length} 条待处理`)),
-      h('div', { className: 'hs-reminder-pop-list' }, list.length === 0 ? h('div', { className: 'hs-empty-small' }, '暂无待处理提醒') : ordered.slice(0, 12).map((item) => {
-        const overdue = notifyAt(item) <= now
-        return h('div', { key: item.id, className: cls('hs-reminder-item', overdue && 'is-overdue') },
-          h('button', { type: 'button', className: 'hs-reminder-open', onClick: () => { setAnchor(null); onOpen({ name: 'pipeline', id: item.pipeline_id }) } }, h('span', { className: 'hs-reminder-time' }, formatDateTime(item.due_at)), h('strong', null, item.title), h('span', { className: 'hs-small hs-muted' }, [item.talent_title, item.job_title].filter(Boolean).join(' × '))),
-          h('div', { className: 'hs-reminder-actions' }, h('button', { type: 'button', onClick: () => act('done', item), disabled: busy }, '完成'), h('button', { type: 'button', onClick: () => act('snooze', item), disabled: busy }, '延后 1 天')),
-        )
-      })),
+    h('button', { type: 'button', className: cls('hs-reminder-bell', anchor && 'is-open', total && 'has-due'), title: '待处理', 'aria-label': '待处理', onClick: toggle }, h(Icon, { name: 'bell', size: 16 }), total ? h('span', { className: 'hs-reminder-badge' }, total > 99 ? '99+' : total) : null),
+    anchor ? h(Popover, { anchor, onClose: () => setAnchor(null), width: 420, align: 'right' },
+      h('div', { className: 'hs-reminder-pop-head' }, h('strong', null, '待处理'), h('span', { className: 'hs-small hs-muted' }, `共 ${total} 项`)),
+      list.length
+        ? h('section', { className: 'hs-inbox-section' },
+            h('div', { className: 'hs-inbox-section-title' }, h(Icon, { name: 'clock', size: 13 }), h('span', null, '流程提醒'), h('span', { className: 'hs-inbox-section-count' }, list.length)),
+            h('div', { className: 'hs-reminder-pop-list' }, ordered.slice(0, 8).map((item) => {
+              const overdue = notifyAt(item) <= now
+              return h('div', { key: item.id, className: cls('hs-reminder-item', overdue && 'is-overdue') },
+                h('button', { type: 'button', className: 'hs-reminder-open', onClick: () => { setAnchor(null); onOpen({ name: 'pipeline', id: item.pipeline_id }) } }, h('span', { className: 'hs-reminder-time' }, formatDateTime(item.due_at)), h('strong', null, item.title), h('span', { className: 'hs-small hs-muted' }, [item.talent_title, item.job_title].filter(Boolean).join(' × '))),
+                h('div', { className: 'hs-reminder-actions' }, h('button', { type: 'button', onClick: () => act('done', item), disabled: busy }, '完成'), h('button', { type: 'button', onClick: () => act('snooze', item), disabled: busy }, '延后 1 天')),
+              )
+            })),
+            list.length > 8 ? h('div', { className: 'hs-inbox-more-note' }, `还有 ${list.length - 8} 条提醒，可在流程详情中查看`) : null,
+          )
+        : null,
+      queueItems.length
+        ? h('section', { className: 'hs-inbox-section' },
+            h('div', { className: 'hs-inbox-section-title' }, h(Icon, { name: 'inbox', size: 13 }), h('span', null, '文件与数据待处理'), h('span', { className: 'hs-inbox-section-count' }, queueItems.length)),
+            h('div', { className: 'hs-inbox-queue-list' }, queueItems.slice(0, 6).map((item) => h('button', {
+              key: item.id, type: 'button', className: 'hs-inbox-queue-item',
+              onClick: () => { setAnchor(null); onOpen({ name: 'queue', focusId: item.id }) },
+            },
+              h('span', { className: 'hs-inbox-queue-kind' }, t(`queue.kind.${item.kind}`) || item.kind),
+              h('span', { className: 'hs-inbox-queue-reason' }, item.reason || '待处理'),
+              h(Icon, { name: 'chevronRight', size: 13 }),
+            ))),
+            queueItems.length > 6 ? h('div', { className: 'hs-inbox-more-note' }, `还有 ${queueItems.length - 6} 项`) : null,
+          )
+        : null,
+      total === 0 ? h('div', { className: 'hs-empty-small' }, '暂无待处理事项') : null,
+      total > 0 ? h('div', { className: 'hs-inbox-foot' }, h('button', { type: 'button', className: 'hs-inbox-view-all', onClick: () => { setAnchor(null); onOpen({ name: 'queue' }) } }, '进入待处理中心', h(Icon, { name: 'chevronRight', size: 13 }))) : null,
     ) : null,
   )
 }

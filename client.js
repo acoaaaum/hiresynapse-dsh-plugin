@@ -493,7 +493,7 @@ const STRINGS = {
   'detail.tagDone': { zh: '已打 {n} 个方向标签', en: 'Tagged {n} directions' },
   'detail.noTags': { zh: '暂无方向标签', en: 'No direction tags' },
   'tags.title': { zh: '标签体系', en: 'Tag taxonomy' },
-  'tags.hint': { zh: '领域单选，标签最多 3 个（可跨领域），人才与职位共用。', en: 'One primary domain, up to three tags (cross-domain allowed), shared by talents and jobs.' },
+  'tags.hint': { zh: '每个记录以一个领域为主，方向标签最多 3 个（可跨领域），人才与职位共用。', en: 'One primary domain, up to three tags (cross-domain allowed), shared by talents and jobs.' },
   'tags.addDomain': { zh: '新建领域', en: 'New domain' },
   'tags.addNode': { zh: '新建方向', en: 'New direction' },
   'tags.editDomain': { zh: '编辑领域', en: 'Edit domain' },
@@ -527,6 +527,16 @@ const STRINGS = {
   'tags.usage': { zh: '人才 {talent} · 职位 {job}', en: '{talent} talents · {job} jobs' },
   'tags.noDomains': { zh: '还没有领域，先新建一个。', en: 'No domains yet.' },
   'tags.promptHint': { zh: '打标签提示词在「设置 → 提示词 → 方向标签」中可改。', en: 'Edit the tagging prompt in Settings → Prompts → Direction tags.' },
+  'tags.listView': { zh: '列表', en: 'List' },
+  'tags.boardView': { zh: '看板', en: 'Board' },
+  'tags.relatedTalent': { zh: '相关人才', en: 'Talents' },
+  'tags.relatedJob': { zh: '相关职位', en: 'Jobs' },
+  'tags.relatedEmpty': { zh: '还没有记录使用这个标签', en: 'No records use this tag yet' },
+  'tags.relatedTalentEmpty': { zh: '还没有人才使用这个标签', en: 'No talents use this tag yet' },
+  'tags.relatedJobEmpty': { zh: '还没有职位使用这个标签', en: 'No jobs use this tag yet' },
+  'tags.relatedEdit': { zh: '编辑标签', en: 'Edit tag' },
+  'tags.about': { zh: '简介', en: 'Overview' },
+  'tags.ownerDomain': { zh: '所属领域', en: 'Domain' },
   'detail.summaryTalent': { zh: '人才基本情况', en: 'Talent overview' },
   'detail.basicInfo': { zh: '基本信息', en: 'Overview' },
   'detail.originalResume': { zh: '原始简历', en: 'Original resume' },
@@ -924,18 +934,21 @@ function taxColor(taxonomy, id) {
 function DomainPill({ taxonomy, value }) {
   const domain = taxDomains(taxonomy).find((entry) => entry.id === value)
   if (!domain) return null
+  const color = domain.color || 'var(--hs-accent)'
   return h(
     'span',
     {
-      className: 'hs-taxonomy-pill',
-      title: domain.label,
-      style: domain.color ? { background: `color-mix(in srgb, ${domain.color} 13%, transparent)` } : undefined,
+      className: 'hs-domain-pill',
+      title: `领域：${domain.label}`,
+      'aria-label': `领域：${domain.label}`,
+      style: { '--hs-domain-color': color },
     },
-    domain.label,
+    h('span', { className: 'hs-domain-pill-dot' }),
+    h('strong', { className: 'hs-domain-pill-name' }, domain.label),
   )
 }
 
-function TaxonomyPills({ taxonomy, value, max = 3, showDomain = true, primaryDomain = '' }) {
+function TaxonomyPills({ taxonomy, value, max = 3, showDomain = false, primaryDomain = '' }) {
   const map = taxNodeMap(taxonomy)
   const items = (Array.isArray(value) ? value : []).map((item) => (typeof item === 'string' ? { id: item, label: item } : item)).filter(Boolean)
   if (!items.length) return null
@@ -951,11 +964,11 @@ function TaxonomyPills({ taxonomy, value, max = 3, showDomain = true, primaryDom
         'span',
         {
           key: item.id,
-          className: 'hs-taxonomy-pill',
+          className: cls('hs-taxonomy-pill', otherDomain && 'is-other-domain'),
           title: found ? `${domainLabel} › ${label}` : label,
-          style: found && found.domain.color ? { background: `color-mix(in srgb, ${found.domain.color} 13%, transparent)` } : undefined,
         },
-        found && (showDomain || otherDomain) ? h('span', { className: 'domain' }, domainLabel) : null,
+        found && showDomain ? h('span', { className: 'domain' }, domainLabel) : null,
+        found && otherDomain ? h('span', { className: 'hs-taxonomy-dot', style: found.domain.color ? { background: found.domain.color } : undefined }) : null,
         h('span', null, label),
       )
     }),
@@ -1100,18 +1113,8 @@ const CSS = `
 .hs-log-detail{font-size:11.5px;color:var(--dsw-alias-label-secondary);margin-top:2px;overflow-wrap:anywhere;}
 .hs-log-empty{padding:18px;text-align:center;color:var(--dsw-alias-label-secondary);font-size:13px;}
 .hs-log-more{display:flex;justify-content:center;padding:10px;}
-.hs-tag-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start;}
-.hs-tag-side{border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);padding:8px;position:sticky;top:8px;}
-.hs-tag-side-item{display:flex;align-items:center;gap:7px;width:100%;border:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13.5px;text-align:left;padding:7px 9px;border-radius:8px;cursor:pointer;}
-.hs-tag-side-item:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);}
-.hs-tag-side-item.is-active{background:color-mix(in srgb,var(--hs-accent) 12%,transparent);color:var(--hs-accent);font-weight:600;}
 .hs-tag-side-dot{width:8px;height:8px;border-radius:999px;flex:0 0 auto;}
-.hs-tag-side-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.hs-tag-side-count{font-size:11px;color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);border-radius:999px;padding:1px 7px;}
-.hs-tag-side-add{display:block;width:100%;margin-top:8px;}
 .hs-tag-main{min-width:0;}
-.hs-tag-panel-head{display:flex;align-items:center;gap:8px;margin:0 0 10px;}
-.hs-tag-panel-head h3{margin:0;font-size:15px;}
 .hs-tag-table{border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);overflow:hidden;}
 .hs-tag-table-head,.hs-tag-row{display:grid;grid-template-columns:minmax(140px,1.1fr) minmax(220px,2.2fr) 64px 64px 36px;gap:10px;align-items:center;padding:8px 12px;}
 .hs-tag-table-head{font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--dsw-alias-label-secondary);border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-label-primary) 2%,transparent);}
@@ -1127,9 +1130,9 @@ const CSS = `
 .hs-tag-group-title{font-weight:700;font-size:13.5px;}
 .hs-tag-group-meta{font-size:11px;color:var(--dsw-alias-label-secondary);}
 .hs-tag-empty{padding:16px;text-align:center;color:var(--dsw-alias-label-secondary);font-size:13px;}
-@media (max-width: 980px){.hs-tag-layout{grid-template-columns:1fr;}.hs-tag-side{position:static;}.hs-tag-side-item{width:auto;}.hs-tag-table-head,.hs-tag-row{grid-template-columns:minmax(110px,1fr) 56px 56px 32px;}.hs-tag-table-head span:nth-child(2),.hs-tag-table-head span:last-child,.hs-tag-row-summary{display:none;}}
+@media (max-width: 980px){.hs-tag-table-head,.hs-tag-row{grid-template-columns:minmax(110px,1fr) 56px 56px 32px;}.hs-tag-table-head span:nth-child(2),.hs-tag-table-head span:last-child,.hs-tag-row-summary{display:none;}}
 .hs-tag-board{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding:2px 2px 12px;}
-.hs-tag-domain{flex:0 0 200px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);padding:10px;}
+.hs-tag-domain{flex:0 0 260px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);padding:10px;}
 .hs-tag-domain-head{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
 .hs-tag-domain-dot{width:8px;height:8px;border-radius:999px;flex:0 0 auto;}
 .hs-tag-domain-title{font-weight:700;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -1139,8 +1142,21 @@ const CSS = `
 .hs-tag-node-name{font-size:13.5px;font-weight:600;}
 .hs-tag-node-summary{font-size:12px;color:var(--dsw-alias-label-secondary);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .hs-tag-node-counts{font-size:11px;color:var(--dsw-alias-label-secondary);margin-top:6px;}
+.hs-tag-view-toggle{display:flex;align-items:center;gap:4px;}
+.hs-tag-detail-title{display:flex;align-items:center;gap:10px;min-width:0;margin-top:6px;}
+.hs-tag-detail-title h2{font-size:24px;min-width:0;}
+.hs-tag-detail-dot{width:12px;height:12px;border-radius:999px;flex:0 0 auto;}
+.hs-tag-related-wrap{max-height:calc(100vh - 320px);min-height:220px;}
+.hs-tag-related-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:48px 20px;border:1px dashed var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);}
+.hs-tag-about-head{display:flex;align-items:center;gap:9px;}
+.hs-tag-about-summary{margin:12px 0 0;font-size:14px;line-height:1.65;color:var(--dsw-alias-label-primary);}
 .hs-taxonomy{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;}
-.hs-taxonomy-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-primary);white-space:nowrap;}
+.hs-domain-pill{display:inline-flex;align-items:center;gap:5px;max-width:100%;overflow:hidden;padding:2px 9px 2px 7px;border:1px solid color-mix(in srgb,var(--hs-domain-color) 38%,var(--dsw-alias-border-l1));border-radius:999px;background:color-mix(in srgb,var(--hs-domain-color) 12%,var(--dsw-alias-bg-base));font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-primary);white-space:nowrap;vertical-align:middle;}
+.hs-domain-pill-dot{width:7px;height:7px;border-radius:50%;background:var(--hs-domain-color);flex:0 0 auto;}
+.hs-domain-pill strong{font-weight:750;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.hs-taxonomy-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);white-space:nowrap;}
+.hs-taxonomy-pill.is-other-domain{background:color-mix(in srgb,var(--dsw-alias-label-primary) 2%,transparent);}
+.hs-taxonomy-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-label-secondary);flex:0 0 auto;}
 .hs-taxonomy-pill .domain{color:var(--dsw-alias-label-secondary);font-size:11px;}
 .hs-taxonomy-picker{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:8px;}
 .hs-taxonomy-picker .domain-title{font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--dsw-alias-label-secondary);padding:4px 2px;display:flex;align-items:center;gap:6px;}
@@ -2059,6 +2075,20 @@ a.hs-org-homepage-link:hover{text-decoration:underline;}
 .hs-reminder-actions{display:flex;flex-direction:column;gap:3px;flex:0 0 auto;}
 .hs-reminder-actions button{border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);border-radius:5px;padding:2px 5px;font-size:9.5px;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap;}
 .hs-reminder-actions button:hover{color:var(--hs-accent);border-color:color-mix(in srgb,var(--hs-accent) 35%,var(--dsw-alias-border-l1));}
+.hs-inbox-section{margin-top:8px;}
+.hs-inbox-section-title{display:flex;align-items:center;gap:6px;padding:0 2px 6px;font-size:11.5px;font-weight:700;color:var(--dsw-alias-label-secondary);}
+.hs-inbox-section-count{margin-left:auto;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);font-size:10px;font-weight:650;}
+.hs-inbox-queue-list{display:flex;flex-direction:column;gap:4px;}
+.hs-inbox-queue-item{display:flex;align-items:center;gap:7px;width:100%;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:6px 7px;background:transparent;color:var(--dsw-alias-label-primary);text-align:left;cursor:pointer;font:inherit;}
+.hs-inbox-queue-item:hover{border-color:color-mix(in srgb,var(--hs-accent) 35%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--hs-accent) 4%,transparent);}
+.hs-inbox-queue-kind{flex:0 0 auto;border-radius:999px;padding:1px 6px;background:color-mix(in srgb,#FF7A00 10%,transparent);color:#92400e;font-size:10px;font-weight:650;white-space:nowrap;}
+.hs-inbox-queue-reason{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--dsw-alias-label-secondary);}
+.hs-inbox-more-note{padding:5px 2px 0;font-size:10.5px;color:var(--dsw-alias-label-secondary);}
+.hs-inbox-foot{display:flex;justify-content:flex-end;margin-top:10px;padding-top:8px;border-top:1px solid var(--dsw-alias-border-l1);}
+.hs-inbox-view-all{display:inline-flex;align-items:center;gap:2px;border:0;background:transparent;padding:0;color:var(--hs-accent);font:inherit;font-size:11.5px;font-weight:650;cursor:pointer;}
+.hs-inbox-view-all:hover{text-decoration:underline;}
+.hs-note.is-focused{outline:2px solid color-mix(in srgb,var(--hs-accent) 55%,transparent);outline-offset:2px;border-radius:10px;}
+.hs-settings-embedded-page .hs-page{padding:0;max-width:none;margin:0;}
 .hs-pipeline-event-kind{font-size:9.5px;font-weight:650;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;padding:1px 6px;margin-left:6px;color:var(--dsw-alias-label-secondary);vertical-align:1px;}
 .hs-pipeline-log-main{min-width:0;}
 .hs-pipeline-sla-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px;margin-top:6px;}
@@ -3784,6 +3814,7 @@ function defaultColumnWidth(column) {
   if (!field) return 200
   if (field.type === 'phone' || field.type === 'email') return 160
   if (field.type === 'tags') return 200
+  if (field.type === 'taxonomy_domain') return 150
   if (field.type === 'taxonomy') return 240
   if (field.type === 'select') return 120
   if (field.type === 'number') return 100
@@ -3802,6 +3833,7 @@ function useColumnWidths(storageKey, columns, widthFor = defaultColumnWidth) {
       const saved = Number(stored[column.id])
       let width = saved > 0 ? Math.max(72, saved) : widthFor(column)
       if (column.field && column.field.type === 'taxonomy' && width < 220) width = 220
+      if (column.field && column.field.type === 'taxonomy_domain' && width < 150) width = 150
       next[column.id] = width
     }
     return next
@@ -3812,7 +3844,10 @@ function useColumnWidths(storageKey, columns, widthFor = defaultColumnWidth) {
     } catch {}
   }, [widths, storageKey])
   const widthOf = (column) => widths[column.id] || widthFor(column)
-  const resize = (column, width) => setWidths((prev) => ({ ...prev, [column.id]: Math.max(72, Math.round(width)) }))
+  const resize = (column, width) => {
+    const minimum = column.field && column.field.type === 'taxonomy_domain' ? 150 : 72
+    setWidths((prev) => ({ ...prev, [column.id]: Math.max(minimum, Math.round(width)) }))
+  }
   const reset = (column) => setWidths((prev) => ({ ...prev, [column.id]: widthFor(column) }))
   return { widthOf, resize, reset }
 }
@@ -4366,33 +4401,12 @@ function useListPage({ api, t, type, rules, initialView, onTotal }) {
   }
 }
 
-function EntityCell({ field, value, t, taxonomy }) {
+function EntityCell({ field, value, t, taxonomy, primaryDomain = '' }) {
   if (field.type === 'taxonomy_domain') {
     return value ? h(DomainPill, { taxonomy, value }) : null
   }
   if (field.type === 'taxonomy') {
-    const map = taxNodeMap(taxonomy)
-    const items = (Array.isArray(value) ? value : []).map((item) => (typeof item === 'string' ? { id: item, label: item } : item)).filter(Boolean)
-    if (!items.length) return null
-    const shown = items.slice(0, 3)
-    return h(
-      'span',
-      { className: 'hs-cell-tags', title: items.map((item) => taxPath(taxonomy, item.id)).join('、') },
-      shown.map((item) => {
-        const found = map.get(item.id)
-        return h(
-          'span',
-          {
-            key: item.id,
-            className: 'hs-cell-ref',
-            style: found && found.domain.color ? { background: `color-mix(in srgb, ${found.domain.color} 14%, transparent)` } : undefined,
-            title: found ? `${found.domain.label} › ${found.node.label}` : item.label || item.id,
-          },
-          found ? found.node.label : item.label || item.id,
-        )
-      }),
-      items.length > shown.length ? h('span', { className: 'hs-cell-ref' }, `+${items.length - shown.length}`) : null,
-    )
+    return h(TaxonomyPills, { taxonomy, value, primaryDomain, max: 3 })
   }
   if (field.type === 'tags') {
     const items = Array.isArray(value) ? value : []
@@ -4604,7 +4618,7 @@ function EntityListPage({ api, t, type, rules, views, onOpen, onChanged }) {
                           onClick: (event) => openCell(event, row, field),
                           title: field.label,
                         },
-                        h(EntityCell, { field, value: row.data ? row.data[field.id] : undefined, t, taxonomy: rules.taxonomy }) || h('span', { className: 'hs-cell-empty' }, '—'),
+                        h(EntityCell, { field, value: row.data ? row.data[field.id] : undefined, t, taxonomy: rules.taxonomy, primaryDomain: row.data ? row.data.domain : '' }) || h('span', { className: 'hs-cell-empty' }, '—'),
                       ),
                     ),
                   ),
@@ -6053,7 +6067,7 @@ function ProfileFactsBody({ fields, data, taxonomy, single = false, excluded = n
       const value = data[field.id]
       let display
       if (field.type === 'taxonomy_domain') display = h(DomainPill, { taxonomy, value })
-      else if (field.type === 'taxonomy') display = h(TaxonomyPills, { taxonomy, value: Array.isArray(value) ? value : [], showDomain: false, max: 3 })
+      else if (field.type === 'taxonomy') display = h(TaxonomyPills, { taxonomy, value: Array.isArray(value) ? value : [], showDomain: false, primaryDomain: data && data.domain, max: 3 })
       else if (field.type === 'json') display = h('pre', null, JSON.stringify(value, null, 2))
       else display = formatFieldValue(field, value)
       return h(
@@ -9303,7 +9317,10 @@ function PipelineDetail({ api, t, rules, settings, route, onBack, onOpen, onChan
           h('div', null, h('strong', null, '核心要求：'), textOf(jobData.requirements) || textOf(jobData.responsibilities) || '暂无岗位要求'),
           h('div', { style: { marginTop: 6 } }, h('strong', null, '人选亮点：'), textOf(talentData.note) || textOf(talentData.summary) || '可结合人才档案补充'),
         ),
-        h('div', { className: 'hs-row hs-wrap', style: { gap: 4, marginTop: 8 } }, [textOf(talentData.domain), ...(talentData.tags || []).map((tag) => tag.label || tag.id)].filter(Boolean).map((label) => h(Chip, { key: label, tone: 'accent' }, label))),
+        h('div', { className: 'hs-row hs-wrap', style: { gap: 4, marginTop: 8 } },
+          talentData.domain ? h(DomainPill, { taxonomy: rules && rules.taxonomy, value: talentData.domain }) : null,
+          tags.length ? h(TaxonomyPills, { taxonomy: rules && rules.taxonomy, value: tags, showDomain: false, primaryDomain: talentData.domain, max: 3 }) : null,
+        ),
       ),
       h('article', { className: 'hs-card', style: { padding: 14 } },
         h('div', { className: 'hs-pipe-sec-head' }, h('h3', null, '客户信息'), client ? h(Btn, { size: 'small', variant: 'ghost', onClick: () => onOpen({ name: 'detail', type: 'client', id: client.id }) }, '完整档案') : null),
@@ -10676,20 +10693,39 @@ function PipelineProgressDialog({ api, pipeline, mode = 'event', targetStage = '
 
 function RemindersBell({ api, t, onOpen }) {
   const [list, setList] = useState([])
+  const [queueItems, setQueueItems] = useState([])
   const [anchor, setAnchor] = useState(null)
   const [busy, setBusy] = useState(false)
-  const load = useCallback(async () => { try { const rows = await api.call('reminders/list', { status: 'pending', limit: 100 }); setList(Array.isArray(rows) ? rows : []) } catch {} }, [api])
+  const load = useCallback(async () => {
+    const [reminders, queue] = await Promise.all([
+      api.call('reminders/list', { status: 'pending', limit: 100 }).catch(() => []),
+      api.call('queue/list', { status: 'open' }).catch(() => []),
+    ])
+    setList(Array.isArray(reminders) ? reminders : [])
+    setQueueItems(Array.isArray(queue) ? queue : [])
+  }, [api])
   useEffect(() => {
     void load()
     const timer = setInterval(load, 30000)
     const listener = () => { void load() }
     window.addEventListener('hiresynapse:reminders-changed', listener)
-    return () => { clearInterval(timer); window.removeEventListener('hiresynapse:reminders-changed', listener) }
+    window.addEventListener('hiresynapse:queue-changed', listener)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('hiresynapse:reminders-changed', listener)
+      window.removeEventListener('hiresynapse:queue-changed', listener)
+    }
   }, [load])
   const now = Date.now()
   const notifyAt = (item) => new Date(item.remind_at || item.due_at).getTime()
   const ordered = [...list].sort((a, b) => notifyAt(a) - notifyAt(b))
   const due = list.filter((item) => notifyAt(item) <= now)
+  const total = list.length + queueItems.length
+  const toggle = (event) => {
+    if (anchor) { setAnchor(null); return }
+    setAnchor(event.currentTarget)
+    void load()
+  }
   const act = async (action, item) => {
     if (busy) return
     setBusy(true)
@@ -10700,16 +10736,38 @@ function RemindersBell({ api, t, onOpen }) {
     } catch (error) { try { console.warn(error) } catch {} } finally { setBusy(false) }
   }
   return h('span', { className: 'hs-reminder-bell-wrap' },
-    h('button', { type: 'button', className: cls('hs-reminder-bell', anchor && 'is-open', due.length && 'has-due'), title: '提醒', onClick: (event) => setAnchor((value) => value ? null : event.currentTarget) }, h(Icon, { name: 'bell', size: 16 }), due.length ? h('span', { className: 'hs-reminder-badge' }, due.length > 99 ? '99+' : due.length) : null),
-    anchor ? h(Popover, { anchor, onClose: () => setAnchor(null), width: 390, align: 'right' },
-      h('div', { className: 'hs-reminder-pop-head' }, h('strong', null, '提醒'), h('span', { className: 'hs-small hs-muted' }, `${list.length} 条待处理`)),
-      h('div', { className: 'hs-reminder-pop-list' }, list.length === 0 ? h('div', { className: 'hs-empty-small' }, '暂无待处理提醒') : ordered.slice(0, 12).map((item) => {
-        const overdue = notifyAt(item) <= now
-        return h('div', { key: item.id, className: cls('hs-reminder-item', overdue && 'is-overdue') },
-          h('button', { type: 'button', className: 'hs-reminder-open', onClick: () => { setAnchor(null); onOpen({ name: 'pipeline', id: item.pipeline_id }) } }, h('span', { className: 'hs-reminder-time' }, formatDateTime(item.due_at)), h('strong', null, item.title), h('span', { className: 'hs-small hs-muted' }, [item.talent_title, item.job_title].filter(Boolean).join(' × '))),
-          h('div', { className: 'hs-reminder-actions' }, h('button', { type: 'button', onClick: () => act('done', item), disabled: busy }, '完成'), h('button', { type: 'button', onClick: () => act('snooze', item), disabled: busy }, '延后 1 天')),
-        )
-      })),
+    h('button', { type: 'button', className: cls('hs-reminder-bell', anchor && 'is-open', total && 'has-due'), title: '待处理', 'aria-label': '待处理', onClick: toggle }, h(Icon, { name: 'bell', size: 16 }), total ? h('span', { className: 'hs-reminder-badge' }, total > 99 ? '99+' : total) : null),
+    anchor ? h(Popover, { anchor, onClose: () => setAnchor(null), width: 420, align: 'right' },
+      h('div', { className: 'hs-reminder-pop-head' }, h('strong', null, '待处理'), h('span', { className: 'hs-small hs-muted' }, `共 ${total} 项`)),
+      list.length
+        ? h('section', { className: 'hs-inbox-section' },
+            h('div', { className: 'hs-inbox-section-title' }, h(Icon, { name: 'clock', size: 13 }), h('span', null, '流程提醒'), h('span', { className: 'hs-inbox-section-count' }, list.length)),
+            h('div', { className: 'hs-reminder-pop-list' }, ordered.slice(0, 8).map((item) => {
+              const overdue = notifyAt(item) <= now
+              return h('div', { key: item.id, className: cls('hs-reminder-item', overdue && 'is-overdue') },
+                h('button', { type: 'button', className: 'hs-reminder-open', onClick: () => { setAnchor(null); onOpen({ name: 'pipeline', id: item.pipeline_id }) } }, h('span', { className: 'hs-reminder-time' }, formatDateTime(item.due_at)), h('strong', null, item.title), h('span', { className: 'hs-small hs-muted' }, [item.talent_title, item.job_title].filter(Boolean).join(' × '))),
+                h('div', { className: 'hs-reminder-actions' }, h('button', { type: 'button', onClick: () => act('done', item), disabled: busy }, '完成'), h('button', { type: 'button', onClick: () => act('snooze', item), disabled: busy }, '延后 1 天')),
+              )
+            })),
+            list.length > 8 ? h('div', { className: 'hs-inbox-more-note' }, `还有 ${list.length - 8} 条提醒，可在流程详情中查看`) : null,
+          )
+        : null,
+      queueItems.length
+        ? h('section', { className: 'hs-inbox-section' },
+            h('div', { className: 'hs-inbox-section-title' }, h(Icon, { name: 'inbox', size: 13 }), h('span', null, '文件与数据待处理'), h('span', { className: 'hs-inbox-section-count' }, queueItems.length)),
+            h('div', { className: 'hs-inbox-queue-list' }, queueItems.slice(0, 6).map((item) => h('button', {
+              key: item.id, type: 'button', className: 'hs-inbox-queue-item',
+              onClick: () => { setAnchor(null); onOpen({ name: 'queue', focusId: item.id }) },
+            },
+              h('span', { className: 'hs-inbox-queue-kind' }, t(`queue.kind.${item.kind}`) || item.kind),
+              h('span', { className: 'hs-inbox-queue-reason' }, item.reason || '待处理'),
+              h(Icon, { name: 'chevronRight', size: 13 }),
+            ))),
+            queueItems.length > 6 ? h('div', { className: 'hs-inbox-more-note' }, `还有 ${queueItems.length - 6} 项`) : null,
+          )
+        : null,
+      total === 0 ? h('div', { className: 'hs-empty-small' }, '暂无待处理事项') : null,
+      total > 0 ? h('div', { className: 'hs-inbox-foot' }, h('button', { type: 'button', className: 'hs-inbox-view-all', onClick: () => { setAnchor(null); onOpen({ name: 'queue' }) } }, '进入待处理中心', h(Icon, { name: 'chevronRight', size: 13 }))) : null,
     ) : null,
   )
 }
@@ -11717,7 +11775,7 @@ function QueueAssistModal({ api, t, item, onClose, onChanged }) {
   )
 }
 
-function QueuePage({ api, t, rules, onNavigate }) {
+function QueuePage({ api, t, rules, onNavigate, focusId = '' }) {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [rawOpen, setRawOpen] = useState({})
@@ -11729,6 +11787,7 @@ function QueuePage({ api, t, rules, onNavigate }) {
     setLoading(true)
     try {
       setItems(await api.call('queue/list', { status: 'open' }))
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('hiresynapse:queue-changed'))
     } catch (error) {
       toast(String(error.message || error), 'error')
     } finally {
@@ -11738,6 +11797,12 @@ function QueuePage({ api, t, rules, onNavigate }) {
   useEffect(() => {
     void load()
   }, [load])
+  useEffect(() => {
+    if (!focusId || loading || !items.some((item) => item.id === focusId)) return
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return
+    const node = document.getElementById(`hs-queue-item-${focusId}`)
+    if (node && typeof node.scrollIntoView === 'function') node.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [focusId, loading, items])
   const resolve = async (item, action = 'done') => {
     try {
       await api.call('queue/resolve', { id: item.id, action })
@@ -11954,7 +12019,7 @@ function QueuePage({ api, t, rules, onNavigate }) {
               groups[kind].map((item) =>
                 h(
                   'div',
-                  { key: item.id, className: 'hs-note' },
+                  { key: item.id, id: `hs-queue-item-${item.id}`, className: cls('hs-note', focusId === item.id && 'is-focused') },
                   h('div', { className: 'hs-note-head' }, h('span', { className: 'hs-ellipsis' }, item.reason || ''), h('span', { className: 'hs-spacer' }), h('span', null, timeAgo(item.created_at, t))),
                   renderPayload(item),
                   renderActions(item),
@@ -13083,6 +13148,8 @@ function SettingsPanel({ api, t, bootstrap, onChanged, pickDirectory, section, o
     section === 'identity' ? h(SettingsSection, { title: t('settings.identity') }, h(IdentityEditor, { api, t, rules, onSaved: afterRulesSaved })) : null,
     section === 'stages' ? h(SettingsSection, { title: t('settings.stages') }, h(StagesEditor, { api, t, rules, onSaved: afterRulesSaved })) : null,
     section === 'dicts' ? h(SettingsSection, { title: t('settings.dicts') }, h(DictEditor, { api, t, rules })) : null,
+    section === 'logs' ? h('div', { className: 'hs-settings-embedded-page' }, h(LogsPage, { api, t })) : null,
+    section === 'recycle' ? h('div', { className: 'hs-settings-embedded-page' }, h(RecyclePage, { api, t, onChanged })) : null,
     section === 'about'
       ? h(
           SettingsSection,
@@ -13110,7 +13177,7 @@ const SETTINGS_GROUPS = [
   { title: '数据结构', items: ['fields', 'templates', 'stages'] },
   { title: '字典', items: ['dicts'] },
   { title: '高级设置', items: ['prompts', 'identity', 'paths'] },
-  { title: '系统', items: ['about'] },
+  { title: '系统', items: ['logs', 'recycle', 'about'] },
 ]
 
 const SETTINGS_SECTION_LABELS = {
@@ -13130,6 +13197,8 @@ const SETTINGS_SECTION_LABELS = {
   prompts: '内置提示词',
   identity: '重复识别规则',
   paths: '路径解析规则',
+  logs: '运行日志',
+  recycle: '回收站',
   about: '关于与维护',
 }
 
@@ -13330,7 +13399,204 @@ function TagImportModal({ t, onSave, onClose }) {
   )
 }
 
-function TagsPage({ api, t, bootstrap, onChanged }) {
+const TAG_TABLE_COLUMNS = {
+  talent: ['name', 'current_company', 'current_title', 'city', 'domain', 'tags', 'highest_degree', 'top_school', 'email'],
+  job: ['title', 'client', 'domain', 'tags', 'base_location', 'status', 'urgency'],
+}
+const TAG_TABLE_WIDTHS = {
+  name: 170, title: 260, current_company: 150, current_title: 180, city: 96, domain: 140,
+  tags: 220, highest_degree: 96, top_school: 170, email: 200, client: 160,
+  base_location: 130, status: 90, urgency: 80,
+}
+
+function TagRecordTable({ type, rows, total, loading, error, rules, t, onOpen }) {
+  const fields = ((rules && rules.fields && rules.fields[type]) || [])
+  const columns = (TAG_TABLE_COLUMNS[type] || []).map((id) => fields.find((field) => field.id === id)).filter(Boolean)
+  const widthOf = (field) => TAG_TABLE_WIDTHS[field.id] || 140
+  const totalWidth = columns.reduce((sum, field) => sum + widthOf(field), 0)
+  const count = Number.isFinite(Number(total)) ? Number(total) : rows.length
+  return h('div', { className: 'hs-tag-related' },
+    error ? h('div', { className: 'hs-error' }, error) : null,
+    loading && rows.length === 0
+      ? h('div', { className: 'hs-empty-small' }, h(Spinner, null))
+      : rows.length === 0
+        ? h('div', { className: 'hs-tag-related-empty' },
+            h('strong', null, t(type === 'talent' ? 'tags.relatedTalentEmpty' : 'tags.relatedJobEmpty')),
+            h('span', { className: 'hs-small hs-muted' }, t('tags.relatedEmpty')),
+          )
+        : h(React.Fragment, null,
+            h('div', { className: 'hs-table-wrap hs-tag-related-wrap' },
+              h('table', { className: 'hs-table', style: { minWidth: totalWidth } },
+                h('colgroup', null, columns.map((field) => h('col', { key: field.id, style: { width: widthOf(field) } }))),
+                h('thead', null, h('tr', null, columns.map((field) => h('th', { key: field.id, title: field.label }, field.label)))),
+                h('tbody', null, rows.map((row) => h('tr', {
+                  key: row.id,
+                  tabIndex: 0,
+                  onClick: () => { if (onOpen) onOpen({ name: 'detail', type, id: row.id }) },
+                  onKeyDown: (event) => {
+                    if (event.key === 'Enter' && onOpen) onOpen({ name: 'detail', type, id: row.id })
+                  },
+                }, columns.map((field, index) => h('td', {
+                  key: field.id,
+                  className: index === 0 ? 'hs-cell-title' : undefined,
+                  title: field.label,
+                },
+                index === 0
+                  ? h('span', { className: 'hs-ellipsis', style: { fontWeight: 600 }, title: row.title }, row.title)
+                  : h(EntityCell, { field, value: row.data ? row.data[field.id] : undefined, t, taxonomy: rules.taxonomy, primaryDomain: row.data ? row.data.domain : '' }) || h('span', { className: 'hs-cell-empty' }, '—'),
+                )))),
+              ),
+            ),
+            ),
+            h('div', { className: 'hs-list-foot' },
+              h('span', { className: 'hs-list-count' }, t('list.foot', { total: count, shown: rows.length })),
+            ),
+          ),
+  )
+}
+
+function TagDetailPage({ api, t, rules, route, onBack, onOpen, onChanged }) {
+  const tagId = (route && route.tagId) || ''
+  const taxonomy = (rules && rules.taxonomy) || { domains: [] }
+  const found = taxNodeMap(taxonomy).get(tagId)
+  const node = found ? found.node : null
+  const domain = found ? found.domain : null
+  const [tab, setTab] = useState('talent')
+  const [state, setState] = useState({ loading: true, error: '', talents: [], jobs: [], talentTotal: 0, jobTotal: 0 })
+  const [editOpen, setEditOpen] = useState(false)
+  const [deleteConfirm, setDeleteConfirm] = useState(false)
+  const toast = useToast()
+  const load = useCallback(async () => {
+    setState((previous) => ({ ...previous, loading: true, error: '' }))
+    try {
+      const filter = [{ field: 'tags', op: 'contains', value: tagId }]
+      const [talents, jobs] = await Promise.all([
+        api.call('entities/list', { type: 'talent', filters: filter, limit: 200, sort: { field: 'updated_at', dir: 'desc' } }),
+        api.call('entities/list', { type: 'job', filters: filter, limit: 200, sort: { field: 'updated_at', dir: 'desc' } }),
+      ])
+      setState({ loading: false, error: '', talents: talents.items || [], jobs: jobs.items || [], talentTotal: talents.total || 0, jobTotal: jobs.total || 0 })
+    } catch (error) {
+      setState((previous) => ({ ...previous, loading: false, error: String(error.message || error) }))
+    }
+  }, [api, tagId])
+  useEffect(() => { void load() }, [load])
+  if (!node || !domain) {
+    return h('div', { className: 'hs-page' },
+      h('div', { className: 'hs-error' }, '标签不存在或已被删除'),
+      h(Btn, { onClick: onBack }, '返回标签'),
+    )
+  }
+  const saveNode = async (nextNode) => {
+    const next = JSON.parse(JSON.stringify(rules))
+    const target = (next.taxonomy.domains || []).find((entry) => entry.id === domain.id)
+    if (!target) throw new Error('领域不存在')
+    target.children = Array.isArray(target.children) ? target.children : []
+    const index = target.children.findIndex((entry) => entry.id === nextNode.id)
+    if (index >= 0) target.children[index] = nextNode
+    else target.children.push(nextNode)
+    const result = await api.call('rules/save', { rules: next })
+    if (!result.ok) throw new Error((result.errors || []).join('\n'))
+    if (onChanged) await onChanged()
+  }
+  const removeNode = async () => {
+    try {
+      await api.call('tags/delete', { kind: 'node', id: node.id })
+      setDeleteConfirm(false)
+      toast('已删除')
+      if (onChanged) await onChanged()
+      onBack()
+    } catch (error) {
+      toast(String(error.message || error), 'error')
+    }
+  }
+  const usedCount = state.talentTotal + state.jobTotal
+  const tabs = [
+    { value: 'talent', label: `${t('tags.relatedTalent')} ${state.talentTotal}` },
+    { value: 'job', label: `${t('tags.relatedJob')} ${state.jobTotal}` },
+    { value: 'about', label: t('tags.about') },
+  ]
+  const about = h('div', { className: 'hs-tag-about' },
+    h('div', { className: 'hs-card' },
+      h('div', { className: 'hs-tag-about-head' },
+        h('span', { className: 'hs-tag-detail-dot', style: { background: domain.color || 'var(--hs-accent)' } }),
+        h('div', { style: { minWidth: 0 } },
+          h('div', { className: 'hs-small hs-muted' }, t('tags.ownerDomain')),
+          h('strong', null, domain.label),
+        ),
+        h('span', { className: 'hs-spacer' }),
+        h(Chip, { tone: 'accent' }, t('tags.direction')),
+      ),
+      h('p', { className: 'hs-tag-about-summary' }, node.summary || '—'),
+    ),
+    h('div', { className: 'hs-card', style: { marginTop: 12 } },
+      node.definition
+        ? h('div', { className: 'hs-prose' }, renderMarkdown(node.definition))
+        : h('div', { className: 'hs-small hs-muted' }, '暂无详细定义'),
+    ),
+  )
+  return h('div', { className: 'hs-page hs-tag-detail' },
+    h('div', { className: 'hs-page-head' },
+      h('div', { style: { minWidth: 0, flex: 1 } },
+        h('div', { className: 'hs-crumb' },
+          h('button', { type: 'button', className: 'hs-crumb-back', onClick: onBack },
+            h(Icon, { name: 'arrowLeft', size: 13 }),
+            h('span', null, t('nav.tags')),
+          ),
+          h('span', { className: 'hs-spacer' }),
+          h(Btn, { size: 'small', icon: 'edit', onClick: () => setEditOpen(true) }, t('tags.relatedEdit')),
+          h(IconBtn, { name: 'close', label: '关闭', onClick: onBack }),
+        ),
+        h('div', { className: 'hs-tag-detail-title' },
+          h('span', { className: 'hs-tag-detail-dot', style: { background: domain.color || 'var(--hs-accent)' } }),
+          h('h2', { className: 'hs-crumb-current' }, node.label),
+        ),
+        h('div', { className: 'hs-sub', style: { marginTop: 4 } }, `${domain.label} · ${node.summary || '—'}`),
+      ),
+    ),
+    h(Tabs, { items: tabs, value: tab, onChange: setTab }),
+    tab === 'talent'
+      ? h(TagRecordTable, { type: 'talent', rows: state.talents, total: state.talentTotal, loading: state.loading, error: state.error, rules, t, onOpen })
+      : tab === 'job'
+        ? h(TagRecordTable, { type: 'job', rows: state.jobs, total: state.jobTotal, loading: state.loading, error: state.error, rules, t, onOpen })
+        : about,
+    editOpen ? h(TagNodeModal, {
+      t, domain, node, onSave: saveNode,
+      onDelete: () => { setEditOpen(false); setDeleteConfirm(true) },
+      onClose: () => setEditOpen(false),
+    }) : null,
+    deleteConfirm ? h(Confirm, {
+      title: '删除标签', danger: true, t,
+      onCancel: () => setDeleteConfirm(false),
+      onConfirm: removeNode,
+    }, `确定删除「${node.label}」吗？${usedCount ? `该标签正被 ${usedCount} 条人才/职位记录使用，删除后会同时从这些记录中移除。` : '删除后不会出现在标签系统中。'}此操作无法撤销。`) : null,
+  )
+}
+
+function TagBoard({ groups, t, countFor, needle, usedOnly, onUse }) {
+  return h('div', { className: 'hs-tag-board' },
+    groups.length
+      ? groups.map((group) => h('section', { key: group.domain.id, className: 'hs-tag-domain' },
+          h('div', { className: 'hs-tag-domain-head' },
+            h('span', { className: 'hs-tag-domain-dot', style: { background: group.domain.color || 'var(--hs-accent)' } }),
+            h('span', { className: 'hs-tag-domain-title' }, group.domain.label),
+            h('span', { className: 'hs-tag-domain-count' }, group.nodes.length),
+          ),
+          group.nodes.length
+            ? group.nodes.map((node) => h('button', {
+                key: node.id, type: 'button', className: 'hs-tag-node',
+                onClick: () => onUse(group.domain, node),
+              },
+              h('div', { className: 'hs-tag-node-name' }, node.label),
+              node.summary ? h('div', { className: 'hs-tag-node-summary' }, node.summary) : null,
+              h('div', { className: 'hs-tag-node-counts' }, t('tags.usage', { talent: countFor('talent', node.id), job: countFor('job', node.id) })),
+            ))
+            : h('div', { className: 'hs-tag-empty' }, needle || usedOnly ? t('tags.emptyFiltered') : '这个领域还没有方向'),
+        ))
+      : h('div', { className: 'hs-tag-empty' }, needle || usedOnly ? t('tags.emptyFiltered') : t('tags.noDomains')),
+  )
+}
+
+function TagsPage({ api, t, bootstrap, onChanged, onOpen }) {
   const { rules, error: rulesError, reload } = useFullRules(api)
   const toast = useToast()
   const [stats, setStats] = useState({ talent: {}, job: {} })
@@ -13339,10 +13605,15 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
   const [deleteConfirm, setDeleteConfirm] = useState(null)
   const [importOpen, setImportOpen] = useState(false)
   const [backfilling, setBackfilling] = useState(false)
-  const [activeDomain, setActiveDomain] = useState('all')
   const [query, setQuery] = useState('')
   const [usedOnly, setUsedOnly] = useState(false)
   const [sort, setSort] = useState('order')
+  const [layout, setLayout] = useState(() => {
+    try { return localStorage.getItem('hiresynapse.tagLayout') === 'board' ? 'board' : 'list' } catch { return 'list' }
+  })
+  useEffect(() => {
+    try { localStorage.setItem('hiresynapse.tagLayout', layout) } catch {}
+  }, [layout])
   const loadStats = useCallback(async () => {
     try {
       setStats(await api.call('tags/stats', {}))
@@ -13368,7 +13639,6 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
     if (index >= 0) next.domains[index] = domain
     else next.domains.push(domain)
     await saveTaxonomy(next)
-    if (!domainModal || !domainModal.domain) setActiveDomain(domain.id)
   }
   const saveNode = async (domain, node) => {
     const next = JSON.parse(JSON.stringify(rules.taxonomy))
@@ -13383,7 +13653,6 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
   const deleteTaxonomyItem = async (kind, id) => {
     try {
       await api.call('tags/delete', { kind, id })
-      if (kind === 'domain' && activeDomain === id) setActiveDomain('all')
       await reload()
       onChanged()
       await loadStats()
@@ -13424,22 +13693,12 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
   if (!rules) return h('div', { className: 'hs-page is-wide' }, rulesError ? h('div', { className: 'hs-error' }, rulesError) : h(Spinner, null))
   const taxonomy = rules.taxonomy || { domains: [] }
   const domains = (taxonomy.domains || []).filter((domain) => !domain.archived)
-  const active = domains.find((domain) => domain.id === activeDomain) || null
   const countFor = (type, id) => (stats[type] && stats[type][id]) || 0
   const usageFor = (domain) =>
     (Array.isArray(domain.children) ? domain.children : []).reduce(
       (sum, node) => ({ talent: sum.talent + countFor('talent', node.id), job: sum.job + countFor('job', node.id) }),
       { talent: 0, job: 0 },
     )
-  const allUsage = domains.reduce(
-    (sum, domain) => {
-      const usage = usageFor(domain)
-      return { talent: sum.talent + usage.talent, job: sum.job + usage.job }
-    },
-    { talent: 0, job: 0 },
-  )
-  const directionCount = (domain) => (Array.isArray(domain.children) ? domain.children : []).filter((node) => !node.archived).length
-  const allDirections = domains.reduce((sum, domain) => sum + directionCount(domain), 0)
   const needle = query.trim().toLowerCase()
   const nodesFor = (domain) =>
     (Array.isArray(domain.children) ? domain.children : [])
@@ -13454,9 +13713,8 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
         }
         return Number(left.order || 0) - Number(right.order || 0)
       })
-  const groups = (active ? [active] : domains).map((domain) => ({ domain, nodes: nodesFor(domain) }))
-  const visibleGroups = active ? groups : groups.filter((group) => group.nodes.length > 0 || (!needle && !usedOnly))
-  const totalUsage = active ? usageFor(active) : allUsage
+  const groups = domains.map((domain) => ({ domain, nodes: nodesFor(domain) }))
+  const visibleGroups = groups.filter((group) => group.nodes.length > 0 || (!needle && !usedOnly))
   const renderRow = (domain, node) =>
     h(
       'div',
@@ -13465,26 +13723,50 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
         className: 'hs-tag-row',
         role: 'button',
         tabIndex: 0,
-        onClick: () => setNodeModal({ domain, node }),
+        onClick: () => { if (onOpen) onOpen({ name: 'tagDetail', tagId: node.id }) },
         onKeyDown: (event) => {
-          if (event.key === 'Enter') setNodeModal({ domain, node })
+          if (event.key === 'Enter' && onOpen) onOpen({ name: 'tagDetail', tagId: node.id })
         },
       },
       h('span', { className: 'hs-tag-row-name', title: node.label }, node.label),
       h('span', { className: 'hs-tag-row-summary', title: node.summary || '' }, node.summary || '—'),
       h('span', { className: 'hs-tag-row-num' }, countFor('talent', node.id)),
       h('span', { className: 'hs-tag-row-num' }, countFor('job', node.id)),
-      h('span', { className: 'hs-tag-row-op' }, h('button', { type: 'button', className: 'hs-icon-btn', title: '删除标签', 'aria-label': '删除标签', onClick: (event) => { event.stopPropagation(); setDeleteConfirm({ kind: 'node', item: node, domain }) } }, h(Icon, { name: 'trash', size: 13 })), h(Icon, { name: 'chevronRight', size: 14 })),
+      h('span', { className: 'hs-tag-row-op' },
+        h('button', { type: 'button', className: 'hs-icon-btn', title: t('tags.relatedEdit'), 'aria-label': t('tags.relatedEdit'), onClick: (event) => { event.stopPropagation(); setNodeModal({ domain, node }) } }, h(Icon, { name: 'edit', size: 13 })),
+        h('button', { type: 'button', className: 'hs-icon-btn', title: '删除标签', 'aria-label': '删除标签', onClick: (event) => { event.stopPropagation(); setDeleteConfirm({ kind: 'node', item: node, domain }) } }, h(Icon, { name: 'trash', size: 13 })),
+        h(Icon, { name: 'chevronRight', size: 14 }),
+      ),
     )
+  const tagBoard = h(TagBoard, {
+    groups: visibleGroups,
+    t,
+    countFor,
+    needle,
+    usedOnly,
+    onUse: (domain, node) => { if (onOpen) onOpen({ name: 'tagDetail', tagId: node.id }) },
+  })
   return h(
     'div',
     { className: 'hs-page is-wide' },
+    h(
+      'div',
+      { className: 'hs-page-head' },
+      h('div', null,
+        h('h2', null, t('nav.tags')),
+        h('div', { className: 'hs-sub' }, t('tags.hint')),
+      ),
+    ),
     h(
       'div',
       { className: 'hs-toolbar' },
       h(SearchBox, { value: query, onChange: setQuery, t }),
       h(Btn, { size: 'small', icon: 'filter', variant: usedOnly ? 'primary' : 'default', onClick: () => setUsedOnly((value) => !value) }, t('tags.usedOnly')),
       h(Select, { value: sort, onChange: setSort, options: [{ value: 'order', label: t('tags.sortOrder') }, { value: 'usage', label: t('tags.sortUsage') }], className: 'is-small' }),
+      h('div', { className: 'hs-tag-view-toggle' },
+        h(Btn, { size: 'small', variant: layout === 'list' ? 'primary' : 'default', onClick: () => setLayout('list') }, t('tags.listView')),
+        h(Btn, { size: 'small', variant: layout === 'board' ? 'primary' : 'default', onClick: () => setLayout('board') }, t('tags.boardView')),
+      ),
       h('span', { className: 'hs-spacer' }),
       h(Btn, { size: 'small', variant: 'primary', icon: 'plus', onClick: () => setDomainModal({ domain: null }) }, t('tags.addDomain')),
       h(Btn, { size: 'small', icon: 'refresh', onClick: backfill, disabled: backfilling }, backfilling ? t('detail.generating') : t('tags.backfill')),
@@ -13493,88 +13775,36 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
     ),
     h(
       'div',
-      { className: 'hs-tag-layout' },
-      h(
-        'aside',
-        { className: 'hs-tag-side' },
-        h(
-          'button',
-          { type: 'button', className: cls('hs-tag-side-item', !active && 'is-active'), onClick: () => setActiveDomain('all') },
-          h('span', { className: 'hs-tag-side-dot', style: { background: 'var(--hs-accent)' } }),
-          h('span', { className: 'hs-tag-side-name' }, t('tags.all')),
-          h('span', { className: 'hs-tag-side-count' }, allDirections),
-        ),
-        domains.map((domain) =>
-          h(
-            'button',
-            {
-              key: domain.id,
-              type: 'button',
-              className: cls('hs-tag-side-item', active && active.id === domain.id && 'is-active'),
-              onClick: () => setActiveDomain(domain.id),
-            },
-            h('span', { className: 'hs-tag-side-dot', style: { background: domain.color || 'var(--hs-accent)' } }),
-            h('span', { className: 'hs-tag-side-name' }, domain.label),
-            h('span', { className: 'hs-tag-side-count' }, directionCount(domain)),
-          ),
-        ),
-      ),
-      h(
+      { className: 'hs-tag-main' },
+      layout === 'board' ? tagBoard : h(
         'div',
-        { className: 'hs-tag-main' },
+        { className: 'hs-tag-table' },
         h(
           'div',
-          { className: 'hs-tag-panel-head' },
-          h('span', { className: 'hs-tag-side-dot', style: { background: active ? active.color || 'var(--hs-accent)' : 'var(--hs-accent)' } }),
-          h('h3', null, active ? active.label : t('tags.all')),
-          h('span', { className: 'hs-tag-group-meta' }, t('tags.usage', totalUsage)),
-          h('span', { className: 'hs-spacer' }),
-          active
-            ? h(Btn, { size: 'small', icon: 'edit', onClick: () => setDomainModal({ domain: active }) }, t('tags.editDomain'))
-            : null,
-          h(
-            Btn,
-            {
-              size: 'small',
-              icon: 'plus',
-              onClick: () => (active ? setNodeModal({ domain: active, node: null }) : setDomainModal({ domain: null })),
-            },
-            active ? t('tags.addNode') : t('tags.addDomain'),
-          ),
+          { className: 'hs-tag-table-head' },
+          h('span', null, t('tags.direction')),
+          h('span', null, t('tags.summary')),
+          h('span', { style: { textAlign: 'right' } }, t('tags.talentCol')),
+          h('span', { style: { textAlign: 'right' } }, t('tags.jobCol')),
+          h('span', null, ''),
         ),
-        h(
-          'div',
-          { className: 'hs-tag-table' },
-          h(
-            'div',
-            { className: 'hs-tag-table-head' },
-            h('span', null, t('tags.direction')),
-            h('span', null, t('tags.summary')),
-            h('span', { style: { textAlign: 'right' } }, t('tags.talentCol')),
-            h('span', { style: { textAlign: 'right' } }, t('tags.jobCol')),
-            h('span', null, ''),
-          ),
-          visibleGroups.length > 0
-            ? visibleGroups.map((group) => [
-                !active
-                  ? h(
-                      'div',
-                      { key: `${group.domain.id}-head`, className: 'hs-tag-group-head' },
-                      h('span', { className: 'hs-tag-side-dot', style: { background: group.domain.color || 'var(--hs-accent)' } }),
-                      h('span', { className: 'hs-tag-group-title' }, group.domain.label),
-                      h('span', { className: 'hs-tag-group-meta' }, t('tags.usage', usageFor(group.domain))),
-                      h('span', { className: 'hs-spacer' }),
-                      h(IconBtn, { name: 'edit', size: 13, label: t('tags.editDomain'), onClick: () => setDomainModal({ domain: group.domain }) }),
-                      h(IconBtn, { name: 'plus', size: 13, label: t('tags.addNode'), onClick: () => setNodeModal({ domain: group.domain, node: null }) }),
-                    )
-                  : null,
-                ...group.nodes.map((node) => renderRow(group.domain, node)),
-                active && group.nodes.length === 0
-                  ? h('div', { key: 'empty', className: 'hs-tag-empty' }, needle || usedOnly ? t('tags.emptyFiltered') : '这个领域还没有方向')
-                  : null,
-              ])
-            : h('div', { className: 'hs-tag-empty' }, needle || usedOnly ? t('tags.emptyFiltered') : t('tags.noDomains')),
-        ),
+        visibleGroups.length > 0
+          ? visibleGroups.map((group) => [
+              h(
+                'div',
+                { key: `${group.domain.id}-head`, className: 'hs-tag-group-head' },
+                h('span', { className: 'hs-tag-side-dot', style: { background: group.domain.color || 'var(--hs-accent)' } }),
+                h('span', { className: 'hs-tag-group-title' }, group.domain.label),
+                h('span', { className: 'hs-tag-group-meta' }, t('tags.usage', usageFor(group.domain))),
+                h('span', { className: 'hs-spacer' }),
+                h(IconBtn, { name: 'edit', size: 13, label: t('tags.editDomain'), onClick: () => setDomainModal({ domain: group.domain }) }),
+                h(IconBtn, { name: 'plus', size: 13, label: t('tags.addNode'), onClick: () => setNodeModal({ domain: group.domain, node: null }) }),
+              ),
+              ...(group.nodes.length
+                ? group.nodes.map((node) => renderRow(group.domain, node))
+                : [h('div', { key: 'empty', className: 'hs-tag-empty' }, needle || usedOnly ? t('tags.emptyFiltered') : '这个领域还没有方向')]),
+            ])
+          : h('div', { className: 'hs-tag-empty' }, needle || usedOnly ? t('tags.emptyFiltered') : t('tags.noDomains')),
       ),
     ),
     domainModal ? h(TagDomainModal, {
@@ -13963,12 +14193,13 @@ function NativeConversation(props) {
 }
 
 const NAVIGATION_STORAGE = 'hiresynapse.navigation.v1'
-const NAV_ROUTES = new Set(['dashboard', 'talent', 'job', 'client', 'pipelines', 'archive', 'tags', 'files', 'recycle', 'queue', 'logs'])
+const NAV_ROUTES = new Set(['dashboard', 'talent', 'job', 'client', 'pipelines', 'archive', 'tags', 'files', 'recycle', 'queue', 'logs', 'tagDetail'])
 function readSavedNavigation() {
   try {
     const saved = JSON.parse(localStorage.getItem(NAVIGATION_STORAGE) || 'null')
     const valid = (route) => route && typeof route === 'object' && (
       NAV_ROUTES.has(route.name)
+      && (route.name !== 'tagDetail' || (typeof route.tagId === 'string' && route.tagId))
       || (route.name === 'detail' && ['talent', 'job', 'client'].includes(route.type) && typeof route.id === 'string' && route.id)
       || (route.name === 'pipeline' && typeof route.id === 'string' && route.id)
     )
@@ -14021,6 +14252,7 @@ function pageKeyOf(route) {
   if (!route) return 'workbench'
   if (route.name === 'detail') return `${route.type}:${route.id}`
   if (route.name === 'pipeline') return `pipeline:${route.id}`
+  if (route.name === 'tagDetail') return `tag:${route.tagId}`
   return `${route.name}`
 }
 
@@ -14807,16 +15039,13 @@ function PanelShell(props) {
     { name: 'archive', icon: 'folder', label: t('nav.archive') },
     { name: 'tags', icon: 'tag', label: t('nav.tags') },
     { name: 'files', icon: 'file', label: t('nav.files'), count: showCount('files', stats.documents) },
-    { name: 'queue', icon: 'inbox', label: t('nav.queue'), count: showCount('queue', stats.queueOpen) },
-    { name: 'recycle', icon: 'trash', label: t('nav.recycle') },
-    { name: 'logs', icon: 'clock', label: t('nav.logs') },
   ]
   const navGroups = [
     { id: 'workbench', title: t('nav.groupWorkbench'), items: navItems.slice(0, 5) },
     { id: 'library', title: t('nav.groupLibrary'), items: navItems.slice(5, 8) },
   ]
   const utilityNavItems = navItems.slice(8)
-  const activeNav = ['detail'].includes(route.name) ? route.type : ['pipeline'].includes(route.name) ? 'pipelines' : route.name
+  const activeNav = ['detail'].includes(route.name) ? route.type : ['pipeline'].includes(route.name) ? 'pipelines' : route.name === 'tagDetail' ? 'tags' : route.name
   const content = !data
     ? h('div', { className: 'hs-empty' }, boot.error ? h('div', { className: 'hs-error' }, `${t('app.error')} · ${boot.error}`) : h(Spinner, { size: 20 }), h(Btn, { size: 'small', onClick: loadBoot }, t('app.retry')))
     : !connected
@@ -14830,13 +15059,15 @@ function PanelShell(props) {
             : route.name === 'archive'
               ? h(ArchivePage, { api, t, onOpen: open, onChanged: loadBoot })
             : route.name === 'tags'
-              ? h(TagsPage, { api, t, bootstrap: data, onChanged: loadBoot })
+              ? h(TagsPage, { api, t, bootstrap: data, onChanged: loadBoot, onOpen: open })
+              : route.name === 'tagDetail'
+                ? h(TagDetailPage, { key: `tag:${route.tagId}`, api, t, rules: data.rules, route, onBack: back, onOpen: open, onChanged: loadBoot })
               : route.name === 'files'
                 ? h(FilesPage, { api, t, onOpen: open })
                 : route.name === 'recycle'
                   ? h(RecyclePage, { api, t, onChanged: loadBoot })
                   : route.name === 'queue'
-                    ? h(QueuePage, { api, t, rules: data.rules, onNavigate: navigate })
+                    ? h(QueuePage, { api, t, rules: data.rules, onNavigate: navigate, focusId: route.focusId || '' })
                     : route.name === 'logs'
                     ? h(LogsPage, { api, t })
                     : route.name === 'detail' && route.type === 'talent'
@@ -14906,19 +15137,21 @@ function PanelShell(props) {
                   ),
                 ),
               ),
-              h('div', { className: 'hs-nav-utility', role: 'group', 'aria-label': '系统入口' },
-                utilityNavItems.map((item) =>
-                  h('button', {
-                    key: item.name, type: 'button',
-                    className: cls('hs-nav-utility-item', activeNav === item.name && 'is-active'),
-                    title: item.label, 'aria-label': item.label,
-                    onClick: () => navigate({ name: item.name }),
-                  },
-                    h(Icon, { name: item.icon, size: 17 }),
-                    item.count ? h('span', { className: 'hs-nav-utility-count' }, item.count) : null,
-                  ),
-                ),
-              ),
+              utilityNavItems.length
+                ? h('div', { className: 'hs-nav-utility', role: 'group', 'aria-label': '系统入口' },
+                    utilityNavItems.map((item) =>
+                      h('button', {
+                        key: item.name, type: 'button',
+                        className: cls('hs-nav-utility-item', activeNav === item.name && 'is-active'),
+                        title: item.label, 'aria-label': item.label,
+                        onClick: () => navigate({ name: item.name }),
+                      },
+                        h(Icon, { name: item.icon, size: 17 }),
+                        item.count ? h('span', { className: 'hs-nav-utility-count' }, item.count) : null,
+                      ),
+                    ),
+                  )
+                : null,
             )
           : null,
         h('div', { className: 'hs-main' }, h('div', { className: 'hs-content' }, content)),

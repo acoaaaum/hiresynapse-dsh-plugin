@@ -142,6 +142,7 @@ function defaultColumnWidth(column) {
   if (!field) return 200
   if (field.type === 'phone' || field.type === 'email') return 160
   if (field.type === 'tags') return 200
+  if (field.type === 'taxonomy_domain') return 150
   if (field.type === 'taxonomy') return 240
   if (field.type === 'select') return 120
   if (field.type === 'number') return 100
@@ -160,6 +161,7 @@ function useColumnWidths(storageKey, columns, widthFor = defaultColumnWidth) {
       const saved = Number(stored[column.id])
       let width = saved > 0 ? Math.max(72, saved) : widthFor(column)
       if (column.field && column.field.type === 'taxonomy' && width < 220) width = 220
+      if (column.field && column.field.type === 'taxonomy_domain' && width < 150) width = 150
       next[column.id] = width
     }
     return next
@@ -170,7 +172,10 @@ function useColumnWidths(storageKey, columns, widthFor = defaultColumnWidth) {
     } catch {}
   }, [widths, storageKey])
   const widthOf = (column) => widths[column.id] || widthFor(column)
-  const resize = (column, width) => setWidths((prev) => ({ ...prev, [column.id]: Math.max(72, Math.round(width)) }))
+  const resize = (column, width) => {
+    const minimum = column.field && column.field.type === 'taxonomy_domain' ? 150 : 72
+    setWidths((prev) => ({ ...prev, [column.id]: Math.max(minimum, Math.round(width)) }))
+  }
   const reset = (column) => setWidths((prev) => ({ ...prev, [column.id]: widthFor(column) }))
   return { widthOf, resize, reset }
 }
@@ -724,33 +729,12 @@ function useListPage({ api, t, type, rules, initialView, onTotal }) {
   }
 }
 
-function EntityCell({ field, value, t, taxonomy }) {
+function EntityCell({ field, value, t, taxonomy, primaryDomain = '' }) {
   if (field.type === 'taxonomy_domain') {
     return value ? h(DomainPill, { taxonomy, value }) : null
   }
   if (field.type === 'taxonomy') {
-    const map = taxNodeMap(taxonomy)
-    const items = (Array.isArray(value) ? value : []).map((item) => (typeof item === 'string' ? { id: item, label: item } : item)).filter(Boolean)
-    if (!items.length) return null
-    const shown = items.slice(0, 3)
-    return h(
-      'span',
-      { className: 'hs-cell-tags', title: items.map((item) => taxPath(taxonomy, item.id)).join('、') },
-      shown.map((item) => {
-        const found = map.get(item.id)
-        return h(
-          'span',
-          {
-            key: item.id,
-            className: 'hs-cell-ref',
-            style: found && found.domain.color ? { background: `color-mix(in srgb, ${found.domain.color} 14%, transparent)` } : undefined,
-            title: found ? `${found.domain.label} › ${found.node.label}` : item.label || item.id,
-          },
-          found ? found.node.label : item.label || item.id,
-        )
-      }),
-      items.length > shown.length ? h('span', { className: 'hs-cell-ref' }, `+${items.length - shown.length}`) : null,
-    )
+    return h(TaxonomyPills, { taxonomy, value, primaryDomain, max: 3 })
   }
   if (field.type === 'tags') {
     const items = Array.isArray(value) ? value : []
@@ -962,7 +946,7 @@ function EntityListPage({ api, t, type, rules, views, onOpen, onChanged }) {
                           onClick: (event) => openCell(event, row, field),
                           title: field.label,
                         },
-                        h(EntityCell, { field, value: row.data ? row.data[field.id] : undefined, t, taxonomy: rules.taxonomy }) || h('span', { className: 'hs-cell-empty' }, '—'),
+                        h(EntityCell, { field, value: row.data ? row.data[field.id] : undefined, t, taxonomy: rules.taxonomy, primaryDomain: row.data ? row.data.domain : '' }) || h('span', { className: 'hs-cell-empty' }, '—'),
                       ),
                     ),
                   ),

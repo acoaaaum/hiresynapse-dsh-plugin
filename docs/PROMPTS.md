@@ -12,7 +12,7 @@ HireSynapse 有两类不同的 AI 配置，不要混在一起：
 | --- | --- | --- | --- |
 | `parse` | 文件解析 | 扫描新文件、重新解析文件 | `document` `file_name` `path_hint` `today` `dictionaries` `taxonomy` |
 | `import` | 导入解析 | 记录详情 → 导入 | `target_type` `target_json` `existing_profile` `schema` `dictionaries` `taxonomy` `material` `source_url` `company_wiki` `talent_sections` `job_archive` `today` |
-| `tagging` | 方向标签 | 人才/职位详情 → AI 打标签 | `taxonomy` `type` `entity_json` `source_text` `today` |
+| `tagging` | 主领域与方向标签 | 人才/职位详情 → AI 打标签 | `taxonomy` `type` `entity_json` `source_text` `today` |
 
 ## 快捷技能（默认项）
 
@@ -58,3 +58,7 @@ HireSynapse 有两类不同的 AI 配置，不要混在一起：
 ## 迁移说明（schema 7）
 
 旧 `rules.json`（schema 5/6）加载时会把 `match`、`recommend`、`outreach`、`interview` 的提示词从 `prompts` 移入 `skills`，保留原来的 `title` 和用户修改过的 `text`，并把它们标为 `category: 'pipeline'`。旧配置没有 `skills` 时，旧提示词会替换新补入的同 id 默认技能；如果用户已有同 id 的自建技能，旧提示词会迁移为唯一的新 pipeline 技能 id（例如 `match_legacy` 或 `match_legacy_2`），不会静默丢失。原有 `ai_outputs.kind` 不变，因此历史输出仍可显示。`prompts` 只留下 `parse`、`import`、`tagging` 和 `profile_talent`。
+
+## 迁移说明（schema 8）
+
+旧版 `parse` 默认提示词中的两行输出体积限制（字段 value 不超过 400 字、summary 不超过 80 字、同一文档最多 6 个实体）在 schema 8 加载时替换为新的解析约束：不机械压缩或截断；核心字段与详细档案分工；按相关性控制实体并保留关键职责、成果、数字和日期；优先保证 JSON 完整闭合。迁移只匹配并替换这两行旧默认文本，提示词中的其他自定义内容会保留；`simplify/retry` 的截断恢复指令也改为相同的优先级，不再使用固定字数或实体数上限。

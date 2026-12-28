@@ -1390,7 +1390,7 @@ function ProfileFactsBody({ fields, data, taxonomy, single = false, excluded = n
       const value = data[field.id]
       let display
       if (field.type === 'taxonomy_domain') display = h(DomainPill, { taxonomy, value })
-      else if (field.type === 'taxonomy') display = h(TaxonomyPills, { taxonomy, value: Array.isArray(value) ? value : [], showDomain: false, max: 3 })
+      else if (field.type === 'taxonomy') display = h(TaxonomyPills, { taxonomy, value: Array.isArray(value) ? value : [], showDomain: false, primaryDomain: data && data.domain, max: 3 })
       else if (field.type === 'json') display = h('pre', null, JSON.stringify(value, null, 2))
       else display = formatFieldValue(field, value)
       return h(
@@ -4640,7 +4640,10 @@ function PipelineDetail({ api, t, rules, settings, route, onBack, onOpen, onChan
           h('div', null, h('strong', null, '核心要求：'), textOf(jobData.requirements) || textOf(jobData.responsibilities) || '暂无岗位要求'),
           h('div', { style: { marginTop: 6 } }, h('strong', null, '人选亮点：'), textOf(talentData.note) || textOf(talentData.summary) || '可结合人才档案补充'),
         ),
-        h('div', { className: 'hs-row hs-wrap', style: { gap: 4, marginTop: 8 } }, [textOf(talentData.domain), ...(talentData.tags || []).map((tag) => tag.label || tag.id)].filter(Boolean).map((label) => h(Chip, { key: label, tone: 'accent' }, label))),
+        h('div', { className: 'hs-row hs-wrap', style: { gap: 4, marginTop: 8 } },
+          talentData.domain ? h(DomainPill, { taxonomy: rules && rules.taxonomy, value: talentData.domain }) : null,
+          tags.length ? h(TaxonomyPills, { taxonomy: rules && rules.taxonomy, value: tags, showDomain: false, primaryDomain: talentData.domain, max: 3 }) : null,
+        ),
       ),
       h('article', { className: 'hs-card', style: { padding: 14 } },
         h('div', { className: 'hs-pipe-sec-head' }, h('h3', null, '客户信息'), client ? h(Btn, { size: 'small', variant: 'ghost', onClick: () => onOpen({ name: 'detail', type: 'client', id: client.id }) }, '完整档案') : null),

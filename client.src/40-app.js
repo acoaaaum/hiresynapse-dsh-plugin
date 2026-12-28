@@ -136,12 +136,13 @@ function NativeConversation(props) {
 }
 
 const NAVIGATION_STORAGE = 'hiresynapse.navigation.v1'
-const NAV_ROUTES = new Set(['dashboard', 'talent', 'job', 'client', 'pipelines', 'archive', 'tags', 'files', 'recycle', 'queue', 'logs'])
+const NAV_ROUTES = new Set(['dashboard', 'talent', 'job', 'client', 'pipelines', 'archive', 'tags', 'files', 'recycle', 'queue', 'logs', 'tagDetail'])
 function readSavedNavigation() {
   try {
     const saved = JSON.parse(localStorage.getItem(NAVIGATION_STORAGE) || 'null')
     const valid = (route) => route && typeof route === 'object' && (
       NAV_ROUTES.has(route.name)
+      && (route.name !== 'tagDetail' || (typeof route.tagId === 'string' && route.tagId))
       || (route.name === 'detail' && ['talent', 'job', 'client'].includes(route.type) && typeof route.id === 'string' && route.id)
       || (route.name === 'pipeline' && typeof route.id === 'string' && route.id)
     )
@@ -194,6 +195,7 @@ function pageKeyOf(route) {
   if (!route) return 'workbench'
   if (route.name === 'detail') return `${route.type}:${route.id}`
   if (route.name === 'pipeline') return `pipeline:${route.id}`
+  if (route.name === 'tagDetail') return `tag:${route.tagId}`
   return `${route.name}`
 }
 
@@ -980,16 +982,13 @@ function PanelShell(props) {
     { name: 'archive', icon: 'folder', label: t('nav.archive') },
     { name: 'tags', icon: 'tag', label: t('nav.tags') },
     { name: 'files', icon: 'file', label: t('nav.files'), count: showCount('files', stats.documents) },
-    { name: 'queue', icon: 'inbox', label: t('nav.queue'), count: showCount('queue', stats.queueOpen) },
-    { name: 'recycle', icon: 'trash', label: t('nav.recycle') },
-    { name: 'logs', icon: 'clock', label: t('nav.logs') },
   ]
   const navGroups = [
     { id: 'workbench', title: t('nav.groupWorkbench'), items: navItems.slice(0, 5) },
     { id: 'library', title: t('nav.groupLibrary'), items: navItems.slice(5, 8) },
   ]
   const utilityNavItems = navItems.slice(8)
-  const activeNav = ['detail'].includes(route.name) ? route.type : ['pipeline'].includes(route.name) ? 'pipelines' : route.name
+  const activeNav = ['detail'].includes(route.name) ? route.type : ['pipeline'].includes(route.name) ? 'pipelines' : route.name === 'tagDetail' ? 'tags' : route.name
   const content = !data
     ? h('div', { className: 'hs-empty' }, boot.error ? h('div', { className: 'hs-error' }, `${t('app.error')} · ${boot.error}`) : h(Spinner, { size: 20 }), h(Btn, { size: 'small', onClick: loadBoot }, t('app.retry')))
     : !connected
@@ -1003,13 +1002,15 @@ function PanelShell(props) {
             : route.name === 'archive'
               ? h(ArchivePage, { api, t, onOpen: open, onChanged: loadBoot })
             : route.name === 'tags'
-              ? h(TagsPage, { api, t, bootstrap: data, onChanged: loadBoot })
+              ? h(TagsPage, { api, t, bootstrap: data, onChanged: loadBoot, onOpen: open })
+              : route.name === 'tagDetail'
+                ? h(TagDetailPage, { key: `tag:${route.tagId}`, api, t, rules: data.rules, route, onBack: back, onOpen: open, onChanged: loadBoot })
               : route.name === 'files'
                 ? h(FilesPage, { api, t, onOpen: open })
                 : route.name === 'recycle'
                   ? h(RecyclePage, { api, t, onChanged: loadBoot })
                   : route.name === 'queue'
-                    ? h(QueuePage, { api, t, rules: data.rules, onNavigate: navigate })
+                    ? h(QueuePage, { api, t, rules: data.rules, onNavigate: navigate, focusId: route.focusId || '' })
                     : route.name === 'logs'
                     ? h(LogsPage, { api, t })
                     : route.name === 'detail' && route.type === 'talent'
@@ -1079,19 +1080,21 @@ function PanelShell(props) {
                   ),
                 ),
               ),
-              h('div', { className: 'hs-nav-utility', role: 'group', 'aria-label': '系统入口' },
-                utilityNavItems.map((item) =>
-                  h('button', {
-                    key: item.name, type: 'button',
-                    className: cls('hs-nav-utility-item', activeNav === item.name && 'is-active'),
-                    title: item.label, 'aria-label': item.label,
-                    onClick: () => navigate({ name: item.name }),
-                  },
-                    h(Icon, { name: item.icon, size: 17 }),
-                    item.count ? h('span', { className: 'hs-nav-utility-count' }, item.count) : null,
-                  ),
-                ),
-              ),
+              utilityNavItems.length
+                ? h('div', { className: 'hs-nav-utility', role: 'group', 'aria-label': '系统入口' },
+                    utilityNavItems.map((item) =>
+                      h('button', {
+                        key: item.name, type: 'button',
+                        className: cls('hs-nav-utility-item', activeNav === item.name && 'is-active'),
+                        title: item.label, 'aria-label': item.label,
+                        onClick: () => navigate({ name: item.name }),
+                      },
+                        h(Icon, { name: item.icon, size: 17 }),
+                        item.count ? h('span', { className: 'hs-nav-utility-count' }, item.count) : null,
+                      ),
+                    ),
+                  )
+                : null,
             )
           : null,
         h('div', { className: 'hs-main' }, h('div', { className: 'hs-content' }, content)),

@@ -893,7 +893,7 @@ function QueueAssistModal({ api, t, item, onClose, onChanged }) {
   )
 }
 
-function QueuePage({ api, t, rules, onNavigate }) {
+function QueuePage({ api, t, rules, onNavigate, focusId = '' }) {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [rawOpen, setRawOpen] = useState({})
@@ -905,6 +905,7 @@ function QueuePage({ api, t, rules, onNavigate }) {
     setLoading(true)
     try {
       setItems(await api.call('queue/list', { status: 'open' }))
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('hiresynapse:queue-changed'))
     } catch (error) {
       toast(String(error.message || error), 'error')
     } finally {
@@ -914,6 +915,12 @@ function QueuePage({ api, t, rules, onNavigate }) {
   useEffect(() => {
     void load()
   }, [load])
+  useEffect(() => {
+    if (!focusId || loading || !items.some((item) => item.id === focusId)) return
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return
+    const node = document.getElementById(`hs-queue-item-${focusId}`)
+    if (node && typeof node.scrollIntoView === 'function') node.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [focusId, loading, items])
   const resolve = async (item, action = 'done') => {
     try {
       await api.call('queue/resolve', { id: item.id, action })
@@ -1130,7 +1137,7 @@ function QueuePage({ api, t, rules, onNavigate }) {
               groups[kind].map((item) =>
                 h(
                   'div',
-                  { key: item.id, className: 'hs-note' },
+                  { key: item.id, id: `hs-queue-item-${item.id}`, className: cls('hs-note', focusId === item.id && 'is-focused') },
                   h('div', { className: 'hs-note-head' }, h('span', { className: 'hs-ellipsis' }, item.reason || ''), h('span', { className: 'hs-spacer' }), h('span', null, timeAgo(item.created_at, t))),
                   renderPayload(item),
                   renderActions(item),
@@ -2259,6 +2266,8 @@ function SettingsPanel({ api, t, bootstrap, onChanged, pickDirectory, section, o
     section === 'identity' ? h(SettingsSection, { title: t('settings.identity') }, h(IdentityEditor, { api, t, rules, onSaved: afterRulesSaved })) : null,
     section === 'stages' ? h(SettingsSection, { title: t('settings.stages') }, h(StagesEditor, { api, t, rules, onSaved: afterRulesSaved })) : null,
     section === 'dicts' ? h(SettingsSection, { title: t('settings.dicts') }, h(DictEditor, { api, t, rules })) : null,
+    section === 'logs' ? h('div', { className: 'hs-settings-embedded-page' }, h(LogsPage, { api, t })) : null,
+    section === 'recycle' ? h('div', { className: 'hs-settings-embedded-page' }, h(RecyclePage, { api, t, onChanged })) : null,
     section === 'about'
       ? h(
           SettingsSection,
@@ -2286,7 +2295,7 @@ const SETTINGS_GROUPS = [
   { title: '数据结构', items: ['fields', 'templates', 'stages'] },
   { title: '字典', items: ['dicts'] },
   { title: '高级设置', items: ['prompts', 'identity', 'paths'] },
-  { title: '系统', items: ['about'] },
+  { title: '系统', items: ['logs', 'recycle', 'about'] },
 ]
 
 const SETTINGS_SECTION_LABELS = {
@@ -2306,6 +2315,8 @@ const SETTINGS_SECTION_LABELS = {
   prompts: '内置提示词',
   identity: '重复识别规则',
   paths: '路径解析规则',
+  logs: '运行日志',
+  recycle: '回收站',
   about: '关于与维护',
 }
 
@@ -2506,7 +2517,204 @@ function TagImportModal({ t, onSave, onClose }) {
   )
 }
 
-function TagsPage({ api, t, bootstrap, onChanged }) {
+const TAG_TABLE_COLUMNS = {
+  talent: ['name', 'current_company', 'current_title', 'city', 'domain', 'tags', 'highest_degree', 'top_school', 'email'],
+  job: ['title', 'client', 'domain', 'tags', 'base_location', 'status', 'urgency'],
+}
+const TAG_TABLE_WIDTHS = {
+  name: 170, title: 260, current_company: 150, current_title: 180, city: 96, domain: 140,
+  tags: 220, highest_degree: 96, top_school: 170, email: 200, client: 160,
+  base_location: 130, status: 90, urgency: 80,
+}
+
+function TagRecordTable({ type, rows, total, loading, error, rules, t, onOpen }) {
+  const fields = ((rules && rules.fields && rules.fields[type]) || [])
+  const columns = (TAG_TABLE_COLUMNS[type] || []).map((id) => fields.find((field) => field.id === id)).filter(Boolean)
+  const widthOf = (field) => TAG_TABLE_WIDTHS[field.id] || 140
+  const totalWidth = columns.reduce((sum, field) => sum + widthOf(field), 0)
+  const count = Number.isFinite(Number(total)) ? Number(total) : rows.length
+  return h('div', { className: 'hs-tag-related' },
+    error ? h('div', { className: 'hs-error' }, error) : null,
+    loading && rows.length === 0
+      ? h('div', { className: 'hs-empty-small' }, h(Spinner, null))
+      : rows.length === 0
+        ? h('div', { className: 'hs-tag-related-empty' },
+            h('strong', null, t(type === 'talent' ? 'tags.relatedTalentEmpty' : 'tags.relatedJobEmpty')),
+            h('span', { className: 'hs-small hs-muted' }, t('tags.relatedEmpty')),
+          )
+        : h(React.Fragment, null,
+            h('div', { className: 'hs-table-wrap hs-tag-related-wrap' },
+              h('table', { className: 'hs-table', style: { minWidth: totalWidth } },
+                h('colgroup', null, columns.map((field) => h('col', { key: field.id, style: { width: widthOf(field) } }))),
+                h('thead', null, h('tr', null, columns.map((field) => h('th', { key: field.id, title: field.label }, field.label)))),
+                h('tbody', null, rows.map((row) => h('tr', {
+                  key: row.id,
+                  tabIndex: 0,
+                  onClick: () => { if (onOpen) onOpen({ name: 'detail', type, id: row.id }) },
+                  onKeyDown: (event) => {
+                    if (event.key === 'Enter' && onOpen) onOpen({ name: 'detail', type, id: row.id })
+                  },
+                }, columns.map((field, index) => h('td', {
+                  key: field.id,
+                  className: index === 0 ? 'hs-cell-title' : undefined,
+                  title: field.label,
+                },
+                index === 0
+                  ? h('span', { className: 'hs-ellipsis', style: { fontWeight: 600 }, title: row.title }, row.title)
+                  : h(EntityCell, { field, value: row.data ? row.data[field.id] : undefined, t, taxonomy: rules.taxonomy, primaryDomain: row.data ? row.data.domain : '' }) || h('span', { className: 'hs-cell-empty' }, '—'),
+                )))),
+              ),
+            ),
+            ),
+            h('div', { className: 'hs-list-foot' },
+              h('span', { className: 'hs-list-count' }, t('list.foot', { total: count, shown: rows.length })),
+            ),
+          ),
+  )
+}
+
+function TagDetailPage({ api, t, rules, route, onBack, onOpen, onChanged }) {
+  const tagId = (route && route.tagId) || ''
+  const taxonomy = (rules && rules.taxonomy) || { domains: [] }
+  const found = taxNodeMap(taxonomy).get(tagId)
+  const node = found ? found.node : null
+  const domain = found ? found.domain : null
+  const [tab, setTab] = useState('talent')
+  const [state, setState] = useState({ loading: true, error: '', talents: [], jobs: [], talentTotal: 0, jobTotal: 0 })
+  const [editOpen, setEditOpen] = useState(false)
+  const [deleteConfirm, setDeleteConfirm] = useState(false)
+  const toast = useToast()
+  const load = useCallback(async () => {
+    setState((previous) => ({ ...previous, loading: true, error: '' }))
+    try {
+      const filter = [{ field: 'tags', op: 'contains', value: tagId }]
+      const [talents, jobs] = await Promise.all([
+        api.call('entities/list', { type: 'talent', filters: filter, limit: 200, sort: { field: 'updated_at', dir: 'desc' } }),
+        api.call('entities/list', { type: 'job', filters: filter, limit: 200, sort: { field: 'updated_at', dir: 'desc' } }),
+      ])
+      setState({ loading: false, error: '', talents: talents.items || [], jobs: jobs.items || [], talentTotal: talents.total || 0, jobTotal: jobs.total || 0 })
+    } catch (error) {
+      setState((previous) => ({ ...previous, loading: false, error: String(error.message || error) }))
+    }
+  }, [api, tagId])
+  useEffect(() => { void load() }, [load])
+  if (!node || !domain) {
+    return h('div', { className: 'hs-page' },
+      h('div', { className: 'hs-error' }, '标签不存在或已被删除'),
+      h(Btn, { onClick: onBack }, '返回标签'),
+    )
+  }
+  const saveNode = async (nextNode) => {
+    const next = JSON.parse(JSON.stringify(rules))
+    const target = (next.taxonomy.domains || []).find((entry) => entry.id === domain.id)
+    if (!target) throw new Error('领域不存在')
+    target.children = Array.isArray(target.children) ? target.children : []
+    const index = target.children.findIndex((entry) => entry.id === nextNode.id)
+    if (index >= 0) target.children[index] = nextNode
+    else target.children.push(nextNode)
+    const result = await api.call('rules/save', { rules: next })
+    if (!result.ok) throw new Error((result.errors || []).join('\n'))
+    if (onChanged) await onChanged()
+  }
+  const removeNode = async () => {
+    try {
+      await api.call('tags/delete', { kind: 'node', id: node.id })
+      setDeleteConfirm(false)
+      toast('已删除')
+      if (onChanged) await onChanged()
+      onBack()
+    } catch (error) {
+      toast(String(error.message || error), 'error')
+    }
+  }
+  const usedCount = state.talentTotal + state.jobTotal
+  const tabs = [
+    { value: 'talent', label: `${t('tags.relatedTalent')} ${state.talentTotal}` },
+    { value: 'job', label: `${t('tags.relatedJob')} ${state.jobTotal}` },
+    { value: 'about', label: t('tags.about') },
+  ]
+  const about = h('div', { className: 'hs-tag-about' },
+    h('div', { className: 'hs-card' },
+      h('div', { className: 'hs-tag-about-head' },
+        h('span', { className: 'hs-tag-detail-dot', style: { background: domain.color || 'var(--hs-accent)' } }),
+        h('div', { style: { minWidth: 0 } },
+          h('div', { className: 'hs-small hs-muted' }, t('tags.ownerDomain')),
+          h('strong', null, domain.label),
+        ),
+        h('span', { className: 'hs-spacer' }),
+        h(Chip, { tone: 'accent' }, t('tags.direction')),
+      ),
+      h('p', { className: 'hs-tag-about-summary' }, node.summary || '—'),
+    ),
+    h('div', { className: 'hs-card', style: { marginTop: 12 } },
+      node.definition
+        ? h('div', { className: 'hs-prose' }, renderMarkdown(node.definition))
+        : h('div', { className: 'hs-small hs-muted' }, '暂无详细定义'),
+    ),
+  )
+  return h('div', { className: 'hs-page hs-tag-detail' },
+    h('div', { className: 'hs-page-head' },
+      h('div', { style: { minWidth: 0, flex: 1 } },
+        h('div', { className: 'hs-crumb' },
+          h('button', { type: 'button', className: 'hs-crumb-back', onClick: onBack },
+            h(Icon, { name: 'arrowLeft', size: 13 }),
+            h('span', null, t('nav.tags')),
+          ),
+          h('span', { className: 'hs-spacer' }),
+          h(Btn, { size: 'small', icon: 'edit', onClick: () => setEditOpen(true) }, t('tags.relatedEdit')),
+          h(IconBtn, { name: 'close', label: '关闭', onClick: onBack }),
+        ),
+        h('div', { className: 'hs-tag-detail-title' },
+          h('span', { className: 'hs-tag-detail-dot', style: { background: domain.color || 'var(--hs-accent)' } }),
+          h('h2', { className: 'hs-crumb-current' }, node.label),
+        ),
+        h('div', { className: 'hs-sub', style: { marginTop: 4 } }, `${domain.label} · ${node.summary || '—'}`),
+      ),
+    ),
+    h(Tabs, { items: tabs, value: tab, onChange: setTab }),
+    tab === 'talent'
+      ? h(TagRecordTable, { type: 'talent', rows: state.talents, total: state.talentTotal, loading: state.loading, error: state.error, rules, t, onOpen })
+      : tab === 'job'
+        ? h(TagRecordTable, { type: 'job', rows: state.jobs, total: state.jobTotal, loading: state.loading, error: state.error, rules, t, onOpen })
+        : about,
+    editOpen ? h(TagNodeModal, {
+      t, domain, node, onSave: saveNode,
+      onDelete: () => { setEditOpen(false); setDeleteConfirm(true) },
+      onClose: () => setEditOpen(false),
+    }) : null,
+    deleteConfirm ? h(Confirm, {
+      title: '删除标签', danger: true, t,
+      onCancel: () => setDeleteConfirm(false),
+      onConfirm: removeNode,
+    }, `确定删除「${node.label}」吗？${usedCount ? `该标签正被 ${usedCount} 条人才/职位记录使用，删除后会同时从这些记录中移除。` : '删除后不会出现在标签系统中。'}此操作无法撤销。`) : null,
+  )
+}
+
+function TagBoard({ groups, t, countFor, needle, usedOnly, onUse }) {
+  return h('div', { className: 'hs-tag-board' },
+    groups.length
+      ? groups.map((group) => h('section', { key: group.domain.id, className: 'hs-tag-domain' },
+          h('div', { className: 'hs-tag-domain-head' },
+            h('span', { className: 'hs-tag-domain-dot', style: { background: group.domain.color || 'var(--hs-accent)' } }),
+            h('span', { className: 'hs-tag-domain-title' }, group.domain.label),
+            h('span', { className: 'hs-tag-domain-count' }, group.nodes.length),
+          ),
+          group.nodes.length
+            ? group.nodes.map((node) => h('button', {
+                key: node.id, type: 'button', className: 'hs-tag-node',
+                onClick: () => onUse(group.domain, node),
+              },
+              h('div', { className: 'hs-tag-node-name' }, node.label),
+              node.summary ? h('div', { className: 'hs-tag-node-summary' }, node.summary) : null,
+              h('div', { className: 'hs-tag-node-counts' }, t('tags.usage', { talent: countFor('talent', node.id), job: countFor('job', node.id) })),
+            ))
+            : h('div', { className: 'hs-tag-empty' }, needle || usedOnly ? t('tags.emptyFiltered') : '这个领域还没有方向'),
+        ))
+      : h('div', { className: 'hs-tag-empty' }, needle || usedOnly ? t('tags.emptyFiltered') : t('tags.noDomains')),
+  )
+}
+
+function TagsPage({ api, t, bootstrap, onChanged, onOpen }) {
   const { rules, error: rulesError, reload } = useFullRules(api)
   const toast = useToast()
   const [stats, setStats] = useState({ talent: {}, job: {} })
@@ -2515,10 +2723,15 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
   const [deleteConfirm, setDeleteConfirm] = useState(null)
   const [importOpen, setImportOpen] = useState(false)
   const [backfilling, setBackfilling] = useState(false)
-  const [activeDomain, setActiveDomain] = useState('all')
   const [query, setQuery] = useState('')
   const [usedOnly, setUsedOnly] = useState(false)
   const [sort, setSort] = useState('order')
+  const [layout, setLayout] = useState(() => {
+    try { return localStorage.getItem('hiresynapse.tagLayout') === 'board' ? 'board' : 'list' } catch { return 'list' }
+  })
+  useEffect(() => {
+    try { localStorage.setItem('hiresynapse.tagLayout', layout) } catch {}
+  }, [layout])
   const loadStats = useCallback(async () => {
     try {
       setStats(await api.call('tags/stats', {}))
@@ -2544,7 +2757,6 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
     if (index >= 0) next.domains[index] = domain
     else next.domains.push(domain)
     await saveTaxonomy(next)
-    if (!domainModal || !domainModal.domain) setActiveDomain(domain.id)
   }
   const saveNode = async (domain, node) => {
     const next = JSON.parse(JSON.stringify(rules.taxonomy))
@@ -2559,7 +2771,6 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
   const deleteTaxonomyItem = async (kind, id) => {
     try {
       await api.call('tags/delete', { kind, id })
-      if (kind === 'domain' && activeDomain === id) setActiveDomain('all')
       await reload()
       onChanged()
       await loadStats()
@@ -2600,22 +2811,12 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
   if (!rules) return h('div', { className: 'hs-page is-wide' }, rulesError ? h('div', { className: 'hs-error' }, rulesError) : h(Spinner, null))
   const taxonomy = rules.taxonomy || { domains: [] }
   const domains = (taxonomy.domains || []).filter((domain) => !domain.archived)
-  const active = domains.find((domain) => domain.id === activeDomain) || null
   const countFor = (type, id) => (stats[type] && stats[type][id]) || 0
   const usageFor = (domain) =>
     (Array.isArray(domain.children) ? domain.children : []).reduce(
       (sum, node) => ({ talent: sum.talent + countFor('talent', node.id), job: sum.job + countFor('job', node.id) }),
       { talent: 0, job: 0 },
     )
-  const allUsage = domains.reduce(
-    (sum, domain) => {
-      const usage = usageFor(domain)
-      return { talent: sum.talent + usage.talent, job: sum.job + usage.job }
-    },
-    { talent: 0, job: 0 },
-  )
-  const directionCount = (domain) => (Array.isArray(domain.children) ? domain.children : []).filter((node) => !node.archived).length
-  const allDirections = domains.reduce((sum, domain) => sum + directionCount(domain), 0)
   const needle = query.trim().toLowerCase()
   const nodesFor = (domain) =>
     (Array.isArray(domain.children) ? domain.children : [])
@@ -2630,9 +2831,8 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
         }
         return Number(left.order || 0) - Number(right.order || 0)
       })
-  const groups = (active ? [active] : domains).map((domain) => ({ domain, nodes: nodesFor(domain) }))
-  const visibleGroups = active ? groups : groups.filter((group) => group.nodes.length > 0 || (!needle && !usedOnly))
-  const totalUsage = active ? usageFor(active) : allUsage
+  const groups = domains.map((domain) => ({ domain, nodes: nodesFor(domain) }))
+  const visibleGroups = groups.filter((group) => group.nodes.length > 0 || (!needle && !usedOnly))
   const renderRow = (domain, node) =>
     h(
       'div',
@@ -2641,26 +2841,50 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
         className: 'hs-tag-row',
         role: 'button',
         tabIndex: 0,
-        onClick: () => setNodeModal({ domain, node }),
+        onClick: () => { if (onOpen) onOpen({ name: 'tagDetail', tagId: node.id }) },
         onKeyDown: (event) => {
-          if (event.key === 'Enter') setNodeModal({ domain, node })
+          if (event.key === 'Enter' && onOpen) onOpen({ name: 'tagDetail', tagId: node.id })
         },
       },
       h('span', { className: 'hs-tag-row-name', title: node.label }, node.label),
       h('span', { className: 'hs-tag-row-summary', title: node.summary || '' }, node.summary || '—'),
       h('span', { className: 'hs-tag-row-num' }, countFor('talent', node.id)),
       h('span', { className: 'hs-tag-row-num' }, countFor('job', node.id)),
-      h('span', { className: 'hs-tag-row-op' }, h('button', { type: 'button', className: 'hs-icon-btn', title: '删除标签', 'aria-label': '删除标签', onClick: (event) => { event.stopPropagation(); setDeleteConfirm({ kind: 'node', item: node, domain }) } }, h(Icon, { name: 'trash', size: 13 })), h(Icon, { name: 'chevronRight', size: 14 })),
+      h('span', { className: 'hs-tag-row-op' },
+        h('button', { type: 'button', className: 'hs-icon-btn', title: t('tags.relatedEdit'), 'aria-label': t('tags.relatedEdit'), onClick: (event) => { event.stopPropagation(); setNodeModal({ domain, node }) } }, h(Icon, { name: 'edit', size: 13 })),
+        h('button', { type: 'button', className: 'hs-icon-btn', title: '删除标签', 'aria-label': '删除标签', onClick: (event) => { event.stopPropagation(); setDeleteConfirm({ kind: 'node', item: node, domain }) } }, h(Icon, { name: 'trash', size: 13 })),
+        h(Icon, { name: 'chevronRight', size: 14 }),
+      ),
     )
+  const tagBoard = h(TagBoard, {
+    groups: visibleGroups,
+    t,
+    countFor,
+    needle,
+    usedOnly,
+    onUse: (domain, node) => { if (onOpen) onOpen({ name: 'tagDetail', tagId: node.id }) },
+  })
   return h(
     'div',
     { className: 'hs-page is-wide' },
+    h(
+      'div',
+      { className: 'hs-page-head' },
+      h('div', null,
+        h('h2', null, t('nav.tags')),
+        h('div', { className: 'hs-sub' }, t('tags.hint')),
+      ),
+    ),
     h(
       'div',
       { className: 'hs-toolbar' },
       h(SearchBox, { value: query, onChange: setQuery, t }),
       h(Btn, { size: 'small', icon: 'filter', variant: usedOnly ? 'primary' : 'default', onClick: () => setUsedOnly((value) => !value) }, t('tags.usedOnly')),
       h(Select, { value: sort, onChange: setSort, options: [{ value: 'order', label: t('tags.sortOrder') }, { value: 'usage', label: t('tags.sortUsage') }], className: 'is-small' }),
+      h('div', { className: 'hs-tag-view-toggle' },
+        h(Btn, { size: 'small', variant: layout === 'list' ? 'primary' : 'default', onClick: () => setLayout('list') }, t('tags.listView')),
+        h(Btn, { size: 'small', variant: layout === 'board' ? 'primary' : 'default', onClick: () => setLayout('board') }, t('tags.boardView')),
+      ),
       h('span', { className: 'hs-spacer' }),
       h(Btn, { size: 'small', variant: 'primary', icon: 'plus', onClick: () => setDomainModal({ domain: null }) }, t('tags.addDomain')),
       h(Btn, { size: 'small', icon: 'refresh', onClick: backfill, disabled: backfilling }, backfilling ? t('detail.generating') : t('tags.backfill')),
@@ -2669,88 +2893,36 @@ function TagsPage({ api, t, bootstrap, onChanged }) {
     ),
     h(
       'div',
-      { className: 'hs-tag-layout' },
-      h(
-        'aside',
-        { className: 'hs-tag-side' },
-        h(
-          'button',
-          { type: 'button', className: cls('hs-tag-side-item', !active && 'is-active'), onClick: () => setActiveDomain('all') },
-          h('span', { className: 'hs-tag-side-dot', style: { background: 'var(--hs-accent)' } }),
-          h('span', { className: 'hs-tag-side-name' }, t('tags.all')),
-          h('span', { className: 'hs-tag-side-count' }, allDirections),
-        ),
-        domains.map((domain) =>
-          h(
-            'button',
-            {
-              key: domain.id,
-              type: 'button',
-              className: cls('hs-tag-side-item', active && active.id === domain.id && 'is-active'),
-              onClick: () => setActiveDomain(domain.id),
-            },
-            h('span', { className: 'hs-tag-side-dot', style: { background: domain.color || 'var(--hs-accent)' } }),
-            h('span', { className: 'hs-tag-side-name' }, domain.label),
-            h('span', { className: 'hs-tag-side-count' }, directionCount(domain)),
-          ),
-        ),
-      ),
-      h(
+      { className: 'hs-tag-main' },
+      layout === 'board' ? tagBoard : h(
         'div',
-        { className: 'hs-tag-main' },
+        { className: 'hs-tag-table' },
         h(
           'div',
-          { className: 'hs-tag-panel-head' },
-          h('span', { className: 'hs-tag-side-dot', style: { background: active ? active.color || 'var(--hs-accent)' : 'var(--hs-accent)' } }),
-          h('h3', null, active ? active.label : t('tags.all')),
-          h('span', { className: 'hs-tag-group-meta' }, t('tags.usage', totalUsage)),
-          h('span', { className: 'hs-spacer' }),
-          active
-            ? h(Btn, { size: 'small', icon: 'edit', onClick: () => setDomainModal({ domain: active }) }, t('tags.editDomain'))
-            : null,
-          h(
-            Btn,
-            {
-              size: 'small',
-              icon: 'plus',
-              onClick: () => (active ? setNodeModal({ domain: active, node: null }) : setDomainModal({ domain: null })),
-            },
-            active ? t('tags.addNode') : t('tags.addDomain'),
-          ),
+          { className: 'hs-tag-table-head' },
+          h('span', null, t('tags.direction')),
+          h('span', null, t('tags.summary')),
+          h('span', { style: { textAlign: 'right' } }, t('tags.talentCol')),
+          h('span', { style: { textAlign: 'right' } }, t('tags.jobCol')),
+          h('span', null, ''),
         ),
-        h(
-          'div',
-          { className: 'hs-tag-table' },
-          h(
-            'div',
-            { className: 'hs-tag-table-head' },
-            h('span', null, t('tags.direction')),
-            h('span', null, t('tags.summary')),
-            h('span', { style: { textAlign: 'right' } }, t('tags.talentCol')),
-            h('span', { style: { textAlign: 'right' } }, t('tags.jobCol')),
-            h('span', null, ''),
-          ),
-          visibleGroups.length > 0
-            ? visibleGroups.map((group) => [
-                !active
-                  ? h(
-                      'div',
-                      { key: `${group.domain.id}-head`, className: 'hs-tag-group-head' },
-                      h('span', { className: 'hs-tag-side-dot', style: { background: group.domain.color || 'var(--hs-accent)' } }),
-                      h('span', { className: 'hs-tag-group-title' }, group.domain.label),
-                      h('span', { className: 'hs-tag-group-meta' }, t('tags.usage', usageFor(group.domain))),
-                      h('span', { className: 'hs-spacer' }),
-                      h(IconBtn, { name: 'edit', size: 13, label: t('tags.editDomain'), onClick: () => setDomainModal({ domain: group.domain }) }),
-                      h(IconBtn, { name: 'plus', size: 13, label: t('tags.addNode'), onClick: () => setNodeModal({ domain: group.domain, node: null }) }),
-                    )
-                  : null,
-                ...group.nodes.map((node) => renderRow(group.domain, node)),
-                active && group.nodes.length === 0
-                  ? h('div', { key: 'empty', className: 'hs-tag-empty' }, needle || usedOnly ? t('tags.emptyFiltered') : '这个领域还没有方向')
-                  : null,
-              ])
-            : h('div', { className: 'hs-tag-empty' }, needle || usedOnly ? t('tags.emptyFiltered') : t('tags.noDomains')),
-        ),
+        visibleGroups.length > 0
+          ? visibleGroups.map((group) => [
+              h(
+                'div',
+                { key: `${group.domain.id}-head`, className: 'hs-tag-group-head' },
+                h('span', { className: 'hs-tag-side-dot', style: { background: group.domain.color || 'var(--hs-accent)' } }),
+                h('span', { className: 'hs-tag-group-title' }, group.domain.label),
+                h('span', { className: 'hs-tag-group-meta' }, t('tags.usage', usageFor(group.domain))),
+                h('span', { className: 'hs-spacer' }),
+                h(IconBtn, { name: 'edit', size: 13, label: t('tags.editDomain'), onClick: () => setDomainModal({ domain: group.domain }) }),
+                h(IconBtn, { name: 'plus', size: 13, label: t('tags.addNode'), onClick: () => setNodeModal({ domain: group.domain, node: null }) }),
+              ),
+              ...(group.nodes.length
+                ? group.nodes.map((node) => renderRow(group.domain, node))
+                : [h('div', { key: 'empty', className: 'hs-tag-empty' }, needle || usedOnly ? t('tags.emptyFiltered') : '这个领域还没有方向')]),
+            ])
+          : h('div', { className: 'hs-tag-empty' }, needle || usedOnly ? t('tags.emptyFiltered') : t('tags.noDomains')),
       ),
     ),
     domainModal ? h(TagDomainModal, {

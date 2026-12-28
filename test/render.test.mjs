@@ -59,7 +59,7 @@ test('entity list and pipelines pages render without reference errors', async ()
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   const source = (await readFile(path.join(root, 'client.js'), 'utf8')).replace(
     "    return { inject: ['slots', 'connection'], apply }",
-    "    globalThis.__hsRender = { EntityListPage, PipelinesPage, FilesPage, EntityCell, ResizableTh, TalentBasicInfo, TalentResumeTab, TalentAttachmentsTab, defaultResumeFor, isResumeDocument, ProfileCards, SettingsDialog, TaxonomyPills, TaxonomyPicker, TagsPage, LogsPage, Companion, SkillPickerDialog, GlobalSkillDialog, DeepSeekMark, ContextDialog, EditFieldsModal, SkillEditModal, SourcingMatchDialog, CompanyOrgTab, OrgNodeDrawer, OrgMemberDrawer, OrgForm, orgTalentLabel, OrgNodePreview, OrgMemberPreview };\n    globalThis.__hsChatBridge = createChatBridge;\n    return { inject: ['slots', 'connection'], apply }",
+    "    globalThis.__hsRender = { EntityListPage, PipelinesPage, FilesPage, EntityCell, ResizableTh, TalentBasicInfo, TalentResumeTab, TalentAttachmentsTab, defaultResumeFor, isResumeDocument, defaultColumnWidth, ProfileCards, SettingsDialog, DomainPill, TaxonomyPills, TaxonomyPicker, TagDetailPage, TagRecordTable, TagBoard, TagsPage, RemindersBell, LogsPage, Companion, SkillPickerDialog, GlobalSkillDialog, DeepSeekMark, ContextDialog, EditFieldsModal, SkillEditModal, SourcingMatchDialog, CompanyOrgTab, OrgNodeDrawer, OrgMemberDrawer, OrgForm, orgTalentLabel, OrgNodePreview, OrgMemberPreview };\n    globalThis.__hsChatBridge = createChatBridge;\n    return { inject: ['slots', 'connection'], apply }",
   )
   assert.ok(source.includes('globalThis.__hsRender'), 'bundle wrapper changed; update the render smoke test')
   const { React, renderNode } = createHarness()
@@ -282,6 +282,22 @@ test('entity list and pipelines pages render without reference errors', async ()
     taxonomy: rules.taxonomy,
     value: [{ id: 'ai-infra.training', label: '训练系统' }],
   }))
+  const domainPillHosts = []
+  renderNode(React.createElement(globalThis.__hsRender.DomainPill, {
+    taxonomy: rules.taxonomy, value: 'ai-infra',
+  }), domainPillHosts)
+  assert.ok(domainPillHosts.some((node) => String(node.props.className || '').includes('hs-domain-pill')))
+  assert.ok(domainPillHosts.some((node) => String(node.props.className || '').includes('hs-domain-pill-name')))
+  assert.equal(JSON.stringify(domainPillHosts).includes('主领域'), false)
+  assert.equal(globalThis.__hsRender.defaultColumnWidth({ field: { type: 'taxonomy_domain' } }), 150)
+  const mixedTagsHosts = []
+  renderNode(React.createElement(globalThis.__hsRender.TaxonomyPills, {
+    taxonomy: rules.taxonomy,
+    primaryDomain: 'ai-infra',
+    showDomain: false,
+    value: [{ id: 'ai-infra.training' }, { id: 'model-algo.pretraining' }],
+  }), mixedTagsHosts)
+  assert.ok(mixedTagsHosts.some((node) => String(node.props.className || '').includes('hs-taxonomy-dot')))
   renderNode(React.createElement(globalThis.__hsRender.TaxonomyPicker, {
     taxonomy: rules.taxonomy,
     value: [{ id: 'ai-infra.training', label: '训练系统' }],
@@ -291,6 +307,30 @@ test('entity list and pipelines pages render without reference errors', async ()
   renderNode(React.createElement(globalThis.__hsRender.TagsPage, {
     api, t, bootstrap: { rules }, onChanged: () => {},
   }))
+  const tagBoardHosts = []
+  renderNode(React.createElement(globalThis.__hsRender.TagBoard, {
+    groups: rules.taxonomy.domains.slice(0, 2).map((domain) => ({ domain, nodes: domain.children.slice(0, 2) })),
+    t, countFor: () => 0, needle: '', usedOnly: false, onUse: () => {},
+  }), tagBoardHosts)
+  assert.ok(tagBoardHosts.some((node) => String(node.props.className || '').includes('hs-tag-board')))
+  assert.ok(tagBoardHosts.some((node) => String(node.props.className || '').includes('hs-tag-node')))
+  const tagDetailTree = renderNode(React.createElement(globalThis.__hsRender.TagDetailPage, {
+    api, t, rules, route: { name: 'tagDetail', tagId: 'model-algo.pretraining' },
+    onBack: () => {}, onOpen: () => {}, onChanged: async () => {},
+  }))
+  const tagDetailJson = JSON.stringify(tagDetailTree)
+  assert.ok(tagDetailJson.includes('基座模型/预训练'))
+  assert.ok(tagDetailJson.includes('tags.relatedEdit'))
+  assert.ok(tagDetailJson.includes('tags.about'))
+  const tagTableHosts = []
+  renderNode(React.createElement(globalThis.__hsRender.TagRecordTable, {
+    type: 'talent', total: 1, loading: false, error: '', rules, t, onOpen: () => {},
+    rows: [{ id: 'tal_test', title: '测试人才', data: { name: '测试人才', domain: 'model-algo', tags: [{ id: 'model-algo.pretraining', label: '基座模型/预训练' }] } }],
+  }), tagTableHosts)
+  assert.ok(tagTableHosts.some((node) => String(node.props.className || '').includes('hs-table')))
+  assert.ok(tagTableHosts.some((node) => String(node.props.className || '').includes('hs-domain-pill')))
+  assert.ok(tagTableHosts.some((node) => node.type === 'tr' && typeof node.props.onClick === 'function'))
+  renderNode(React.createElement(globalThis.__hsRender.RemindersBell, { api, t, onOpen: () => {} }))
   renderNode(React.createElement(globalThis.__hsRender.LogsPage, { api, t }))
   const companionTree = renderNode(React.createElement(globalThis.__hsRender.Companion, {
     api,

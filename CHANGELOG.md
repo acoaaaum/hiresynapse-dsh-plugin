@@ -4,6 +4,49 @@ All notable changes to HireSynapse are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions use
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [0.5.0] - 2026-12-28
+
+### Added
+
+- The top-right bell is now a unified pending center with a total badge for
+  pipeline reminders and file/data queue items. Its popover previews both
+  groups, resolves or snoozes reminders, and opens a queue item directly in
+  the processing page with that item highlighted.
+- Clicking a direction tag now opens a dedicated detail page with tabs for
+  related talent, related jobs and an overview. Talent and jobs each have
+  their own clickable table, and the tag can be edited or deleted from the
+  page. The tag index no longer has a left-hand domain directory, and still
+  offers list and domain-grouped board layouts. The tag page now has its own
+  title and description header.
+
+### Changed
+
+- The default file-parsing prompt no longer caps every field at 400
+  characters, summaries at 80 characters, or a document at six entities.
+  It now asks for complete, non-duplicated core fields and archives, preserves
+  key responsibilities, outcomes, numbers and dates when space is tight, and
+  requires valid closed JSON. Schema 8 migrates the old two-line limit block
+  in existing parsing prompts without discarding other custom edits; the
+  truncation-recovery instruction now uses the same content-preservation
+  priorities instead of fixed character limits.
+- The primary domain is now shown as a compact, colour-coded domain badge
+  without an extra visible “主领域” label. Secondary tags use neutral pills
+  without domain names; cross-domain tags keep a small domain-colour dot.
+  The tagging prompt consistently allows cross-domain secondary tags as long
+  as the primary domain is singular.
+- Activity logs and the recycle bin moved into Settings → System. Their old
+  sidebar entries and the bottom-left system buttons were removed.
+
+### Fixed
+
+- Background parsing, imports, tagging, summaries, queue assistance, reports
+  and skill generation now pass a stable task-level `sessionId` to DSH's LLM
+  service. Providers that require a conversation routing header, such as
+  OpenCode Go (`x-opencode-session`), no longer fail with `MissingSessionID`
+  while the side AI continues to work.
+
 ## [0.4.1] - 2026-12-24
 
 ### Fixed

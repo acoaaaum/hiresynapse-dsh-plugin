@@ -6,7 +6,7 @@ import test from 'node:test'
 import { analysisContract, looksTruncated, normalizeAnalysis, parseModelJson, slimInstruction } from '../lib/ai-json.js'
 import { createBridgeRoute } from '../lib/bridge.js'
 import { buildCompanionContext, buildCompanionContextDetails } from '../lib/context.js'
-import { PROMPT_USAGE, PROMPT_VARS, skillVariablesFor, fieldsFor } from '../lib/defaults.js'
+import { LEGACY_PARSE_GUIDANCE, PARSE_GUIDANCE, PROMPT_USAGE, PROMPT_VARS, skillVariablesFor, fieldsFor } from '../lib/defaults.js'
 import { createEntity } from '../lib/entities.js'
 import { extractDocument } from '../lib/extract.js'
 import { addNote } from '../lib/notes.js'
@@ -83,7 +83,7 @@ test('prompt catalog keeps system prompts and migrates legacy pipeline prompts i
   legacy.prompts.outreach = { title: '沟通话术', kind: 'text', text: '旧沟通话术' }
   legacy.prompts.interview = { title: '面试问题', kind: 'text', text: '旧面试问题' }
   const migrated = mergeRules(legacy)
-  assert.equal(migrated.schemaVersion, 7)
+  assert.equal(migrated.schemaVersion, 8)
   assert.equal(migrated.prompts.summary_job, undefined)
   assert.equal(migrated.prompts.summary_client, undefined)
   assert.equal(migrated.prompts.match, undefined)
@@ -92,6 +92,19 @@ test('prompt catalog keeps system prompts and migrates legacy pipeline prompts i
   assert.equal(migrated.skills.find((skill) => skill.id === 'match').category, 'pipeline')
   assert.ok(migrated.prompts.parse)
   assert.ok(migrated.prompts.profile_talent)
+})
+
+test('schema 8 migration replaces only the legacy output-size guidance in the parse prompt', () => {
+  const legacy = JSON.parse(JSON.stringify(rules()))
+  legacy.schemaVersion = 7
+  legacy.prompts.parse.text = `${legacy.prompts.parse.text.replace(PARSE_GUIDANCE.join('\n'), LEGACY_PARSE_GUIDANCE)}\n自定义保留尾部`
+  const migrated = mergeRules(legacy)
+  assert.equal(migrated.schemaVersion, 8)
+  assert.equal(migrated.prompts.parse.text.includes('控制体积'), false)
+  assert.equal(migrated.prompts.parse.text.includes('最多 6 个实体'), false)
+  assert.ok(migrated.prompts.parse.text.includes('不要机械压缩或截断内容'))
+  assert.ok(migrated.prompts.parse.text.includes('系统最多接收 12 个实体'))
+  assert.ok(migrated.prompts.parse.text.includes('自定义保留尾部'))
 })
 
 test('schema 7 migration keeps custom pipeline prompts when old rules had no skills', () => {
@@ -272,7 +285,9 @@ test('analysis JSON is normalised against the field schema', () => {
   assert.equal(looksTruncated('{"a": 1}'), false)
   assert.equal(looksTruncated('{"a": "未结束'), true)
   assert.equal(looksTruncated('{"a": [1, 2'), true)
-  assert.ok(slimInstruction().includes('400'))
+  assert.equal(slimInstruction().includes('400'), false)
+  assert.equal(slimInstruction().includes('最多输出 6 个实体'), false)
+  assert.ok(slimInstruction().includes('JSON'))
 })
 
 test('pipeline moves record events and derive status', async () => {
